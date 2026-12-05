@@ -269,6 +269,16 @@ public sealed class LexerTests
         );
     }
 
+    // A line of a multi-line text less indented than its closing `"""` points at that `"""`, which sets the margin.
+    [Fact]
+    public void A_line_under_the_margin_of_a_text_points_at_its_closing_quotes()
+    {
+        const string source = "return \"\"\"\n  a\n    \"\"\"\n";
+        var diagnostic = Assert.Single(Lex(source).Diagnostics);
+        Assert.Equal(MessageId.MultilineTextIndentation, diagnostic.Message);
+        Assert.Equal(new TextSpan(source.LastIndexOf("\"\"\"", StringComparison.Ordinal), 3), diagnostic.Related);
+    }
+
     [Theory]
     [InlineData("\"abc", "invalid-text")]
     [InlineData("\"a } b\"", "invalid-text")]

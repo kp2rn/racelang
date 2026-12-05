@@ -45,7 +45,7 @@ internal static class Layout
             {
                 CloseBrokenText();
                 while (blocks.Count > 0)
-                    EndBlock(null);
+                    EndBlock();
                 CloseBrackets(0, null);
                 if (lineOpen)
                     Add(NewLineToken);
@@ -94,7 +94,7 @@ internal static class Layout
                     && (width <= block.Base || token.Kind == CommaToken)
                 )
                 {
-                    EndBlock(new TextSpan(start, token.Text.Length));
+                    EndBlock();
                     if (token.Kind != CommaToken && width <= brackets[Outside()].LineIndentation)
                         CloseBrackets(Outside(), new TextSpan(start, token.Text.Length));
                 }
@@ -149,11 +149,11 @@ internal static class Layout
             }
 
             if (EndsBlock(token.Kind))
-                EndBlock(new TextSpan(start, token.Text.Length));
+                EndBlock();
             else if (IsCommaAfterBlock(i))
             {
                 Report(DiagnosticCatalog.InvalidLambda, start, token.Text.Length, MessageId.CommaInLambdaBlock);
-                EndBlock(new TextSpan(start, token.Text.Length));
+                EndBlock();
             }
             output.Add(token);
             lineOpen = true;
@@ -203,11 +203,11 @@ internal static class Layout
                     && (IsCloser(tokens[i + 1].Kind) || Indentation(tokens[i + 1]).Length <= block.Base)
             );
 
-        // Ends the innermost lambda's block, with the brackets left open in it, at the token that ends it. The line
-        // around it goes on.
-        void EndBlock(TextSpan? closedAt)
+        // Ends the innermost lambda's block; the line around it goes on. Only the end of the file ends a block with
+        // brackets left open in it, since they join its lines: they close there, with no token to point at.
+        void EndBlock()
         {
-            CloseBrackets(Outside(), closedAt);
+            CloseBrackets(Outside(), null);
             var block = blocks.Pop();
             Add(NewLineToken);
             for (; indents.Count > block.Levels; indents.Pop())
