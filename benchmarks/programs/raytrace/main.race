@@ -1,0 +1,295 @@
+//! raytrace of pyperformance (../pyperformance/bm_raytrace), ported line by line: a simple
+//! raytracer, copyright Callum and Tony Garnock-Jones, 2008, under the MIT license (its text is in
+//! ../pyperformance/COPYING). Vectors and
+//! points are structs with methods for their operators; the members that the program never uses
+//! are left out. Two changes keep one object in one place: the depth of a ray is an argument,
+//! where the Python counts it in the scene, and an intersection holds the position of its object.
+
+use std.env
+use std.fs
+use std.math
+use std.time
+
+private const WIDTH is 200
+private const HEIGHT is 200
+private const EPSILON is 0.00001
+
+private struct Vector
+    public x: float
+    public y: float
+    public z: float
+
+    public fn magnitude(): float
+        return dot(self).sqrt()
+
+    public fn add(other: Vector): Vector
+        return Vector(x + other.x, y + other.y, z + other.z)
+
+    public fn sub(other: Vector): Vector
+        return Vector(x - other.x, y - other.y, z - other.z)
+
+    public fn scale(factor: float): Vector
+        return Vector(factor * x, factor * y, factor * z)
+
+    public fn dot(other: Vector): float
+        return (x * other.x) + (y * other.y) + (z * other.z)
+
+    public fn cross(other: Vector): Vector
+        return Vector(y * other.z - z * other.y, z * other.x - x * other.z, x * other.y - y * other.x)
+
+    public fn normalized(): Vector
+        return scale(1.0 / magnitude())
+
+    public fn reflect_through(normal: Vector): Vector
+        d is normal.scale(dot(normal))
+        return sub(d.scale(2.0))
+
+private struct Point
+    public x: float
+    public y: float
+    public z: float
+
+    public fn add(other: Vector): Point
+        return Point(x + other.x, y + other.y, z + other.z)
+
+    public fn sub(other: Point): Vector
+        return Vector(x - other.x, y - other.y, z - other.z)
+
+private interface SceneObject
+    fn intersection_time(ray: Ray): float?
+    fn normal_at(p: Point): Vector
+
+private class Sphere implements SceneObject
+    public centre: Point
+    public radius: float
+
+    public fn intersection_time(ray: Ray): float?
+        cp is centre.sub(ray.point)
+        v is cp.dot(ray.vector)
+        discriminant is (radius * radius) - (cp.dot(cp) - v * v)
+        if discriminant < 0.0
+            return none
+        return v - discriminant.sqrt()
+
+    public fn normal_at(p: Point): Vector
+        return p.sub(centre).normalized()
+
+/// The point of the Python class is never read: only the normal is kept.
+private class Halfspace implements SceneObject
+    public normal: Vector
+
+    public init(normal: Vector)
+        self.normal = normal.normalized()
+
+    public fn intersection_time(ray: Ray): float?
+        v is ray.vector.dot(normal)
+        if v != 0.0
+            return 1.0 / -v
+        return none
+
+    public fn normal_at(_: Point): Vector
+        return normal
+
+private struct Ray
+    public point: Point
+    public vector: Vector
+
+    public init(point: Point, vector: Vector)
+        self.point = point
+        self.vector = vector.normalized()
+
+    public fn point_at_time(t: float): Point
+        return point.add(vector.scale(t))
+
+private class Canvas
+    public bytes: u8[]
+    public width: int
+    public height: int
+
+    public init(width: int, height: int)
+        self.bytes = [0] * (width * height * 3)
+        self.width = width
+        self.height = height
+        for i in range(width * height)
+            bytes[i * 3 + 2] = 255
+
+    public fn plot(x: int, y: int, r: float, g: float, b: float)
+        i is ((height - y - 1) * width + x) * 3
+        bytes[i] = max(0, min(255, (r * 255.0) as int)) as u8
+        bytes[i + 1] = max(0, min(255, (g * 255.0) as int)) as u8
+        bytes[i + 2] = max(0, min(255, (b * 255.0) as int)) as u8
+
+    public fn write_ppm(filename: text) ! IoError
+        header is "P6 {width} {height} 255\n"
+        try fs.write_bytes(filename, (header as u8[]) + bytes)
+
+/// The intersection that comes first: the position of its object and its time.
+private fn first_intersection(intersections: (int, float?)[]): (int, float)?
+    mut result: (int, float)? is none
+    for (position, candidate_t) in intersections
+        if candidate_t is some t and t > -EPSILON
+            match result
+                none => result = (position, t)
+                some (_, result_t) if t < result_t => result = (position, t)
+                _ => pass
+    return result
+
+private class Scene
+    public objects: (SceneObject, Surface)[] is []
+    public light_points: Point[] is []
+    public position: Point is Point(0.0, 1.8, 10.0)
+    public looking_at: Point is Point(0.0, 0.0, 0.0)
+    public field_of_view: int is 45
+
+    public fn look_at(p: Point)
+        looking_at = p
+
+    public fn add_object(object: SceneObject, surface: Surface)
+        objects.push((object, surface))
+
+    public fn add_light(p: Point)
+        light_points.push(p)
+
+    public fn render(canvas: Canvas)
+        fov_radians is math.PI * (field_of_view as float / 2.0) / 180.0
+        half_width is fov_radians.tan()
+        half_height is 0.75 * half_width
+        width is half_width * 2.0
+        height is half_height * 2.0
+        pixel_width is width / (canvas.width - 1) as float
+        pixel_height is height / (canvas.height - 1) as float
+
+        eye is Ray(position, looking_at.sub(position))
+        vp_right is eye.vector.cross(Vector(0.0, 1.0, 0.0)).normalized()
+        vp_up is vp_right.cross(eye.vector).normalized()
+
+        for y in range(canvas.height)
+            for x in range(canvas.width)
+                xcomp is vp_right.scale(x as float * pixel_width - half_width)
+                ycomp is vp_up.scale(y as float * pixel_height - half_height)
+                ray is Ray(eye.point, eye.vector.add(xcomp).add(ycomp))
+                colour is ray_colour(ray, 0)
+                canvas.plot(x, y, colour[0], colour[1], colour[2])
+
+    public fn ray_colour(ray: Ray, depth: int): (float, float, float)
+        if depth > 3
+            return (0.0, 0.0, 0.0)
+        intersections is objects
+            |> enumerate()
+            |> map(lambda position, pair => (position, pair[0].intersection_time(ray)))
+        match first_intersection(intersections)
+            none => return (0.0, 0.0, 0.0)
+            some (position, t)
+                p is ray.point_at_time(t)
+                return objects[position][1].colour_at(self, ray, p, objects[position][0].normal_at(p), depth + 1)
+
+    public fn light_is_visible(l: Point, p: Point): bool
+        for (o, _) in objects
+            t is o.intersection_time(Ray(p, l.sub(p)))
+            if t is some time and time > EPSILON
+                return false
+        return true
+
+    public fn visible_lights(p: Point): Point[]
+        mut result: Point[] is []
+        for l in light_points
+            if light_is_visible(l, p)
+                result.push(l)
+        return result
+
+private fn add_colours(a: (float, float, float), scale: float, b: (float, float, float)): (float, float, float)
+    return (a[0] + scale * b[0], a[1] + scale * b[1], a[2] + scale * b[2])
+
+private interface Surface
+    specular_coefficient: float
+    lambert_coefficient: float
+    ambient_coefficient: float
+
+    fn base_colour_at(p: Point): (float, float, float)
+
+    fn colour_at(scene: Scene, ray: Ray, p: Point, normal: Vector, depth: int): (float, float, float)
+        b is base_colour_at(p)
+
+        mut c is (0.0, 0.0, 0.0)
+        if specular_coefficient > 0.0
+            reflected_ray is Ray(p, ray.vector.reflect_through(normal))
+            reflected_colour is scene.ray_colour(reflected_ray, depth)
+            c = add_colours(c, specular_coefficient, reflected_colour)
+
+        if lambert_coefficient > 0.0
+            mut lambert_amount is 0.0
+            for light_point in scene.visible_lights(p)
+                contribution is light_point.sub(p).normalized().dot(normal)
+                if contribution > 0.0
+                    lambert_amount += contribution
+            lambert_amount = min(1.0, lambert_amount)
+            c = add_colours(c, lambert_coefficient * lambert_amount, b)
+
+        if ambient_coefficient > 0.0
+            c = add_colours(c, ambient_coefficient, b)
+
+        return c
+
+private class SimpleSurface implements Surface
+    public base_colour: (float, float, float) is (1.0, 1.0, 1.0)
+    public specular_coefficient: float is 0.2
+    public lambert_coefficient: float is 0.6
+    public ambient_coefficient: float is 1.0 - specular_coefficient - lambert_coefficient
+
+    public fn base_colour_at(_: Point): (float, float, float)
+        return base_colour
+
+private class CheckerboardSurface implements Surface
+    public base_colour: (float, float, float) is (1.0, 1.0, 1.0)
+    public specular_coefficient: float is 0.2
+    public lambert_coefficient: float is 0.6
+    public ambient_coefficient: float is 1.0 - specular_coefficient - lambert_coefficient
+    public other_colour: (float, float, float) is (0.0, 0.0, 0.0)
+    public check_size: float is 1.0
+
+    public fn base_colour_at(p: Point): (float, float, float)
+        v is p.sub(Point(0.0, 0.0, 0.0))
+        v.scale(1.0 / check_size)
+        if ((v.x.abs() + 0.5) as int + (v.y.abs() + 0.5) as int + (v.z.abs() + 0.5) as int) % 2 != 0
+            return other_colour
+        return base_colour
+
+private fn bench_raytrace(loops: int, width: int, height: int, filename: text): float ! IoError
+    mut canvas is Canvas(width, height)
+    start is time.now()
+
+    for _ in range(loops)
+        canvas = Canvas(width, height)
+        s is Scene()
+        s.add_light(Point(30.0, 30.0, 10.0))
+        s.add_light(Point(-10.0, 100.0, 30.0))
+        s.look_at(Point(0.0, 3.0, 0.0))
+        s.add_object(Sphere(Point(1.0, 3.0, -10.0), 2.0), SimpleSurface(base_colour: (1.0, 1.0, 0.0)))
+        for y in range(6)
+            s.add_object(
+                Sphere(Point(-3.0 - y as float * 0.4, 2.3, -5.0), 0.4),
+                SimpleSurface(base_colour: (y as float / 6.0, 1.0 - y as float / 6.0, 0.5)),
+            )
+        s.add_object(Halfspace(Vector(0.0, 1.0, 0.0)), CheckerboardSurface())
+        s.render(canvas)
+
+    dt is start.elapsed().seconds
+
+    if not filename.is_empty
+        try canvas.write_ppm(filename)
+    return dt
+
+private fn main() ! IoError
+    assert Vector(1.0, 0.0, 0.0).reflect_through(Vector(0.0, 1.0, 0.0)) == Vector(1.0, 0.0, 0.0)
+    assert Vector(-1.0, -1.0, 0.0).reflect_through(Vector(0.0, 1.0, 0.0)) == Vector(-1.0, 1.0, 0.0)
+    runs is int.parse(env.args()[0]) else 1
+    for _ in range(runs)
+        seconds is try bench_raytrace(1, WIDTH, HEIGHT, "raytrace.ppm")
+        eprint("loop {seconds}")
+    data is try fs.read_bytes("raytrace.ppm")
+    mut total is 0
+    mut weighted is 0
+    for (i, byte) in data |> enumerate()
+        total += byte as int
+        weighted += (i % 255 + 1) * byte as int
+    print("{data.length} bytes, sum {total}, weighted sum {weighted}")
