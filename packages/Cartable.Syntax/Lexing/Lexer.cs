@@ -205,7 +205,7 @@ internal sealed partial class Lexer
         var word = text.AsSpan(start, position - start);
         if (Ascii.IsValid(word))
             return SyntaxFacts.GetKeywordKind(word);
-        Report(DiagnosticCatalog.NonAsciiName, start, word.Length, MessageId.NonAsciiName, ("word", word.ToString()));
+        Report(DiagnosticCatalog.InvalidName, start, word.Length, MessageId.NonAsciiName, ("word", word.ToString()));
         return IdentifierToken;
     }
 

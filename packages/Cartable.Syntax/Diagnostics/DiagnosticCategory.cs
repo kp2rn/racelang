@@ -3,7 +3,7 @@ using System.Globalization;
 namespace Cartable.Syntax;
 
 /// <summary>
-/// A category of the catalog of diagnostics, its family: the first character of a code, <c>3</c> in <c>3015</c>. A
+/// A category of the catalog of diagnostics, its family: the first character of a code, <c>3</c> in <c>3014</c>. A
 /// category may have no entries yet: its digit is kept for the work that fills it.
 /// </summary>
 /// <param name="Digit">

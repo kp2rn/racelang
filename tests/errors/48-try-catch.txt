@@ -1,5 +1,5 @@
 error[invalid-error-handling]: Race has no `try` block
- --> 48-try-catch.race:4:5  3022
+ --> 48-try-catch.race:4:5  3021
   |
 4 |     try {
   |     ^^^

@@ -1,5 +1,5 @@
 erreur[invalid-declaration] : un champ prend sa valeur avec `is`, pas `=>`
- --> 36-property-arrow.race:6:23  3015
+ --> 36-property-arrow.race:6:23  3014
   |
 6 |     public total: int => price * quantity
   |                       ^^

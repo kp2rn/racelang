@@ -6,7 +6,7 @@ namespace Cartable.Syntax;
 /// <summary>
 /// The catalog of diagnostics: every diagnostic Cartable reports. An entry is a rule of Race that one paragraph
 /// explains, and a habit of another language is one of its messages, not an entry. Each has a name, the slug
-/// <c>invalid-declaration</c>, and a code, <c>3015</c>: the digit of its category, then a number. It is the one source
+/// <c>invalid-declaration</c>, and a code, <c>3014</c>: the digit of its category, then a number. It is the one source
 /// of both: the compiler and the command line report these entries, <c>cartable explain</c> shows them, and a test
 /// writes <c>docs/diagnostics.md</c> from them.
 /// </summary>
@@ -61,8 +61,8 @@ public static class DiagnosticCatalog
 
     // Syntax: characters, text and lines
 
-    /// <summary><c>non-ascii-name</c></summary>
-    public static DiagnosticDescriptor NonAsciiName { get; } = Entry(Syntax, 1, "non-ascii-name", "café is 1", "cafe is 1");
+    /// <summary><c>invalid-name</c>: ASCII only, and not a word of the language.</summary>
+    public static DiagnosticDescriptor InvalidName { get; } = Entry(Syntax, 1, "invalid-name", "café is 1", "cafe is 1");
 
     /// <summary><c>invalid-number</c>: digits, <c>_</c>, the fraction, a suffix.</summary>
     public static DiagnosticDescriptor InvalidNumber { get; } =
@@ -70,7 +70,7 @@ public static class DiagnosticCatalog
 
     /// <summary><c>invalid-text</c>: text and characters, their escapes, holes and formats, and <c>"""</c>.</summary>
     public static DiagnosticDescriptor InvalidText { get; } =
-        Entry(Syntax, 3, "invalid-text", "print(\"Hello)", "print(\"Hello\")");
+        Entry(Syntax, 3, "invalid-text", "greeting is \"Hello", "greeting is \"Hello\"");
 
     /// <summary><c>invalid-regex</c>: a regular expression literal and its flags.</summary>
     public static DiagnosticDescriptor InvalidRegex { get; } =
@@ -84,11 +84,11 @@ public static class DiagnosticCatalog
     public static DiagnosticDescriptor TextDirection { get; } =
         Entry(Syntax, 6, "text-direction", right: "mark is \"\\u{202E}\"");
 
-    /// <summary><c>invalid-indentation</c>: tabs, a line between two levels, too deep, a continuation not deeper.</summary>
+    /// <summary><c>invalid-indentation</c>: tabs, a line between two levels, a continuation not deeper.</summary>
     public static DiagnosticDescriptor InvalidIndentation { get; } =
-        Entry(Syntax, 7, "invalid-indentation", "total is 1\n    print(total)", "total is 1\nprint(total)");
+        Entry(Syntax, 7, "invalid-indentation", "if ready\n    start()\n  stop()", "if ready\n    start()\nstop()");
 
-    /// <summary><c>invalid-block</c>: a header and its block.</summary>
+    /// <summary><c>invalid-block</c>: a header and its block, and no block without a header.</summary>
     public static DiagnosticDescriptor InvalidBlock { get; } =
         Entry(Syntax, 8, "invalid-block", "for n in range(3):\n    print(n)", "for n in range(3)\n    print(n)");
 
@@ -103,43 +103,40 @@ public static class DiagnosticCatalog
     public static DiagnosticDescriptor UnexpectedToken { get; } =
         Entry(Syntax, 11, "unexpected-token", "total is 1 2", "total is 1 + 2");
 
-    /// <summary><c>reserved-word</c></summary>
-    public static DiagnosticDescriptor ReservedWord { get; } = Entry(Syntax, 12, "reserved-word", "spawn is 1", "spawned is 1");
-
     /// <summary><c>nesting-too-deep</c></summary>
-    public static DiagnosticDescriptor NestingTooDeep { get; } = Entry(Syntax, 13, "nesting-too-deep");
+    public static DiagnosticDescriptor NestingTooDeep { get; } = Entry(Syntax, 12, "nesting-too-deep");
 
     /// <summary><c>code-outside-function</c></summary>
     public static DiagnosticDescriptor CodeOutsideFunction { get; } =
-        Entry(Syntax, 14, "code-outside-function", "print(1)", "fn main()\n    print(1)");
+        Entry(Syntax, 13, "code-outside-function", "print(1)", "fn main()\n    print(1)");
 
     // Syntax: constructs, each with the habits of other languages that write it another way
 
     /// <summary><c>invalid-declaration</c>: <c>is</c> gives a name its value.</summary>
     public static DiagnosticDescriptor InvalidDeclaration { get; } =
-        Entry(Syntax, 15, "invalid-declaration", "total: float = 0.0", "total: float is 0.0");
+        Entry(Syntax, 14, "invalid-declaration", "total: float = 0.0", "total: float is 0.0");
 
     /// <summary><c>invalid-function</c></summary>
     public static DiagnosticDescriptor InvalidFunction { get; } =
-        Entry(Syntax, 16, "invalid-function", "def greet(name):\n    pass", "fn greet(name: text)\n    pass");
+        Entry(Syntax, 15, "invalid-function", "def greet(name):\n    pass", "fn greet(name: text)\n    pass");
 
     /// <summary><c>invalid-lambda</c></summary>
     public static DiagnosticDescriptor InvalidLambda { get; } =
-        Entry(Syntax, 17, "invalid-lambda", "xs |> map(x => x * 2)", "xs |> map(lambda x => x * 2)");
+        Entry(Syntax, 16, "invalid-lambda", "xs |> map(x => x * 2)", "xs |> map(lambda x => x * 2)");
 
     /// <summary><c>invalid-call</c>: arguments, construction and conversions.</summary>
     public static DiagnosticDescriptor InvalidCall { get; } =
-        Entry(Syntax, 18, "invalid-call", "connect(port=9000)", "connect(port: 9000)");
+        Entry(Syntax, 17, "invalid-call", "connect(port=9000)", "connect(port: 9000)");
 
     /// <summary><c>invalid-operator</c>: logic in words, comparisons and their chains.</summary>
     public static DiagnosticDescriptor InvalidOperator { get; } =
-        Entry(Syntax, 19, "invalid-operator", "if a && b\n    pass", "if a and b\n    pass");
+        Entry(Syntax, 18, "invalid-operator", "if a && b\n    pass", "if a and b\n    pass");
 
     /// <summary><c>invalid-if</c>: <c>if</c>, <c>else</c> and the conditional value.</summary>
     public static DiagnosticDescriptor InvalidIf { get; } =
         Entry(
             Syntax,
-            20,
+            19,
             "invalid-if",
             "if x < 0\n    print(1)\nelif x > 0\n    print(2)",
             "if x < 0\n    print(1)\nelse if x > 0\n    print(2)"
@@ -147,25 +144,25 @@ public static class DiagnosticCatalog
 
     /// <summary><c>invalid-pattern</c>: patterns and the arms of <c>match</c>.</summary>
     public static DiagnosticDescriptor InvalidPattern { get; } =
-        Entry(Syntax, 21, "invalid-pattern", "match code\n    => print(code)", "match code\n    _ => print(code)");
+        Entry(Syntax, 20, "invalid-pattern", "match code\n    => print(code)", "match code\n    _ => print(code)");
 
     /// <summary><c>invalid-error-handling</c>: <c>fail</c>, <c>try</c>, and no exceptions.</summary>
     public static DiagnosticDescriptor InvalidErrorHandling { get; } =
-        Entry(Syntax, 22, "invalid-error-handling", "throw NotFound(sku)", "fail NotFound(sku)");
+        Entry(Syntax, 21, "invalid-error-handling", "throw NotFound(sku)", "fail NotFound(sku)");
 
     /// <summary><c>invalid-import</c></summary>
     public static DiagnosticDescriptor InvalidImport { get; } =
-        Entry(Syntax, 23, "invalid-import", "import pandas as pd", "use python pandas as pd");
+        Entry(Syntax, 22, "invalid-import", "import pandas as pd", "use python pandas as pd");
 
     /// <summary><c>invalid-inheritance</c></summary>
     public static DiagnosticDescriptor InvalidInheritance { get; } =
-        Entry(Syntax, 24, "invalid-inheritance", "class Circle(Shape)\n    pass", "class Circle extends Shape\n    pass");
+        Entry(Syntax, 23, "invalid-inheritance", "class Circle(Shape)\n    pass", "class Circle extends Shape\n    pass");
 
     /// <summary><c>invalid-member</c>: fields, properties and their accessors, constructors.</summary>
     public static DiagnosticDescriptor InvalidMember { get; } =
         Entry(
             Syntax,
-            25,
+            24,
             "invalid-member",
             "public class C\n    public x: int\n        set(value)\n            pass",
             "public class C\n    public x: int\n        get\n            return 1\n        set(value)\n            pass"
@@ -185,7 +182,7 @@ public static class DiagnosticCatalog
             InvalidPath,
             FileAccess,
             FileNotUtf8,
-            NonAsciiName,
+            InvalidName,
             InvalidNumber,
             InvalidText,
             InvalidRegex,
@@ -196,7 +193,6 @@ public static class DiagnosticCatalog
             UnclosedBracket,
             MissingComma,
             UnexpectedToken,
-            ReservedWord,
             NestingTooDeep,
             CodeOutsideFunction,
             InvalidDeclaration,
@@ -214,7 +210,7 @@ public static class DiagnosticCatalog
         }.OrderBy(entry => entry.Code, StringComparer.Ordinal),
     ];
 
-    /// <summary>The entry of a slug or a code, in any case: <c>invalid-declaration</c>, <c>3015</c>, <c>f001</c>.</summary>
+    /// <summary>The entry of a slug or a code, in any case: <c>invalid-declaration</c>, <c>3014</c>, <c>f001</c>.</summary>
     /// <param name="slugOrCode">What the user typed.</param>
     /// <returns>The entry, or null when no entry has that slug or code.</returns>
     public static DiagnosticDescriptor? Find(string slugOrCode) =>

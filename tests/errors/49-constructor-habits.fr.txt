@@ -1,5 +1,5 @@
 erreur[invalid-member] : un constructeur est un `init`
- --> 49-constructor-habits.race:4:12  3025
+ --> 49-constructor-habits.race:4:12  3024
   |
 4 |     public Dog(name: text)
   |            ^^^
@@ -20,8 +20,8 @@ erreur[unexpected-token] : il faut une déclaration ici, pas `var`
    |            ^^^
    = note : un fichier contient des lignes `use`, puis des déclarations comme `fn main()`, `const LIMIT is 10` ou `struct Point`
 
-erreur[invalid-indentation] : cette ligne est indentée, mais la ligne du dessus n'ouvre pas de bloc
-  --> 49-constructor-habits.race:23:9  3007
+erreur[invalid-block] : cette ligne est indentée, mais la ligne du dessus n'ouvre pas de bloc
+  --> 49-constructor-habits.race:23:9  3008
    |
 23 |         Green
    |         ^^^^^

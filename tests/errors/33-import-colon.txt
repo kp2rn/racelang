@@ -1,12 +1,12 @@
 error[invalid-import]: Race imports with `.`, not `:`
- --> 33-import-colon.race:3:8  3023
+ --> 33-import-colon.race:3:8  3022
   |
 3 | use std:fs
   |        ^
   = help: write `use std.fs`
 
 error[invalid-import]: Race imports with `.`, not `:`
- --> 33-import-colon.race:4:13  3023
+ --> 33-import-colon.race:4:13  3022
   |
 4 | use std.time:{now, Instant}
   |             ^

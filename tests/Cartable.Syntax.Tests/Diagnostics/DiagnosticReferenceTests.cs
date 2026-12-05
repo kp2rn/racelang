@@ -18,7 +18,7 @@ public sealed class DiagnosticReferenceTests
     static readonly Labels Words = new(
         "Diagnostics",
         "Every error and warning of Cartable is an entry of this page: a rule of Race, with a name such as "
-            + "`invalid-declaration`, which the output shows, `error[invalid-declaration]`, and a code such as `3015`: "
+            + "`invalid-declaration`, which the output shows, `error[invalid-declaration]`, and a code such as `3014`: "
             + "the digit of its category, then a number. `cartable explain` takes either and shows the explanation in "
             + "your language; links to this page use the name. A category without entries keeps its digit for the work "
             + "that will fill it.",

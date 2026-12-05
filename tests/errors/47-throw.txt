@@ -1,5 +1,5 @@
 error[invalid-error-handling]: Race leaves with an error through `fail`, not `throw`
- --> 47-throw.race:5:9  3022
+ --> 47-throw.race:5:9  3021
   |
 5 |         throw new NotFound(sku)
   |         ^^^^^
@@ -8,7 +8,7 @@ error[invalid-error-handling]: Race leaves with an error through `fail`, not `th
   = note: the same error on line 8
 
 error[invalid-error-handling]: Race leaves with an error through `fail`, not `raise`
- --> 47-throw.race:7:9  3022
+ --> 47-throw.race:7:9  3021
   |
 7 |         raise BadSku(sku) from cause
   |         ^^^^^
@@ -16,7 +16,7 @@ error[invalid-error-handling]: Race leaves with an error through `fail`, not `ra
   = note: Race has no exceptions: a function that can fail says so with `! E`
 
 error[invalid-error-handling]: Race leaves with an error through `fail`, not `raise`
-  --> 47-throw.race:10:14  3022
+  --> 47-throw.race:10:14  3021
    |
 10 |         0 => raise OutOfStock(sku)
    |              ^^^^^

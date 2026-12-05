@@ -389,7 +389,7 @@ public sealed class LexerTests
     }
 
     [Fact]
-    public void Names_are_ascii() => Assert.Equal(["non-ascii-name"], Codes("café"));
+    public void Names_are_ascii() => Assert.Equal(["invalid-name"], Codes("café"));
 
     // Trojan Source: once per comment or literal, at its first such character; text takes an escape.
     [Theory]

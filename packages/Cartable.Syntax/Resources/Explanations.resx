@@ -86,9 +86,9 @@
     <value>Every Race source is UTF-8 text. This file has bytes that are not UTF-8, so cartable leaves it alone rather than replace them. Save the file as UTF-8 in your editor.</value>
     <comment>the explanation of file-not-utf8: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="non-ascii-name" xml:space="preserve">
-    <value>A name in Race uses only ASCII letters, digits and `_`: everyone can type it, two different names never look alike, and the Rust and Python it reaches accept it as it is. Any letter is fine inside text and comments.</value>
-    <comment>the explanation of non-ascii-name: the rule, why, and how to write what was meant</comment>
+  <data name="invalid-name" xml:space="preserve">
+    <value>A name uses only ASCII letters, digits and `_`, and starts with a letter or `_`: everyone can type it, two different names never look alike, and the Rust or Python code that receives it accepts it as it is; any letter is fine in text and comments. A word of the language is not a name: a keyword such as `class` or `self`, a built-in type such as `int` or `text`, or a word reserved for later versions of Race, `async`, `await`, `spawn` and `unsafe`, so that a program written today still works with them. `python`, `init`, `get`, `set`, `extend`, `some`, `ok`, `err` and `range` are keywords only in their own place, such as `python` right after `use`, and names everywhere else.</value>
+    <comment>the explanation of invalid-name: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-number" xml:space="preserve">
     <value>A number has the digits of its base, with `_` only between two digits to group them: `1_000_000`, `0xFF`, `0b1010`, `0o755`. A floating-point number has digits on both sides of its point, so that `1.` never reads like the start of a method call: `1.0`. A number has no type suffix: its type comes from the context, or from a conversion such as `10 as u8`.</value>
@@ -111,11 +111,11 @@
     <comment>the explanation of text-direction: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-indentation" xml:space="preserve">
-    <value>Race reads blocks from indentation: spaces only, 4 per level. A line is indented one level deeper only to start the block of the line above, such as an `if` or a `fn`; a line that ends a block goes back to the level of a block around it; and a line that starts with `.`, `|&gt;`, `||&gt;` or `|*&gt;` continues the line above, indented deeper than it. `cartable fmt` keeps the indentation right once the file reads.</value>
+    <value>Race reads blocks from indentation, in spaces only. A line that ends a block goes back to the indentation of a block around it, never between two levels, and a line that starts with `.`, `|&gt;`, `||&gt;` or `|*&gt;` continues the line above, indented deeper than it. As soon as the file can be read, `cartable fmt` corrects the indentation, to 4 spaces per level.</value>
     <comment>the explanation of invalid-indentation: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-block" xml:space="preserve">
-    <value>A block is the lines indented under its header: an `if`, a `for`, a `fn`, a `match`, or a line inside brackets that ends with the `=&gt;` of a lambda. The header needs no `:` at its end and no braces, and the block starts on the next line, never after the header on its line. An empty block holds `pass`.</value>
+    <value>A block is the lines indented under its header, deeper than it: an `if`, a `for`, a `fn`, a `match`, or a line inside brackets that ends with the `=&gt;` of a lambda. The header needs no `:` at its end and no braces, the block starts on the next line, never after the header on its line, and an empty block holds `pass`. A line is indented deeper than the one above it only to start a block.</value>
     <comment>the explanation of invalid-block: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="unclosed-bracket" xml:space="preserve">
@@ -129,10 +129,6 @@
   <data name="unexpected-token" xml:space="preserve">
     <value>The code here fits no form Race knows: the message names what was expected and what was found. Most mistakes have an error of their own that says how to fix them; this one often follows from a word missing just before, on this line or the one above.</value>
     <comment>the explanation of unexpected-token: the rule, why, and how to write what was meant</comment>
-  </data>
-  <data name="reserved-word" xml:space="preserve">
-    <value>A word of the language cannot be a name: a keyword such as `class` or `override`, or a word kept for later versions of Race, `async`, `await`, `spawn` or `unsafe`, so that a program written today keeps working then. Choose another name.</value>
-    <comment>the explanation of reserved-word: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="nesting-too-deep" xml:space="preserve">
     <value>Blocks, expressions, types and patterns nest at most 128 levels deep, counted together. A block counts one level, and an expression, a type or a pattern one more than what holds it: a block, brackets, a text hole, a type with arguments, or an operator that nests on its right, as `not`, a sign, `**` and `else`. So a constant holds 127 parentheses one inside another, and a statement in a function 126. Deeper, Cartable skips the construct and reports the first one: no program needs that much, and it would overflow the stack of the compiler. Give a part of it a name, with a variable, a function or a type alias.</value>

@@ -287,7 +287,7 @@ internal sealed partial class Parser
         if (!AtKeywordName())
             return Expect(IdentifierToken);
         var message = CurrentKind >= AsyncKeyword ? MessageId.ReservedWord : MessageId.KeywordName;
-        Report(DiagnosticCatalog.ReservedWord, CurrentSpan, message, ("word", Current.Text));
+        Report(DiagnosticCatalog.InvalidName, CurrentSpan, message, ("word", Current.Text));
         var token = Eat();
         return new GreenToken(IdentifierToken, token.Text, token.LeadingTrivia, token.TrailingTrivia);
     }

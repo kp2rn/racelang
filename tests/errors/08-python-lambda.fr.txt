@@ -1,5 +1,5 @@
 erreur[invalid-lambda] : une lambda donne sa valeur après `=>`, pas après `:`
- --> 08-python-lambda.race:5:37  3017
+ --> 08-python-lambda.race:5:37  3016
   |
 5 |     print(words |> sorted_by(lambda w: w.length))
   |                                     ^

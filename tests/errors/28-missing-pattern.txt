@@ -1,5 +1,5 @@
 error[invalid-pattern]: expected a pattern, found `=>`
- --> 28-missing-pattern.race:6:9  3021
+ --> 28-missing-pattern.race:6:9  3020
   |
 6 |         => print("no pattern")
   |         ^^

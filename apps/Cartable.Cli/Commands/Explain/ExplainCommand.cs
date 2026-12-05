@@ -8,7 +8,7 @@ namespace Cartable.Cli.Commands.Explain;
 
 /// <summary>
 /// <c>cartable explain &lt;diagnostic&gt;</c>: what a diagnostic means, why it is a problem and how to fix it, with an
-/// example. It takes a name, <c>invalid-declaration</c>, or a code, <c>3015</c>, in any case.
+/// example. It takes a name, <c>invalid-declaration</c>, or a code, <c>3014</c>, in any case.
 /// </summary>
 internal static class ExplainCommand
 {

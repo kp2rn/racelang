@@ -8,7 +8,7 @@ For people who run `cartable`: its commands, its options, the language of its me
 | Command | What it does |
 |---------|--------------|
 | `cartable fmt [--check] [<paths>...]` | Formats `.race` files in their canonical layout (spec 3.5), in place. Folders are searched recursively for `.race` files, in any case, skipping those whose name starts with a dot and links to folders; the default path is the current folder. A file with errors, or one that is not UTF-8, is left unchanged and reported. A symbolic link is formatted through, and a file keeps its permissions. With `--check`, nothing changes and the command fails if a file is not in canonical form. |
-| `cartable explain <diagnostic>` | Explains a diagnostic: what happened, why, and how to fix it, with an example. Takes its name, `invalid-declaration`, or its code, `3015`, in any case. [diagnostics.md](diagnostics.md) lists them all. |
+| `cartable explain <diagnostic>` | Explains a diagnostic: what happened, why, and how to fix it, with an example. Takes its name, `invalid-declaration`, or its code, `3014`, in any case. [diagnostics.md](diagnostics.md) lists them all. |
 
 `cartable run` is planned ([roadmap](roadmap.md)).
 
@@ -23,7 +23,7 @@ For people who run `cartable`: its commands, its options, the language of its me
 ## Messages
 
 Every error has a name and a code: `error[invalid-declaration]: message`, where the message says what is wrong. An
-error in a source goes on with its place and its code, muted, ` --> main.race:3:18  3015`, its line with the place
+error in a source goes on with its place and its code, muted, ` --> main.race:3:18  3014`, its line with the place
 marked, then, when they add to the message, a line `= help:` that says what to write and a line `= note:` that says
 why. A second place, such as where a bracket left open had to close, is marked with `-` and a label. A line of a source
 gives at most one error, its first; a second mistake on it shows once the first is fixed. The same message

@@ -248,7 +248,7 @@ Files are rewritten in place. A file with errors is left unchanged and its error
   </data>
   <data name="ExplainDescription" xml:space="preserve">
     <value>Explains a diagnostic: what happened, why, and how to fix it.
-Takes the name of a diagnostic, such as declare-with-is, or its code, such as 4501. docs/diagnostics.md lists them all.</value>
+Takes the name of a diagnostic, such as invalid-declaration, or its code, such as 3014. docs/diagnostics.md lists them all.</value>
     <comment>The description of cartable explain: a summary line, then details.</comment>
   </data>
   <data name="ExplainCodeArgument" xml:space="preserve">

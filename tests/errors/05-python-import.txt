@@ -1,5 +1,5 @@
 error[invalid-import]: Race imports with `use`
- --> 05-python-import.race:3:1  3023
+ --> 05-python-import.race:3:1  3022
   |
 3 | import math
   | ^^^^^^
@@ -7,7 +7,7 @@ error[invalid-import]: Race imports with `use`
   = note: the standard library is under `std`, as in `use std.math`
 
 error[invalid-import]: Race imports with `use`
- --> 05-python-import.race:4:1  3023
+ --> 05-python-import.race:4:1  3022
   |
 4 | from collections import Counter
   | ^^^^

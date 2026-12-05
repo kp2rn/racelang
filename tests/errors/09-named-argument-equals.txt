@@ -1,5 +1,5 @@
 error[invalid-call]: Race names an argument with `:`, not `=`
- --> 09-named-argument-equals.race:7:27  3018
+ --> 09-named-argument-equals.race:7:27  3017
   |
 7 |     print(area(2.0, height=3.0))
   |                           ^

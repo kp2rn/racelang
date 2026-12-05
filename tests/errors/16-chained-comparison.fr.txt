@@ -1,5 +1,5 @@
 erreur[invalid-operator] : cette chaîne de comparaisons change de sens
- --> 16-chained-comparison.race:4:20  3019
+ --> 16-chained-comparison.race:4:20  3018
   |
 4 |     return low < x > high
   |                    ^

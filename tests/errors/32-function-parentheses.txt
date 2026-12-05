@@ -1,5 +1,5 @@
 error[invalid-function]: this function has no parentheses
- --> 32-function-parentheses.race:3:16  3016
+ --> 32-function-parentheses.race:3:16  3015
   |
 3 | private fn main
   |                ^

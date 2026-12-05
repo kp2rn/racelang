@@ -25,7 +25,7 @@ public sealed record Diagnostic(
     TextSpan? Related = null
 )
 {
-    /// <summary>The code that files the entry, the same in every language: <c>3015</c>.</summary>
+    /// <summary>The code that files the entry, the same in every language: <c>3014</c>.</summary>
     public string Code => Descriptor.Code;
 
     /// <summary>The name of the entry, the same in every language, that the output shows: <c>invalid-declaration</c>.</summary>

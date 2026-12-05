@@ -248,7 +248,7 @@ Les fichiers sont réécrits sur place. Un fichier qui a des erreurs est laissé
   </data>
   <data name="ExplainDescription" xml:space="preserve">
     <value>Explique un diagnostic : ce qui s'est passé, pourquoi, et comment le corriger.
-Prend le nom d'un diagnostic, comme declare-with-is, ou son code, comme 4501. docs/diagnostics.md les liste tous.</value>
+Prend le nom d'un diagnostic, comme invalid-declaration, ou son code, comme 3014. docs/diagnostics.md les liste tous.</value>
     <comment>The description of cartable explain: a summary line, then details.</comment>
   </data>
   <data name="ExplainCodeArgument" xml:space="preserve">

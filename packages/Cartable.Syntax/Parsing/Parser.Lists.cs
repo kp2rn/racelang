@@ -172,7 +172,7 @@ internal sealed partial class Parser
         if (CurrentKind == IndentToken)
         {
             if (!afterError)
-                Report(DiagnosticCatalog.InvalidIndentation, SpanOf(index + 1), MessageId.UnexpectedIndentation);
+                Report(DiagnosticCatalog.InvalidBlock, SpanOf(index + 1), MessageId.UnexpectedIndentation);
             Skip();
             strayIndents++;
             return true;

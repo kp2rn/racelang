@@ -178,11 +178,11 @@ public sealed class ParserTests
     [InlineData("private fn f()\n    x is @ not done\n", "unexpected-token")]
     [InlineData("private fn f()\n    x is @ fail e\n", "unexpected-token")]
     [InlineData("private fn f()\n    x is @ match y\n", "unexpected-token")]
-    [InlineData("private fn f()\n    x is @ not in xs\n", "reserved-word")]
-    [InlineData("private fn f()\n    x is @ if a else b\n", "reserved-word")]
-    [InlineData("private fn f()\n    x is @ - 1\n", "reserved-word")]
-    [InlineData("private fn f()\n    x is count - @ - total\n", "reserved-word")]
-    [InlineData("private fn f()\n    x is @ / 2\n", "reserved-word")]
+    [InlineData("private fn f()\n    x is @ not in xs\n", "invalid-name")]
+    [InlineData("private fn f()\n    x is @ if a else b\n", "invalid-name")]
+    [InlineData("private fn f()\n    x is @ - 1\n", "invalid-name")]
+    [InlineData("private fn f()\n    x is count - @ - total\n", "invalid-name")]
+    [InlineData("private fn f()\n    x is @ / 2\n", "invalid-name")]
     public void A_copy_word_without_a_value_gives_one_error(string source, string slug)
     {
         foreach (var word in (string[])["copyof", "cloneof", "original"])
@@ -698,7 +698,7 @@ public sealed class ParserTests
     {
         var tree = Parse(source + "private const Y is 2\n");
         var diagnostic = Assert.Single(tree.Diagnostics);
-        Assert.Equal("reserved-word", diagnostic.Slug);
+        Assert.Equal("invalid-name", diagnostic.Slug);
         Assert.Equal($"`{word}` is a keyword of Race, not a name", diagnostic.GetMessage(CultureInfo.GetCultureInfo("en")));
         Assert.Contains(tree.Root.Declarations, declaration => declaration is ConstDeclarationSyntax { Name.Text: "Y" });
     }
@@ -917,7 +917,7 @@ public sealed class ParserTests
     public void A_line_under_a_variant_of_an_enum_is_an_unexpected_indentation(string source)
     {
         var tree = Parse(source);
-        Assert.Equal(["invalid-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+        Assert.Equal(["invalid-block"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
         Assert.Contains("(EnumVariant Blue", Show(tree.Root.Green));
         Assert.Contains("(EnumVariant Green", Show(tree.Root.Green));
     }
@@ -1017,7 +1017,7 @@ public sealed class ParserTests
     [InlineData("private const X is f(lambda x =>\n)\nprivate const Y is 2\n", "invalid-block")]
     [InlineData("private const X is f(\n    lambda x =>\n    x,\n    1,\n)\nprivate const Y is 2\n", "invalid-block")]
     [InlineData("private const X is 1 2 + f(lambda x =>\n    return x\n)\nprivate const Y is 2\n", "unexpected-token")]
-    [InlineData("private const spawn is 1\nprivate const Y is 2\n", "reserved-word")]
+    [InlineData("private const spawn is 1\nprivate const Y is 2\n", "invalid-name")]
     [InlineData("private const X = 1\nprivate const Y is 2\n", "unexpected-token")]
     [InlineData("private fn f(n: int = 1)\n    pass\nprivate const Y is 2\n", "unexpected-token")]
     [InlineData("private const X is 2 if big\nprivate const Y is 2\n", "invalid-if")]
@@ -1032,7 +1032,7 @@ public sealed class ParserTests
     public void Unexpected_indentation_keeps_the_indented_lines()
     {
         var tree = Parse("private fn f()\n    pass\n        pass\n    pass\n");
-        Assert.Equal(["invalid-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+        Assert.Equal(["invalid-block"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
         var function = (FunctionDeclarationSyntax)tree.Root.Declarations[0];
         Assert.Equal(3, function.Body!.Statements.Count);
     }
@@ -1104,7 +1104,7 @@ public sealed class ParserTests
     public void A_field_line_under_a_field_is_no_accessor(string line)
     {
         var tree = Parse("public class C\n    public x: int\n        " + line + "\n    public y: int\n");
-        Assert.Equal(["invalid-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+        Assert.Equal(["invalid-block"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
         Assert.DoesNotContain("AccessorDeclaration", Show(tree.Root.Green));
         Assert.Contains("(FieldDeclaration public y", Show(tree.Root.Green));
     }
@@ -1142,7 +1142,7 @@ public sealed class ParserTests
     public void An_indented_block_that_is_no_accessor_keeps_its_error()
     {
         var tree = Parse("public class C\n    public x: int\n        pass\n");
-        Assert.Equal(["invalid-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+        Assert.Equal(["invalid-block"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
     }
 
     [Theory]

@@ -1,5 +1,5 @@
 error[invalid-lambda]: this comma ends a line of a lambda's block
- --> 39-lambda-block-comma.race:6:21  3017
+ --> 39-lambda-block-comma.race:6:21  3016
   |
 6 |             return x,
   |                     ^
