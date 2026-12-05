@@ -1,4 +1,4 @@
-error[missing-comma]: Expected `,` between these two elements.
+error[missing-comma]: a `,` is missing between these two elements
  --> 38-lambda-block-missing-comma.race:7:9  3010
   |
 7 |         1

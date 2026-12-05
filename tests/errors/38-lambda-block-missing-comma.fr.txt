@@ -1,4 +1,4 @@
-erreur[missing-comma] : Une virgule `,` est attendue entre ces deux éléments.
+erreur[missing-comma] : il manque une `,` entre ces deux éléments
  --> 38-lambda-block-missing-comma.race:7:9  3010
   |
 7 |         1

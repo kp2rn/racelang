@@ -1,6 +1,8 @@
-error[invalid-lambda]: The comma after a lambda's block starts the next line: put it under the block.
+error[invalid-lambda]: this comma ends a line of a lambda's block
  --> 39-lambda-block-comma.race:6:21  3017
   |
 6 |             return x,
   |                     ^
+  = help: put it at the start of the next line, under the block
+  = note: no statement ends with a comma
   = note: the same error on 3 other lines: 8, 11, 15

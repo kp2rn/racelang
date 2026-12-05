@@ -1,24 +1,28 @@
-error[invalid-pattern]: A pattern that tests a type gives the name first: write `c: Circle =>`.
+error[invalid-pattern]: Race writes the name before its type in a pattern
  --> 50-match-arm-habits.race:5:15  3021
   |
 5 |         Circle c => c.radius
   |               ^
+  = help: write `c: Circle =>`
 
-error[invalid-pattern]: Expected `=>` between the pattern and its value, as in `0 => "zero"`.
+error[invalid-pattern]: this arm has no `=>` after its pattern
  --> 50-match-arm-habits.race:6:20  3021
   |
 6 |         err Failure e => 0.0
   |                    ^
+  = help: write `=>` after the pattern, as in `0 => "zero"`
   = note: the same error on line 7
 
-error[invalid-pattern]: An arm starts with its pattern, without `case`: write `0 => "zero"`.
+error[invalid-pattern]: Race writes an arm without `case`
  --> 50-match-arm-habits.race:8:9  3021
   |
 8 |         case Triangle(h):
   |         ^^^^
+  = help: write the pattern first, as in `0 => "zero"`
 
-error[invalid-pattern]: Expected a pattern, found `)`: a value such as `0` or `"GET"`, a name, `_`, a variant such as `Done(id)`, or `some v`.
+error[invalid-pattern]: expected a pattern, found `)`
   --> 50-match-arm-habits.race:10:12  3021
    |
 10 |         (h,) => h
    |            ^
+   = note: a pattern is a value such as `0` or `"GET"`, a name, `_`, a variant such as `Done(id)`, or `some v`

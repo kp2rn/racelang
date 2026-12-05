@@ -1,11 +1,13 @@
-error[invalid-declaration]: Race declares a name without `let`: write `mut count is ...`.
+error[invalid-declaration]: Race declares a name without `let`
  --> 12-let-and-var.race:4:5  3015
   |
 4 |     let mut count = 0
   |     ^^^
+  = help: write `mut count is 0`
 
-error[invalid-declaration]: Race declares a name without `var`: write `step is ...`, or `mut step is ...` for a name whose value changes.
+error[invalid-declaration]: Race declares a name without `var`
  --> 12-let-and-var.race:5:5  3015
   |
 5 |     var step = 2
   |     ^^^
+  = help: write `step is 2`, or `mut step is 2` for a name whose value changes

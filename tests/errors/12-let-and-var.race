@@ -1,4 +1,4 @@
-// expect: invalid-declaration:LetOrVarMut invalid-declaration:LetOrVar
+// expect: invalid-declaration:LetOrVar invalid-declaration:LetOrVar
 // A Rust, C# and JavaScript habit: `let` and `var`.
 private fn main()
     let mut count = 0

@@ -1,5 +1,6 @@
-erreur[invalid-inheritance] : En Race, l'héritage s'écrit avec `extends` : `class Dog extends Animal`.
+erreur[invalid-inheritance] : Race écrit l'héritage avec `extends`
  --> 10-inheritance.race:7:18  3024
   |
 7 | private class Dog(Animal)
   |                  ^
+  = aide : écrivez `class Dog extends Animal`

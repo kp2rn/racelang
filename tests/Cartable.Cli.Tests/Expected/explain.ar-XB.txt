@@ -26,6 +26,6 @@ $ cartable explain 0000
 exit 2
 --- stdout
 --- stderr
-<FSI>error[<FSI>invalid-command-line<PDI>]<PDI>: '<FSI>0000<PDI>' is not a diagnostic of Cartable: docs/diagnostics.md lists them.  1001
+<FSI>error[<FSI>invalid-command-line<PDI>]<PDI>: `<FSI>0000<PDI>` is not a diagnostic of Cartable: docs/diagnostics.md lists them  1001
 Run <FSI>cartable explain --help<PDI> to see what it accepts.
 

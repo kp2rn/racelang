@@ -87,6 +87,18 @@ never joined from pieces. Code, options, paths, keywords and diagnostic names ar
 
 A message of `Messages.resx` says what is wrong, on the first line of its diagnostic; it may have parts, keys beside
 it with the same holes: `Key_help`, what to write, `Key_note`, why, and `Key_label`, the label of its second place.
+They speak in one voice, in both languages:
+
+- The first line says what is wrong in one clause, its subject the marked code ("this `(` is never closed"), or Race
+  when it answers a habit ("Race writes `and`, not `&&`"). The help starts with a verb and shows the user's own code
+  when the parser has it; the note says why. Each is one sentence, in lower case, without a final period, and the help
+  and the note appear only when they add to the first line.
+- Present tense and facts: no "must", "should", "please", "you", "invalid" or "illegal", and "expected X, found Y"
+  only in `unexpected-token`. Never suggest code that Race refuses, and never name another language: quote the habit.
+- One word per idea, the spec's: text, name, value, block, header, hole, arm, pattern, field, property, method,
+  constructor; in French texte, nom, valeur, bloc, en-tête, emplacement, branche, motif, champ, propriété, méthode,
+  constructeur. French uses the imperative with *vous*, a space before `:` and `;`, and avoids agreeing with a hole:
+  "il faut un nom ici, pas `=>`".
 
 To add a text, add its key and comment to the English file, to `MessageId` (compiler) or `UiText` (command line), and
 to the French file; then run `just update-expected` and review the new outputs with `git diff`. Tests check that both

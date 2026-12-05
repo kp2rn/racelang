@@ -20,12 +20,7 @@ internal sealed partial class Parser
         {
             // Rust, C# and JavaScript habits: `let x = 1`, `let mut x = 1`, `var x = 1`.
             case IdentifierToken when Current.Text is "let" or "var" && AtName(1):
-                return ParseVariable(head =>
-                    (
-                        DiagnosticCatalog.InvalidDeclaration,
-                        head.StartsWith("mut ", StringComparison.Ordinal) ? MessageId.LetOrVarMut : MessageId.LetOrVar
-                    )
-                );
+                return ParseVariable(habit: true);
             // A Python habit, `def greet(name):`.
             case IdentifierToken when Current.Text == "def" && AtName(1) && Peek(2) == OpenParenToken:
             {
@@ -114,31 +109,30 @@ internal sealed partial class Parser
         return after is IsKeyword or ColonToken;
     }
 
-    // `name is value`, `mut total: float is 0.0`, `(low, high) is bounds`. After a habit of another language (`let`,
-    // `var`), the habit's word is skipped, then reported with the declaration it stands for: `mut count`.
-    GreenNode ParseVariable(Func<string, (DiagnosticDescriptor Code, MessageId Message)>? habit = null)
+    // `name is value`, `mut total: float is 0.0`, `(low, high) is bounds`. After `let` or `var`, a habit of another
+    // language, the word is skipped, then reported with the declaration it stands for, `mut count is 0`, once the value is
+    // read.
+    GreenNode ParseVariable(bool habit = false)
     {
         var (habitSpan, habitWord) = (CurrentSpan, Current.Text);
-        if (habit is not null)
+        if (habit)
             Skip();
         // `shared is 3` has no modifier: the keyword stands for the name.
         var modifier = CurrentKind is MutKeyword or SharedKeyword or AtomicKeyword && Peek(1) != IsKeyword ? Eat() : null;
         var errors = diagnostics.Count;
         var binding = ParseDeclaredNames();
         // The habit is the one error, whatever the name: `let base = 3`.
-        if (habit is not null)
+        if (habit)
             diagnostics.RemoveRange(errors, diagnostics.Count - errors);
         var type = ParseTypeAnnotationIfAny();
         var head = (modifier is null ? "" : modifier.Text + " ") + Text(binding) + (type is null ? "" : Text(type));
-        if (habit?.Invoke(head) is (DiagnosticDescriptor code, MessageId message))
-            Report(code, habitSpan, message, ("word", habitWord), ("head", head));
 
         GreenToken isKeyword;
         TextSpan? equals = null;
         if (CurrentKind == EqualsToken)
         {
-            // A Python and JavaScript habit: `total: int = 0`, reported with its value once it is read.
-            if (habit is null)
+            // A Python and JavaScript habit: `total: int = 0`.
+            if (!habit)
                 equals = CurrentSpan;
             Skip();
             isKeyword = Missing(IsKeyword);
@@ -146,7 +140,17 @@ internal sealed partial class Parser
         else
             isKeyword = Expect(IsKeyword);
         var (value, newLine) = ParseValue();
-        if (equals is { } span)
+        if (habit)
+            Report(
+                DiagnosticCatalog.InvalidDeclaration,
+                habitSpan,
+                MessageId.LetOrVar,
+                ("word", habitWord),
+                ("head", head),
+                ("value", Shown(value)),
+                MessageArgument.Key("mut", modifier?.Kind == MutKeyword ? "yes" : "no")
+            );
+        else if (equals is { } span)
             Report(
                 DiagnosticCatalog.InvalidDeclaration,
                 span,

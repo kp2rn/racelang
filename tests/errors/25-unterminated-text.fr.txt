@@ -1,5 +1,7 @@
-erreur[invalid-text] : Ce texte n'a pas de `"` fermant sur sa ligne. Pour un texte sur plusieurs lignes, utilisez `"""`.
+erreur[invalid-text] : ce texte n'a pas de `"` fermant sur sa ligne
  --> 25-unterminated-text.race:4:11  3003
   |
 4 |     print("Hello)
   |           ^
+  = aide : ajoutez `"` là où le texte se termine
+  = note : un texte sur plusieurs lignes prend `"""`

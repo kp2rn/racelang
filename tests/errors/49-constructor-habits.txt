@@ -1,24 +1,28 @@
-error[invalid-member]: A constructor is an `init`: write `public init(...)`.
+error[invalid-member]: a constructor is an `init`
  --> 49-constructor-habits.race:4:12  3025
   |
 4 |     public Dog(name: text)
   |            ^^^
+  = help: write `public init(...)`
   = note: the same error on 2 other lines: 8, 12
 
-error[unexpected-token]: Expected a declaration, found `speak`. A file holds `use` lines, then declarations such as `fn main()`, `const LIMIT is 10` or `struct Point`.
+error[unexpected-token]: expected a declaration, found `speak`
   --> 49-constructor-habits.race:16:21  3011
    |
 16 |     public override speak(): text
    |                     ^^^^^
+   = note: a file holds `use` lines, then declarations such as `fn main()`, `const LIMIT is 10` or `struct Point`
 
-error[unexpected-token]: Expected a declaration, found `var`. A file holds `use` lines, then declarations such as `fn main()`, `const LIMIT is 10` or `struct Point`.
+error[unexpected-token]: expected a declaration, found `var`
   --> 49-constructor-habits.race:19:12  3011
    |
 19 |     public var size: int is 3
    |            ^^^
+   = note: a file holds `use` lines, then declarations such as `fn main()`, `const LIMIT is 10` or `struct Point`
 
-error[invalid-indentation]: This line is indented, but the line above does not start a block: remove the indentation.
+error[invalid-indentation]: this line is indented, but the line above opens no block
   --> 49-constructor-habits.race:23:9  3007
    |
 23 |         Green
    |         ^^^^^
+   = help: remove the indentation

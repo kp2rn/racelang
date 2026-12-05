@@ -1,4 +1,4 @@
-// expect: invalid-operator:UseWordOperator invalid-operator:UseNot invalid-operator:UseWordOperator
+// expect: invalid-operator:UseWordOperator invalid-operator:UseWordOperator invalid-operator:UseWordOperator
 // A C, C#, Rust and JavaScript habit: `&&`, `||` and `!`.
 private fn main()
     a is true

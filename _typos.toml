@@ -7,7 +7,8 @@ extend-exclude = [
     "examples/28-pandas-best-trade/trades.csv",
 ]
 
-# A French word that tests hold, and the "nd" of English ordinals ("2nd").
+# French words that tests and the glossary of AGENTS.md hold, and the "nd" of English ordinals ("2nd").
 [default.extend-words]
 Commandes = "Commandes"
+branche = "branche"
 nd = "nd"

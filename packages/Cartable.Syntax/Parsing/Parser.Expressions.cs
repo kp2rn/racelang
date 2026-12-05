@@ -76,7 +76,13 @@ internal sealed partial class Parser
         elseEndsExpression = true;
         var condition = ParseOr();
         elseEndsExpression = outer;
-        var elseKeyword = Expect(ElseKeyword, DiagnosticCatalog.InvalidIf, MessageId.ConditionalWithoutElse);
+        var elseKeyword = Expect(
+            ElseKeyword,
+            DiagnosticCatalog.InvalidIf,
+            MessageId.ConditionalWithoutElse,
+            ("value", Shown(whenTrue)),
+            ("condition", Shown(condition))
+        );
         // Without its `else`, the conditional has no second value either: nothing more to report.
         var whenFalse = elseKeyword.Text.Length > 0 ? ParseExpression() : GreenFactory.NameExpression(Missing(IdentifierToken));
         return GreenFactory.ConditionalExpression(whenTrue, ifKeyword, condition, elseKeyword, whenFalse);
@@ -123,7 +129,7 @@ internal sealed partial class Parser
     {
         if (CurrentKind == BangToken)
         {
-            Report(DiagnosticCatalog.InvalidOperator, CurrentSpan, MessageId.UseNot);
+            Report(DiagnosticCatalog.InvalidOperator, CurrentSpan, MessageId.UseWordOperator, ("word", "not"), ("symbol", "!"));
             Skip();
             return GreenFactory.UnaryExpression(Missing(NotKeyword), ParseDeeper(ParseNot));
         }
@@ -423,10 +429,18 @@ internal sealed partial class Parser
         var name = ExpectName();
         if (CurrentKind == ColonToken)
             return GreenFactory.Argument(name, Eat(), ParseExpression());
-        // A Python habit: `height=3.0`.
-        Report(DiagnosticCatalog.InvalidCall, CurrentSpan, MessageId.NamedArgumentEquals, ("name", name.Text));
+        // A Python habit: `height=3.0`, reported with its value once it is read.
+        var equals = CurrentSpan;
         Skip();
-        return GreenFactory.Argument(name, Missing(ColonToken), ParseExpression());
+        var value = ParseExpression();
+        Report(
+            DiagnosticCatalog.InvalidCall,
+            equals,
+            MessageId.NamedArgumentEquals,
+            ("name", name.Text),
+            ("value", Shown(value))
+        );
+        return GreenFactory.Argument(name, Missing(ColonToken), value);
     }
 
     GreenNode ParsePrimary()
@@ -434,7 +448,7 @@ internal sealed partial class Parser
         // A Python habit: f-strings.
         if (Current is { Kind: IdentifierToken, Text: "f" } && Peek(1) == StringStartToken && AtAdjacent())
         {
-            Report(DiagnosticCatalog.InvalidText, CurrentSpan, MessageId.FString);
+            Report(DiagnosticCatalog.InvalidText, CurrentSpan, MessageId.TextPrefix, ("prefix", "f"));
             Skip();
             return ParseText();
         }
@@ -537,10 +551,15 @@ internal sealed partial class Parser
         // A Python habit: `lambda w: w.length`, a value after `:` and no `=>` on the line.
         if (AtName() && Peek(1) == ColonToken && !FatArrowFollows())
         {
-            Report(DiagnosticCatalog.InvalidLambda, CurrentSpan, MessageId.PythonLambda, ("parameter", Current.Text));
+            var (reported, name) = (
+                ReportFirst(DiagnosticCatalog.InvalidLambda, CurrentSpan, MessageId.PythonLambda),
+                Current.Text
+            );
             var parameter = GreenFactory.Parameter(ExpectName(), null, null);
             Skip();
-            return GreenFactory.LambdaExpression(keyword, List([parameter])!, Missing(FatArrowToken), ParseExpression(), null);
+            var body = ParseExpression();
+            Fill(reported, ("parameter", name), ("body", Shown(body)));
+            return GreenFactory.LambdaExpression(keyword, List([parameter])!, Missing(FatArrowToken), body, null);
         }
         // `lambda (a, b) => e`: the parentheses are reported once, then skipped.
         var parenthesized =
@@ -550,12 +569,19 @@ internal sealed partial class Parser
         return ParseLambdaBody(keyword, ParseLambdaParameters(parenthesized));
     }
 
-    // `x => e` and `(a, b) => e`, the lambdas of earlier Race: reported once, then read as `lambda x => e`.
+    // `x => e` and `(a, b) => e`, the lambdas of earlier Race: read as `lambda x => e`, then reported once, with it.
     GreenNode ParseOldLambda()
     {
         var parenthesized = CurrentKind == OpenParenToken;
-        Report(DiagnosticCatalog.InvalidLambda, CurrentSpan, MessageId.LambdaKeyword);
-        return ParseLambdaBody(Missing(LambdaKeyword), ParseLambdaParameters(parenthesized));
+        var reported = ReportFirst(DiagnosticCatalog.InvalidLambda, CurrentSpan, MessageId.LambdaKeyword);
+        var parameters = ParseLambdaParameters(parenthesized);
+        var lambda = ParseLambdaBody(Missing(LambdaKeyword), parameters);
+        Fill(
+            reported,
+            ("parameters", Text(parameters)),
+            ("body", lambda.GetSlot(LambdaExpressionSyntax.BodySlot) is GreenNode body ? Shown(body) : "...")
+        );
+        return lambda;
     }
 
     // One expression, or the block that follows a `=>` at the end of its line, inside brackets. When

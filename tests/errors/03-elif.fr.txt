@@ -1,4 +1,4 @@
-erreur[invalid-if] : Race écrit `else if`, pas `elif`.
+erreur[invalid-if] : Race écrit `else if`, pas `elif`
  --> 03-elif.race:6:5  3020
   |
 6 |     elif n == 0

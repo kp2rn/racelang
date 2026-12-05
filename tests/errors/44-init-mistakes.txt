@@ -1,24 +1,30 @@
-error[invalid-member]: `static init` runs once and takes no parentheses: write `static init`.
+error[invalid-member]: `static init` takes no parentheses
  --> 44-init-mistakes.race:4:16  3025
   |
 4 |     static init()
   |                ^
+  = help: write `static init`
+  = note: it runs once, before the first use of its type
   = note: the same error on line 17
 
-error[invalid-member]: `init` builds its own type and has no result: remove it, as in `public init(name: text)`.
+error[invalid-member]: an `init` has no result type
  --> 44-init-mistakes.race:7:28  3025
   |
 7 |     public init(name: text): Dog
   |                            ^
+  = help: remove `: Dog`
+  = note: an `init` builds its own type
 
-error[invalid-block]: Expected an indented block after this line: indent the lines that belong to it by 4 spaces (write `pass` for an empty block).
+error[invalid-block]: this line opens a block, but no line is indented under it
   --> 44-init-mistakes.race:10:29  3008
    |
 10 |     public init(breed: text)
    |                             ^
+   = help: indent the lines of the block by 4 spaces, or write `pass` for an empty block
 
-error[invalid-block]: A block needs no `:` at the end of its first line: remove it, the indentation starts the block.
+error[invalid-block]: Race opens a block with indentation, not `:`
   --> 44-init-mistakes.race:14:16  3008
    |
 14 |     static init:
    |                ^
+   = help: remove the `:`

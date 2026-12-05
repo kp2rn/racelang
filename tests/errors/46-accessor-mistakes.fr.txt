@@ -1,50 +1,58 @@
-erreur[invalid-member] : Un bloc `set` nomme sa valeur : écrivez `set(value)`.
+erreur[invalid-member] : ce bloc `set` ne nomme pas sa valeur
  --> 46-accessor-mistakes.race:7:9  3025
   |
 7 |         set
   |         ^^^
+  = aide : écrivez `set(value)`
 
-erreur[invalid-member] : `get` prend un bloc indenté, pas `=>` : écrivez `get` et indentez ses lignes.
+erreur[invalid-member] : `get` prend un bloc indenté, pas `=>`
   --> 46-accessor-mistakes.race:11:13  3025
    |
 11 |         get => 1
    |             ^^
+   = aide : écrivez `get` seul sur sa ligne et indentez son bloc dessous
    = note : la même erreur à la ligne 47
 
-erreur[invalid-block] : Les blocs de Race sont indentés, pas mis entre accolades : supprimez `{` et `}`, et indentez les lignes du bloc de 4 espaces.
+erreur[invalid-block] : Race marque les blocs par l'indentation, pas par des accolades
   --> 46-accessor-mistakes.race:14:13  3008
    |
 14 |         get { return 1 }
    |             ^
+   = aide : supprimez les accolades et indentez de 4 espaces les lignes du bloc
 
-erreur[invalid-member] : `get` n'a pas de parenthèses : écrivez `get`.
+erreur[invalid-member] : `get` n'a pas de parenthèses
   --> 46-accessor-mistakes.race:17:12  3025
    |
 17 |         get()
    |            ^
+   = aide : écrivez `get`
 
-erreur[invalid-block] : Un bloc n'a pas besoin de `:` à la fin de sa première ligne : supprimez-le, l'indentation ouvre le bloc.
+erreur[invalid-block] : Race ouvre un bloc par l'indentation, pas par `:`
   --> 46-accessor-mistakes.race:21:12  3008
    |
 21 |         get:
    |            ^
+   = aide : supprimez le `:`
    = note : la même erreur à la ligne 27
 
-erreur[invalid-member] : `set` nomme sa valeur avec un seul nom, sans type : écrivez `set(value)`.
+erreur[invalid-member] : `set` nomme sa valeur avec un seul nom, sans type
   --> 46-accessor-mistakes.race:33:12  3025
    |
 33 |         set(value: int)
    |            ^
+   = aide : écrivez `set(value)`
    = note : la même erreur à la ligne 39
 
-erreur[unexpected-token] : Élément inattendu : `->`. La ligne devrait se terminer ici.
+erreur[unexpected-token] : il faut la fin de la ligne ici, pas `->`
   --> 46-accessor-mistakes.race:43:13  3011
    |
 43 |         get -> int
    |             ^^
 
-erreur[invalid-member] : `get` a un bloc : indentez dessous les lignes qui calculent la valeur. Une propriété sans `get` se lit déjà.
+erreur[invalid-member] : ce `get` n'a pas de bloc
   --> 46-accessor-mistakes.race:52:9  3025
    |
 52 |         get
    |         ^^^
+   = aide : indentez dessous les lignes qui calculent la valeur
+   = note : une propriété sans `get` se lit déjà

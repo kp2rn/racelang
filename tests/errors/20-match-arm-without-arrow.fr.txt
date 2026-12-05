@@ -1,5 +1,6 @@
-erreur[invalid-pattern] : `=>` est attendu entre le motif et sa valeur, comme dans `0 => "zero"`.
+erreur[invalid-pattern] : cette branche n'a pas de `=>` après son motif
  --> 20-match-arm-without-arrow.race:5:10  3021
   |
 5 |         0 "zero"
   |          ^
+  = aide : écrivez `=>` après le motif, comme dans `0 => "zero"`

@@ -1,5 +1,6 @@
-error[invalid-inheritance]: `extends` comes before `implements`: `class Dog extends Animal implements Pet`.
+error[invalid-inheritance]: `extends` comes before `implements`
  --> 43-extends-after-implements.race:3:34  3024
   |
 3 | private class Dog implements Pet extends Animal
   |                                  ^^^^^^^
+  = help: write `class Dog extends Animal implements Pet`

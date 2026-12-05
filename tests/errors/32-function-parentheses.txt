@@ -1,5 +1,7 @@
-error[invalid-function]: A function lists its parameters in parentheses, even when it has none: `fn main()`.
+error[invalid-function]: this function has no parentheses
  --> 32-function-parentheses.race:3:16  3016
   |
 3 | private fn main
   |                ^
+  = help: write `fn main()`
+  = note: a function lists its parameters in parentheses, even when it has none

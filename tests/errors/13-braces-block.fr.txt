@@ -1,5 +1,6 @@
-erreur[invalid-block] : Les blocs de Race sont indentés, pas mis entre accolades : supprimez `{` et `}`, et indentez les lignes du bloc de 4 espaces.
+erreur[invalid-block] : Race marque les blocs par l'indentation, pas par des accolades
  --> 13-braces-block.race:3:19  3008
   |
 3 | private fn main() {
   |                   ^
+  = aide : supprimez les accolades et indentez de 4 espaces les lignes du bloc

@@ -65,7 +65,8 @@ internal sealed partial class Lexer
                 i,
                 1,
                 text[i] == 'g' ? MessageId.RegexGlobalFlag : MessageId.InvalidRegexFlag,
-                ("flag", text[i].ToString())
+                ("flag", text[i].ToString()),
+                MessageArgument.Key("repeated", "imsx".Contains(text[i], StringComparison.Ordinal) ? "yes" : "no")
             );
             break;
         }

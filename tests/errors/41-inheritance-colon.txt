@@ -1,17 +1,21 @@
-error[invalid-inheritance]: Race inherits with `extends`: `class Dog extends Animal`.
+error[invalid-inheritance]: Race inherits with `extends`
  --> 41-inheritance-colon.race:3:19  3024
   |
 3 | private class Dog : Animal
   |                   ^
+  = help: write `class Dog extends Animal`
 
-error[invalid-inheritance]: Race inherits with `extends`: `interface Pet extends Named`.
+error[invalid-inheritance]: Race inherits with `extends`
  --> 41-inheritance-colon.race:6:22  3024
   |
 6 | private interface Pet: Named
   |                      ^
+  = help: write `interface Pet extends Named`
 
-error[invalid-inheritance]: Only a class or an interface inherits: other types share behavior through interfaces, as in `struct Point implements Shape`.
+error[invalid-inheritance]: only a class or an interface has a parent
  --> 41-inheritance-colon.race:9:21  3024
   |
 9 | private struct Point: Shape
   |                     ^
+  = help: write `struct Point implements Shape`
+  = note: other types share behavior through interfaces

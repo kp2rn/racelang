@@ -10,17 +10,8 @@ public enum MessageId
     /// <summary><c>non-ascii-name</c></summary>
     NonAsciiName,
 
-    /// <summary><c>invalid-number</c></summary>
-    InvalidHexadecimalNumber,
-
-    /// <summary><c>invalid-number</c></summary>
-    InvalidBinaryNumber,
-
-    /// <summary><c>invalid-number</c></summary>
-    InvalidOctalNumber,
-
-    /// <summary><c>invalid-number</c></summary>
-    InvalidDecimalNumber,
+    /// <summary><c>invalid-number</c>: digits of another base, or a `_` that is not between two digits.</summary>
+    InvalidNumber,
 
     /// <summary><c>invalid-number</c></summary>
     FloatWithoutFraction,
@@ -137,9 +128,6 @@ public enum MessageId
     ExpectedType,
 
     /// <summary><c>invalid-declaration</c></summary>
-    LetOrVarMut,
-
-    /// <summary><c>invalid-declaration</c></summary>
     LetOrVar,
 
     /// <summary><c>invalid-if</c></summary>
@@ -197,9 +185,6 @@ public enum MessageId
     UseWordOperator,
 
     /// <summary><c>invalid-operator</c></summary>
-    UseNot,
-
-    /// <summary><c>invalid-operator</c></summary>
     ComparisonChainDirection,
 
     /// <summary><c>nesting-too-deep</c></summary>
@@ -208,8 +193,8 @@ public enum MessageId
     /// <summary><c>invalid-call</c></summary>
     NamedArgumentEquals,
 
-    /// <summary><c>invalid-text</c></summary>
-    FString,
+    /// <summary><c>invalid-text</c>: a prefix before a text, such as <c>f</c>.</summary>
+    TextPrefix,
 
     /// <summary><c>unexpected-token</c></summary>
     ExpectedExpression,

@@ -1,5 +1,6 @@
-erreur[nesting-too-deep] : Ceci est imbriqué sur plus de 128 niveaux : nommez-en une partie, avec une variable ou une fonction.
+erreur[nesting-too-deep] : ceci est imbriqué sur plus de 128 niveaux
  --> 51-nesting-too-deep.race:3:148  3013
   |
 3 | ...((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((a + b)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))...
   |                                                                          ^
+  = aide : nommez-en une partie, avec une variable ou une fonction

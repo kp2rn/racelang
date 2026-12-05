@@ -1,18 +1,24 @@
-error[invalid-error-handling]: Race leaves a function with an error through `fail`, not `throw`: write `fail NotFound(sku)`.
+error[invalid-error-handling]: Race leaves with an error through `fail`, not `throw`
  --> 47-throw.race:5:9  3022
   |
 5 |         throw new NotFound(sku)
   |         ^^^^^
+  = help: write `fail NotFound(sku)`
+  = note: Race has no exceptions: a function that can fail says so with `! E`
   = note: the same error on line 8
 
-error[invalid-error-handling]: Race leaves a function with an error through `fail`, not `raise`: write `fail BadSku(sku)`.
+error[invalid-error-handling]: Race leaves with an error through `fail`, not `raise`
  --> 47-throw.race:7:9  3022
   |
 7 |         raise BadSku(sku) from cause
   |         ^^^^^
+  = help: write `fail BadSku(sku)`
+  = note: Race has no exceptions: a function that can fail says so with `! E`
 
-error[invalid-error-handling]: Race leaves a function with an error through `fail`, not `raise`: write `fail OutOfStock(sku)`.
+error[invalid-error-handling]: Race leaves with an error through `fail`, not `raise`
   --> 47-throw.race:10:14  3022
    |
 10 |         0 => raise OutOfStock(sku)
    |              ^^^^^
+   = help: write `fail OutOfStock(sku)`
+   = note: Race has no exceptions: a function that can fail says so with `! E`

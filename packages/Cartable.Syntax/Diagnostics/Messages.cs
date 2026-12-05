@@ -27,7 +27,7 @@ internal static class Messages
 
     /// <summary>
     /// A part of a message in a language, <c>help</c>, <c>note</c> or <c>label</c>, its holes filled with the arguments
-    /// of the message; null when the message has no such part.
+    /// of the message; null when the message has no such part, or when the branch of a select it takes is empty.
     /// </summary>
     public static string? FormatPart(
         MessageId message,
@@ -36,7 +36,8 @@ internal static class Messages
         IEnumerable<MessageArgument> arguments
     ) =>
         Resources.GetString($"{message}_{part}", culture) is { } template
-            ? Languages.Format(template, culture, [.. Values(arguments, culture)])
+        && Languages.Format(template, culture, [.. Values(arguments, culture)]) is { Length: > 0 } text
+            ? text
             : null;
 
     /// <summary>

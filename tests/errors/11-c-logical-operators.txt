@@ -1,16 +1,16 @@
-error[invalid-operator]: Race writes `and`, not `&&`.
+error[invalid-operator]: Race writes `and`, not `&&`
  --> 11-c-logical-operators.race:6:10  3019
   |
 6 |     if a && !b
   |          ^^
 
-error[invalid-operator]: Race writes `not x`, not `!x`.
+error[invalid-operator]: Race writes `not`, not `!`
  --> 11-c-logical-operators.race:6:13  3019
   |
 6 |     if a && !b
   |             ^
 
-error[invalid-operator]: Race writes `or`, not `||`.
+error[invalid-operator]: Race writes `or`, not `||`
  --> 11-c-logical-operators.race:8:10  3019
   |
 8 |     if a || b

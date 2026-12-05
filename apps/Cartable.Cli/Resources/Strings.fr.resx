@@ -34,7 +34,7 @@
     <comment>the description of --version</comment>
   </data>
   <data name="UnknownLanguage" xml:space="preserve">
-    <value>« {language} » n'est pas une langue de Cartable : choisissez {languages}.</value>
+    <value>`{language}` n'est pas une langue de Cartable : choisissez {languages}</value>
     <comment>cartable --lang de</comment>
   </data>
   <data name="FmtDescription" xml:space="preserve">
@@ -119,7 +119,7 @@ Les fichiers sont réécrits sur place. Un fichier qui a des erreurs est laissé
     <comment>an error: label is ErrorLabel, message the text of the error</comment>
   </data>
   <data name="UnknownCommand" xml:space="preserve">
-    <value>« {word} » n'est pas une commande de cartable.</value>
+    <value>`{word}` n'est pas une commande de cartable</value>
     <comment>cartable build, before P4</comment>
   </data>
   <data name="UsageHint" xml:space="preserve">
@@ -127,19 +127,19 @@ Les fichiers sont réécrits sur place. Un fichier qui a des erreurs est laissé
     <comment>after a usage error</comment>
   </data>
   <data name="UnknownOption" xml:space="preserve">
-    <value>Option inconnue : « {option} ».</value>
+    <value>`{option}` n'est pas une option de cette commande</value>
     <comment>cartable fmt --fix</comment>
   </data>
   <data name="NoSuchPath" xml:space="preserve">
-    <value>{path} : aucun fichier ni dossier de ce nom.</value>
+    <value>{path} : aucun fichier ni dossier de ce nom</value>
     <comment>a path that does not exist</comment>
   </data>
   <data name="NotRaceFile" xml:space="preserve">
-    <value>{path} : ce n'est pas un fichier .race.</value>
+    <value>{path} : ce n'est pas un fichier `.race`</value>
     <comment>a file without the .race extension</comment>
   </data>
   <data name="InternalError" xml:space="preserve">
-    <value>cartable s'est arrêté sur une erreur interne.</value>
+    <value>cartable s'est arrêté sur une erreur interne</value>
     <comment>a bug in cartable</comment>
   </data>
   <data name="InternalErrorReport" xml:space="preserve">
@@ -260,7 +260,7 @@ Prend le nom d'un diagnostic, comme declare-with-is, ou son code, comme 4501. do
     <comment>The name of the code in the usage line.</comment>
   </data>
   <data name="UnknownDiagnostic" xml:space="preserve">
-    <value>« {code} » n'est pas un diagnostic de Cartable : docs/diagnostics.md les liste.</value>
+    <value>`{code}` n'est pas un diagnostic de Cartable : docs/diagnostics.md les liste</value>
     <comment>cartable explain with a code that is not one: code.</comment>
   </data>
   <data name="ExplainSeverity" xml:space="preserve">

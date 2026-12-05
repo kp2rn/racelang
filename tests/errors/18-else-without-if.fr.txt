@@ -1,5 +1,6 @@
-erreur[invalid-if] : Ce `else` n'a pas de `if` juste au-dessus : alignez-le sur le `if` auquel il appartient, ou supprimez-le.
+erreur[invalid-if] : ce `else` n'a pas de `if` juste au-dessus
  --> 18-else-without-if.race:6:5  3020
   |
 6 |     else
   |     ^^^^
+  = aide : alignez-le sur son `if`, ou supprimez-le

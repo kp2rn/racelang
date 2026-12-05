@@ -1,6 +1,7 @@
 using System.Globalization;
 using Cartable.Syntax.Green;
 using Xunit;
+using static Cartable.Syntax.Tests.DiagnosticText;
 
 namespace Cartable.Syntax.Tests;
 
@@ -302,21 +303,21 @@ public sealed class ParserTests
     // Only `<` with `<=`, and `>` with `>=`, chain: any other second comparison is one error, however long the chain,
     // and `in` is never read over the comparison, as Python would read `a < b and b in xs`.
     [Theory]
-    [InlineData("low < x > high", "write `low < x and x > high`.")]
-    [InlineData("a == b == c", "write `a == b and b == c`.")]
-    [InlineData("a != b == c", "write `a != b and b == c`.")]
-    [InlineData("a < b in xs", "write `a < b and b in xs`.")]
-    [InlineData("a < b not in xs", "write `a < b and b not in xs`.")]
-    [InlineData("a in xs < b", "write `a in xs and xs < b`.")]
-    [InlineData("a < b > c < d", "write `a < b and b > c`.")]
-    [InlineData("a < b > c // why", "write `a < b and b > c`.")]
-    [InlineData("a < b <= c > d", "write `a < b <= c and c > d`.")]
+    [InlineData("low < x > high", "write `low < x and x > high`")]
+    [InlineData("a == b == c", "write `a == b and b == c`")]
+    [InlineData("a != b == c", "write `a != b and b == c`")]
+    [InlineData("a < b in xs", "write `a < b and b in xs`")]
+    [InlineData("a < b not in xs", "write `a < b and b not in xs`")]
+    [InlineData("a in xs < b", "write `a in xs and xs < b`")]
+    [InlineData("a < b > c < d", "write `a < b and b > c`")]
+    [InlineData("a < b > c // why", "write `a < b and b > c`")]
+    [InlineData("a < b <= c > d", "write `a < b <= c and c > d`")]
     public void Only_ordering_operators_chain(string source, string fix)
     {
         var tree = Parse($"private const X is {source}\n");
         var diagnostic = Assert.Single(tree.Diagnostics);
         Assert.Equal("invalid-operator", diagnostic.Slug);
-        Assert.Contains(fix, diagnostic.GetMessage());
+        Assert.Contains(fix, Said(diagnostic));
     }
 
     // Spec 6.1: a name or a tuple of names followed by `is` declares a variable; `=` assigns; inside an expression,
@@ -348,9 +349,9 @@ public sealed class ParserTests
     [Theory]
     [InlineData("total: float = 0.0", "invalid-declaration", "write `total: float is 0.0`")]
     [InlineData("mut total = 0", "invalid-declaration", "write `mut total is 0`")]
-    [InlineData("let mut count = 0", "invalid-declaration", "write `mut count is ...`.")]
-    [InlineData("var step = 2", "invalid-declaration", "write `step is ...`, or `mut step is ...`")]
-    [InlineData("def greet(name):\n    pass", "invalid-function", "write `fn greet()`")]
+    [InlineData("let mut count = 0", "invalid-declaration", "write `mut count is 0`")]
+    [InlineData("var step = 2", "invalid-declaration", "write `step is 2`, or `mut step is 2`")]
+    [InlineData("def greet(name):\n    pass", "invalid-function", "write `fn greet(...)`, with a type for each parameter")]
     [InlineData("ratio is float(done) / 2.0", "invalid-call", "write `done as float`")]
     [InlineData("low is u8(crc & 0xFF)", "invalid-call", "write `(crc & 0xFF) as u8`")]
     [InlineData("ratio is float(\n    done,\n)", "invalid-call", "write `done as float`")]
@@ -364,12 +365,12 @@ public sealed class ParserTests
 
     // A value quoted over several lines shows on one: a line break and the spaces after it are one space.
     [Theory]
-    [InlineData("ratio is float(\n    a +\n    b\n)", "Race converts a value with `as`: write `(a + b) as float`.")]
-    [InlineData("ok is (low <\n    x > high)", "A chain of comparisons goes one way: write `low < x and x > high`.")]
+    [InlineData("ratio is float(\n    a +\n    b\n)", "write `(a + b) as float`")]
+    [InlineData("ok is (low <\n    x > high)", "write `low < x and x > high`")]
     public void A_value_quoted_over_several_lines_shows_on_one(string source, string message)
     {
         var diagnostic = Assert.Single(Parse($"private fn f()\n    {source.Replace("\n", "\n    ")}\n").Diagnostics);
-        Assert.Equal(message, diagnostic.GetMessage(CultureInfo.GetCultureInfo("en")));
+        Assert.Contains(message, Said(diagnostic));
     }
 
     // `throw` and `raise` are read as `fail`, which the one error shows.
@@ -394,7 +395,7 @@ public sealed class ParserTests
         var tree = Parse($"private fn f()\n    {source.Replace("\n", "\n    ")}\n    after is 1\n");
         var diagnostic = Assert.Single(tree.Diagnostics);
         Assert.Equal("invalid-error-handling", diagnostic.Slug);
-        Assert.Contains(fix, diagnostic.GetMessage());
+        Assert.Contains(fix, Said(diagnostic));
         var statements = Assert.IsType<FunctionDeclarationSyntax>(Assert.Single(tree.Root.Declarations)).Body!.Statements;
         Assert.Contains("(Fail ", Show(statements[0].Green));
         Assert.Equal(SyntaxKind.VariableStatement, statements[^1].Kind);
@@ -557,17 +558,13 @@ public sealed class ParserTests
 
     // One error, which names the type and its parent as the user wrote them; a colon alone is still the Python habit.
     [Theory]
-    [InlineData(
-        "private class Dog(Animal)\n    pass\n",
-        "invalid-inheritance",
-        "Race inherits with `extends`: `class Dog extends Animal`."
-    )]
-    [InlineData("private class Dog : zoo.Animal\n    pass\n", "invalid-inheritance", "`class Dog extends zoo.Animal`.")]
-    [InlineData("private interface Pet : Named, Fed\n    pass\n", "invalid-inheritance", "`interface Pet extends Named`.")]
-    [InlineData("private struct Point: Shape\n    pass\n", "invalid-inheritance", "`struct Point implements Shape`.")]
-    [InlineData("private record Point(Shape)\n    pass\n", "invalid-inheritance", "`record Point implements Shape`.")]
-    [InlineData("private enum Color : Shape\n    Red\n", "invalid-inheritance", "`enum Color implements Shape`.")]
-    [InlineData("private class Dog : Animal implements Pet\n    pass\n", "invalid-inheritance", "`class Dog extends Animal`.")]
+    [InlineData("private class Dog(Animal)\n    pass\n", "invalid-inheritance", "write `class Dog extends Animal`")]
+    [InlineData("private class Dog : zoo.Animal\n    pass\n", "invalid-inheritance", "`class Dog extends zoo.Animal`")]
+    [InlineData("private interface Pet : Named, Fed\n    pass\n", "invalid-inheritance", "`interface Pet extends Named`")]
+    [InlineData("private struct Point: Shape\n    pass\n", "invalid-inheritance", "`struct Point implements Shape`")]
+    [InlineData("private record Point(Shape)\n    pass\n", "invalid-inheritance", "`record Point implements Shape`")]
+    [InlineData("private enum Color : Shape\n    Red\n", "invalid-inheritance", "`enum Color implements Shape`")]
+    [InlineData("private class Dog : Animal implements Pet\n    pass\n", "invalid-inheritance", "`class Dog extends Animal`")]
     [InlineData("private class Dog:\n    pass\n", "invalid-block", "")]
     [InlineData("private class Dog: pass\n", "unexpected-token", "")]
     [InlineData("private class Dog implements Pet extends Animal\n    pass\n", "invalid-inheritance", "")]
@@ -590,7 +587,7 @@ public sealed class ParserTests
         var tree = Parse(source + "private const Y is 2\n");
         var diagnostic = Assert.Single(tree.Diagnostics);
         Assert.Equal(slug, diagnostic.Slug);
-        Assert.Contains(message, diagnostic.GetMessage(CultureInfo.GetCultureInfo("en")));
+        Assert.Contains(message, Said(diagnostic));
         Assert.Contains(tree.Root.Declarations, declaration => declaration is ConstDeclarationSyntax { Name.Text: "Y" });
     }
 
@@ -702,10 +699,7 @@ public sealed class ParserTests
         var tree = Parse(source + "private const Y is 2\n");
         var diagnostic = Assert.Single(tree.Diagnostics);
         Assert.Equal("reserved-word", diagnostic.Slug);
-        Assert.Equal(
-            $"`{word}` is a keyword of Race and cannot be a name: choose another one.",
-            diagnostic.GetMessage(CultureInfo.GetCultureInfo("en"))
-        );
+        Assert.Equal($"`{word}` is a keyword of Race, not a name", diagnostic.GetMessage(CultureInfo.GetCultureInfo("en")));
         Assert.Contains(tree.Root.Declarations, declaration => declaration is ConstDeclarationSyntax { Name.Text: "Y" });
     }
 
@@ -875,7 +869,7 @@ public sealed class ParserTests
     [InlineData("public Dog(name: text) : base(name)\n        pass\n", "invalid-member", "`public init(...)`")]
     [InlineData("def __init__(self, name):\n        self.name = name\n", "invalid-member", "`public init(...)`")]
     [InlineData("public def __init__(self):\n        pass\n", "invalid-member", "`public init(...)`")]
-    [InlineData("def speak(self):\n        pass\n", "invalid-function", "`fn speak()`")]
+    [InlineData("def speak(self):\n        pass\n", "invalid-function", "`fn speak(...)`")]
     [InlineData("init\n        pass\n", "invalid-member", "`public init(...)`")]
     [InlineData("public init\n        pass\n", "invalid-member", "`public init(...)`")]
     [InlineData("public override speak(): text\n        return name\n", "unexpected-token", "found `speak`")]
@@ -888,7 +882,7 @@ public sealed class ParserTests
             var tree = Parse($"public {keyword} Dog\n    {member}    public y: int\n");
             var diagnostic = Assert.Single(tree.Diagnostics);
             Assert.Equal(slug, diagnostic.Slug);
-            Assert.Contains(message, diagnostic.GetMessage(CultureInfo.GetCultureInfo("en")));
+            Assert.Contains(message, Said(diagnostic));
             Assert.Contains("(FieldDeclaration public y", Show(tree.Root.Green));
         }
     }
@@ -909,16 +903,16 @@ public sealed class ParserTests
     [Theory]
     [InlineData("Circle c => print(c)", "invalid-pattern", "`c: Circle =>`")]
     [InlineData("Circle c if c.x > 1 => print(c)", "invalid-pattern", "`c: Circle =>`")]
-    [InlineData("error e => print(e)", "invalid-pattern", "Expected `=>`")]
-    [InlineData("err OutOfStock e => print(e)", "invalid-pattern", "Expected `=>`")]
-    [InlineData("err e is X => print(e)", "invalid-pattern", "Expected `=>`")]
+    [InlineData("error e => print(e)", "invalid-pattern", "no `=>` after its pattern")]
+    [InlineData("err OutOfStock e => print(e)", "invalid-pattern", "no `=>` after its pattern")]
+    [InlineData("err e is X => print(e)", "invalid-pattern", "no `=>` after its pattern")]
     [InlineData("err as e => print(e)", "invalid-pattern invalid-pattern", "")]
-    [InlineData("d: Dog else return => print(d)", "invalid-pattern", "Expected `=>`")]
-    [InlineData("d: Dog ! E => print(d)", "invalid-pattern", "Expected `=>`")]
+    [InlineData("d: Dog else return => print(d)", "invalid-pattern", "no `=>` after its pattern")]
+    [InlineData("d: Dog ! E => print(d)", "invalid-pattern", "no `=>` after its pattern")]
     [InlineData("self.y => 1", "invalid-pattern", "found `self`")]
     [InlineData("virtual(a) => 1", "invalid-pattern", "found `virtual`")]
     [InlineData("lambda a => 1", "invalid-pattern", "found `lambda`")]
-    [InlineData("0 \"zero\"", "invalid-pattern", "Expected `=>`")]
+    [InlineData("0 \"zero\"", "invalid-pattern", "no `=>` after its pattern")]
     [InlineData("case Circle(r):\n            let a = 1", "invalid-pattern", "without `case`")]
     [InlineData("case 0 | 1 if x: return 1", "invalid-pattern", "without `case`")]
     [InlineData("case _ => 1", "invalid-pattern", "without `case`")]
@@ -929,7 +923,7 @@ public sealed class ParserTests
         var tree = Parse($"private fn f()\n    match x\n        {arm}\n        other => g(other)\n    y is 2\n");
         Assert.Equal(slugs, string.Join(' ', tree.Diagnostics.Select(diagnostic => diagnostic.Slug)));
         if (message.Length > 0)
-            Assert.Contains(message, tree.Diagnostics[0].GetMessage(CultureInfo.GetCultureInfo("en")));
+            Assert.Contains(message, Said(tree.Diagnostics[0]));
         Assert.Contains("(MatchArm (NamePattern other) =>", Show(tree.Root.Green));
         Assert.Contains("(VariableStatement (NamePattern y)", Show(tree.Root.Green));
     }

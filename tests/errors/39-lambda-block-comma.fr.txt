@@ -1,6 +1,8 @@
-erreur[invalid-lambda] : La virgule qui suit le bloc d'une lambda commence la ligne suivante : placez-la sous le bloc.
+erreur[invalid-lambda] : cette virgule termine une ligne du bloc d'une lambda
  --> 39-lambda-block-comma.race:6:21  3017
   |
 6 |             return x,
   |                     ^
+  = aide : placez-la au début de la ligne suivante, sous le bloc
+  = note : aucune instruction ne finit par une virgule
   = note : la même erreur sur 3 autres lignes : 8, 11, 15

@@ -1,24 +1,28 @@
-erreur[invalid-pattern] : Un motif qui teste un type donne d'abord le nom : écrivez `c: Circle =>`.
+erreur[invalid-pattern] : Race écrit le nom avant son type dans un motif
  --> 50-match-arm-habits.race:5:15  3021
   |
 5 |         Circle c => c.radius
   |               ^
+  = aide : écrivez `c: Circle =>`
 
-erreur[invalid-pattern] : `=>` est attendu entre le motif et sa valeur, comme dans `0 => "zero"`.
+erreur[invalid-pattern] : cette branche n'a pas de `=>` après son motif
  --> 50-match-arm-habits.race:6:20  3021
   |
 6 |         err Failure e => 0.0
   |                    ^
+  = aide : écrivez `=>` après le motif, comme dans `0 => "zero"`
   = note : la même erreur à la ligne 7
 
-erreur[invalid-pattern] : Une branche commence par son motif, sans `case` : écrivez `0 => "zero"`.
+erreur[invalid-pattern] : Race écrit une branche sans `case`
  --> 50-match-arm-habits.race:8:9  3021
   |
 8 |         case Triangle(h):
   |         ^^^^
+  = aide : écrivez d'abord le motif, comme dans `0 => "zero"`
 
-erreur[invalid-pattern] : Un motif est attendu, trouvé : `)`. Par exemple une valeur comme `0` ou `"GET"`, un nom, `_`, une variante comme `Done(id)`, ou `some v`.
+erreur[invalid-pattern] : il faut un motif ici, pas `)`
   --> 50-match-arm-habits.race:10:12  3021
    |
 10 |         (h,) => h
    |            ^
+   = note : un motif est une valeur comme `0` ou `"GET"`, un nom, `_`, une variante comme `Done(id)`, ou `some v`

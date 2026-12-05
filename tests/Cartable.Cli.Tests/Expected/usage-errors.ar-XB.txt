@@ -28,28 +28,28 @@ $ cartable build
 exit 2
 --- stdout
 --- stderr
-<FSI>error[<FSI>invalid-command-line<PDI>]<PDI>: '<FSI>build<PDI>' is not a cartable command.  1001
+<FSI>error[<FSI>invalid-command-line<PDI>]<PDI>: `<FSI>build<PDI>` is not a cartable command  1001
 Run <FSI>cartable --help<PDI> to see what it accepts.
 
 $ cartable fmt --fix
 exit 2
 --- stdout
 --- stderr
-<FSI>error[<FSI>invalid-command-line<PDI>]<PDI>: Unknown option '<FSI>--fix<PDI>'.  1001
+<FSI>error[<FSI>invalid-command-line<PDI>]<PDI>: `<FSI>--fix<PDI>` is not an option of this command  1001
 Run <FSI>cartable fmt --help<PDI> to see what it accepts.
 
 $ cartable fmt missing.race
 exit 2
 --- stdout
 --- stderr
-<FSI>error[<FSI>invalid-path<PDI>]<PDI>: <FSI>missing.race<PDI>: no such file or folder.  1002
+<FSI>error[<FSI>invalid-path<PDI>]<PDI>: <FSI>missing.race<PDI>: no such file or folder  1002
 Run <FSI>cartable fmt --help<PDI> to see what it accepts.
 
 $ cartable --lang de
 exit 2
 --- stdout
 --- stderr
-<FSI>error[<FSI>invalid-command-line<PDI>]<PDI>: '<FSI>de<PDI>' is not a language of Cartable: choose <FSI>en, fr<PDI>.  1001
+<FSI>error[<FSI>invalid-command-line<PDI>]<PDI>: `<FSI>de<PDI>` is not a language of Cartable: choose <FSI>en, fr<PDI>  1001
 Run <FSI>cartable --help<PDI> to see what it accepts.
 
 $ cartable fmt --lang

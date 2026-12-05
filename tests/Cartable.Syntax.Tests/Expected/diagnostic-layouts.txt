@@ -8,11 +8,12 @@ error[invalid-declaration]: Race declares a name with `is`, not `=`
   = note: `=` changes the value of a name declared with `mut`
 
 === a tab in the indentation
-error[invalid-indentation]: This line is indented with a tab: Race indents with spaces only, 4 per level.
+error[invalid-indentation]: this line is indented with a tab
  --> main.race:2:1  3007
   |
 2 |  pass
   | ^
+  = help: indent with spaces, 4 per level
 
 === an error at the end of the file
 error[unclosed-bracket]: this `(` is never closed
@@ -23,54 +24,59 @@ error[unclosed-bracket]: this `(` is never closed
   = help: add `)` where the expression ends
 
 === a declaration cut short
-error[unexpected-token]: Expected a name, found the end of the line.
+error[unexpected-token]: expected a name, found the end of the line
  --> main.race:1:11  3011
   |
 1 | private fn
   |           ^
 
 === a span longer than its line
-error[invalid-text]: This text has no closing `"""`. End it with `"""` alone on a line.
+error[invalid-text]: this text has no closing `"""`
  --> main.race:2:10  3003
   |
 2 |     x is """
   |          ^^^
+  = help: end it with `"""` alone on a line
 
 === characters two columns wide before the error
-error[missing-comma]: Expected `,` between these two elements.
+error[missing-comma]: a `,` is missing between these two elements
  --> main.race:2:16  3010
   |
 2 |     print("日本語" 1)
   |                   ^
 
 === a combining accent before the error
-error[missing-comma]: Expected `,` between these two elements.
+error[missing-comma]: a `,` is missing between these two elements
  --> main.race:2:18  3010
   |
 2 |     print("café" 1)
   |                 ^
 
 === a character that changes the direction of the text
-error[text-direction]: This comment holds U+202E, which changes the direction of the text around it: an editor can then show the code in another order than the one Race reads (Trojan Source). Remove it.
+error[text-direction]: this comment holds U+202E, which changes the direction of the text around it
  --> main.race:2:15  3006
   |
 2 |     x is 1 // �evil�
   |               ^
+  = help: remove it
+  = note: an editor can then show the code in another order than the one Race reads
 
 === a carriage return alone
-error[unexpected-character]: A carriage return alone does not end a line in Race, though an editor may show it so: end lines with LF or CRLF.
+error[unexpected-character]: a carriage return alone ends no line in Race
  --> main.race:2:11  3005
   |
 2 |     x is 1�    y is 2
   |           ^
+  = help: end lines with LF or CRLF
+  = note: an editor may show it as a line break, which Race does not read
 
 === terminal controls, in the line and in the message
-error[unexpected-token]: Unexpected `'�'`: the line should end here.
+error[unexpected-token]: expected the end of the line, found `'�'`
  --> main.race:2:12  3011
   |
 2 |     x is 1 '�' �]0;title�
   |            ^^^
-error[unexpected-character]: The character U+001B cannot start a name, a number, an operator or a text literal.
+error[unexpected-character]: U+001B starts no name, number, operator or text
  --> main.race:2:16  3005
   |
 2 |     x is 1 '�' �]0;title�
@@ -81,7 +87,7 @@ error[unexpected-character]: Race has no `;`
 2 |     x is 1 '�' �]0;title�
   |                   ^
   = note: a statement ends with its line
-error[unexpected-character]: The character U+0007 cannot start a name, a number, an operator or a text literal.
+error[unexpected-character]: U+0007 starts no name, number, operator or text
  --> main.race:2:25  3005
   |
 2 |     x is 1 '�' �]0;title�

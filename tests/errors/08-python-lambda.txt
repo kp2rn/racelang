@@ -1,5 +1,6 @@
-error[invalid-lambda]: A Race lambda gives its value after `=>`, not `:`: `lambda w => w.length`.
+error[invalid-lambda]: a lambda gives its value after `=>`, not `:`
  --> 08-python-lambda.race:5:37  3017
   |
 5 |     print(words |> sorted_by(lambda w: w.length))
   |                                     ^
+  = help: write `lambda w => w.length`

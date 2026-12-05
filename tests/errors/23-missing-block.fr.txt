@@ -1,5 +1,6 @@
-erreur[invalid-block] : Un bloc indenté est attendu après cette ligne : indentez de 4 espaces les lignes qui en font partie (écrivez `pass` pour un bloc vide).
+erreur[invalid-block] : cette ligne ouvre un bloc, mais aucune ligne n'est indentée dessous
  --> 23-missing-block.race:5:13  3008
   |
 5 |     if n > 2
   |             ^
+  = aide : indentez de 4 espaces les lignes du bloc, ou écrivez `pass` pour un bloc vide
