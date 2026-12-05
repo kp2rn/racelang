@@ -28,6 +28,12 @@ public sealed partial class Formatter
 
     // Of each open bracket: the indentation of its line, and the anchor of its expression, which goes on after it.
     readonly Stack<(int Base, int Anchor)> brackets = new();
+
+    // Of each open block, the column of its lines in the source, read at its first token: -1 until then. The blocks that
+    // ended since the last token, innermost first, with that column and their level: a comment as deep as one of them
+    // ends it, and stays in it.
+    readonly Stack<int> blockColumns = new();
+    readonly List<(int Column, int Level)> endedBlocks = [];
     int level; // blocks open
     int? pendingIndent; // the indentation of the next line, when a list or a kept break sets it
     int lineIndent; // indentation of the current line

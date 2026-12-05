@@ -39,7 +39,7 @@ private fn main()
     f(
         lambda x =>
             return x
-        // A comment in the block before a last comma stays.
+            // A comment in the block before a last comma stays.
         ,
     )
     g(

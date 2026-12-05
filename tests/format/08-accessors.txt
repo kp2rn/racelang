@@ -7,8 +7,8 @@ public class Thermostat
             return celsius * 1.8 + 32.0
         set(value)
             celsius = (value - 32.0) / 1.8
+        // the end of the block
 
-    // the end of the block
     public count: int is 0
         private set   // after set
 
