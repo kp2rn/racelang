@@ -85,6 +85,9 @@ text. A plural lists the CLDR categories of its language, and `other` is require
 `{count, plural, one {# file formatted} other {# files formatted}}`, never `# file{count, plural, ...}`: a text is
 never joined from pieces. Code, options, paths, keywords and diagnostic names are never translated.
 
+A message of `Messages.resx` says what is wrong, on the first line of its diagnostic; it may have parts, keys beside
+it with the same holes: `Key_help`, what to write, `Key_note`, why, and `Key_label`, the label of its second place.
+
 To add a text, add its key and comment to the English file, to `MessageId` (compiler) or `UiText` (command line), and
 to the French file; then run `just update-expected` and review the new outputs with `git diff`. Tests check that both
 languages have every key, with the same holes, and that each template is valid.

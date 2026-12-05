@@ -1,5 +1,9 @@
-error[unclosed-bracket]: This `(` is never closed: add `)` at the end of the expression.
+error[unclosed-bracket]: this `(` is never closed
  --> 37-lambda-block-unclosed.race:4:28  3009
   |
 4 |     totals is orders |> map(lambda order =>
   |                            ^
+...
+6 |     print(totals)
+  |     ----- `)` is missing before this
+  = help: add `)` where the expression ends

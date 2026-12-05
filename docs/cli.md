@@ -22,12 +22,15 @@ For people who run `cartable`: its commands, its options, the language of its me
 
 ## Messages
 
-Every error has a name and a code: `error[invalid-declaration]: message`, then, for an error in a source, its
-place, its code, muted, and its line: ` --> main.race:3:18  3015`; an error of the command line ends with its code.
-Both are the same in every language; [diagnostics.md](diagnostics.md) explains each one. A long line shows only the part
-around the error, and `cartable fmt` shows the first 20 errors of a file, then how many are left. In a terminal, the
-output has colors; in a file, a pipe or CI it is plain text, never wrapped. `NO_COLOR` turns colors off in a terminal
-too.
+Every error has a name and a code: `error[invalid-declaration]: message`, where the message says what is wrong. An
+error in a source goes on with its place and its code, muted, ` --> main.race:3:18  3015`, its line with the place
+marked, then, when they add to the message, a line `= help:` that says what to write and a line `= note:` that says
+why. A second place, such as where a bracket left open had to close, is marked with `-` and a label. The same message
+with the same values comes back in a file once, with a note that lists its other lines. An error of the command line
+ends with its code. Names and codes are the same in every language; [diagnostics.md](diagnostics.md) explains each
+one, and after errors `cartable fmt` names the `cartable explain` of the first. A long line shows only the part around
+the error, and `cartable fmt` shows the first 20 errors of a file, then how many are left. In a terminal, the output
+has colors; in a file, a pipe or CI it is plain text, never wrapped. `NO_COLOR` turns colors off in a terminal too.
 
 ## Language
 

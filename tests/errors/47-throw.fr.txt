@@ -3,18 +3,13 @@ erreur[invalid-error-handling] : Race quitte une fonction sur une erreur avec `f
   |
 5 |         throw new NotFound(sku)
   |         ^^^^^
+  = note : la même erreur à la ligne 8
 
 erreur[invalid-error-handling] : Race quitte une fonction sur une erreur avec `fail`, pas `raise` : écrivez `fail BadSku(sku)`.
  --> 47-throw.race:7:9  3022
   |
 7 |         raise BadSku(sku) from cause
   |         ^^^^^
-
-erreur[invalid-error-handling] : Race quitte une fonction sur une erreur avec `fail`, pas `throw` : écrivez `fail NotFound(sku)`.
- --> 47-throw.race:8:39  3022
-  |
-8 |     product is products.get(sku) else throw NotFound(sku)
-  |                                       ^^^^^
 
 erreur[invalid-error-handling] : Race quitte une fonction sur une erreur avec `fail`, pas `raise` : écrivez `fail OutOfStock(sku)`.
   --> 47-throw.race:10:14  3022

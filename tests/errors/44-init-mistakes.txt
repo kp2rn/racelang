@@ -3,6 +3,7 @@ error[invalid-member]: `static init` runs once and takes no parentheses: write `
   |
 4 |     static init()
   |                ^
+  = note: the same error on line 17
 
 error[invalid-member]: `init` builds its own type and has no result: remove it, as in `public init(name: text)`.
  --> 44-init-mistakes.race:7:28  3025
@@ -20,10 +21,4 @@ error[invalid-block]: A block needs no `:` at the end of its first line: remove 
   --> 44-init-mistakes.race:14:16  3008
    |
 14 |     static init:
-   |                ^
-
-error[invalid-member]: `static init` runs once and takes no parentheses: write `static init`.
-  --> 44-init-mistakes.race:17:16  3025
-   |
-17 |     static init(size: int)
    |                ^

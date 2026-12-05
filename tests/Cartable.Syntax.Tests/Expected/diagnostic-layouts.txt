@@ -1,9 +1,11 @@
 === CRLF line endings
-error[invalid-declaration]: Race declares a name with `is`, not `=`: write `x: int is ...`. `=` gives a new value to a name declared with `mut`.
+error[invalid-declaration]: Race declares a name with `is`, not `=`
  --> main.race:2:12  3015
   |
 2 |     x: int = 1
   |            ^
+  = help: write `x: int is 1`
+  = note: `=` changes the value of a name declared with `mut`
 
 === a tab in the indentation
 error[invalid-indentation]: This line is indented with a tab: Race indents with spaces only, 4 per level.
@@ -13,11 +15,12 @@ error[invalid-indentation]: This line is indented with a tab: Race indents with 
   | ^
 
 === an error at the end of the file
-error[unclosed-bracket]: This `(` is never closed: add `)` at the end of the expression.
+error[unclosed-bracket]: this `(` is never closed
  --> main.race:2:10  3009
   |
 2 |     print(1
   |          ^
+  = help: add `)` where the expression ends
 
 === a declaration cut short
 error[unexpected-token]: Expected a name, found the end of the line.
@@ -72,11 +75,12 @@ error[unexpected-character]: The character U+001B cannot start a name, a number,
   |
 2 |     x is 1 '�' �]0;title�
   |                ^
-error[unexpected-character]: Race has no `;`: a statement ends at the end of its line.
+error[unexpected-character]: Race has no `;`
  --> main.race:2:19  3005
   |
 2 |     x is 1 '�' �]0;title�
   |                   ^
+  = note: a statement ends with its line
 error[unexpected-character]: The character U+0007 cannot start a name, a number, an operator or a text literal.
  --> main.race:2:25  3005
   |
@@ -84,21 +88,24 @@ error[unexpected-character]: The character U+0007 cannot start a name, a number,
   |                         ^
 
 === long lines, shown around the error
-error[unexpected-character]: Race has no `;`: a statement ends at the end of its line.
+error[unexpected-character]: Race has no `;`
  --> main.race:1:257  3005
   |
 1 | ... 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1;1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1...
   |                                                                          ^
-error[unexpected-character]: Race has no `;`: a statement ends at the end of its line.
+  = note: a statement ends with its line
+error[unexpected-character]: Race has no `;`
  --> main.race:2:257  3005
   |
 2 | ...+ 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1;
   |                                                                                                                                               ^
+  = note: a statement ends with its line
 
 === a long line cut between the two halves of a character
-error[unexpected-character]: Race has no `;`: a statement ends at the end of its line.
+error[unexpected-character]: Race has no `;`
  --> main.race:1:222  3005
   |
 1 | ...😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"; "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀...
   |                                                                           ^
+  = note: a statement ends with its line
 

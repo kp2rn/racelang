@@ -1,5 +1,8 @@
-error[unclosed-bracket]: This `(` is never closed: add `)` at the end of the expression.
+error[unclosed-bracket]: this `(` is never closed
  --> 21-unclosed-bracket.race:4:17  3009
   |
 4 |     total is sum([1, 2, 3]
   |                 ^
+5 |     average is total / 3
+  |     ------- `)` is missing before this
+  = help: add `)` where the expression ends

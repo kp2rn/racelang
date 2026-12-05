@@ -167,6 +167,9 @@ internal enum UiText
     /// <summary>After cartable fmt --check: command is cartable fmt, count the number of files to format.</summary>
     HintFormat,
 
+    /// <summary>After cartable fmt found errors: command is cartable explain and the slug of the first one.</summary>
+    HintExplain,
+
     /// <summary>The mark of a success where no check mark shows.</summary>
     MarkSuccess,
 

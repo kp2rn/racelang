@@ -234,6 +234,10 @@ Files are rewritten in place. A file with errors is left unchanged and its error
     <value>Run {command} to format {count, plural, one {it} other {them}}.</value>
     <comment>after cartable fmt --check: command is cartable fmt, count the number of files to format</comment>
   </data>
+  <data name="HintExplain" xml:space="preserve">
+    <value>Run {command} to learn why.</value>
+    <comment>after cartable fmt found errors: command is cartable explain and the slug of the first error</comment>
+  </data>
   <data name="MarkSuccess" xml:space="preserve">
     <value>ok:</value>
     <comment>the mark of a success where no check mark shows</comment>

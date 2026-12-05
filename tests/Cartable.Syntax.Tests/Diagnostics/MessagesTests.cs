@@ -16,9 +16,22 @@ public sealed class MessagesTests
             .Cast<DictionaryEntry>()
             .ToDictionary(entry => (string)entry.Key, entry => (string)entry.Value!);
 
+    // Every message has a template, and every other key is a part of one: `Message_help`, `Message_note`,
+    // `Message_label`.
     [Fact]
-    public void English_has_a_template_for_every_message_and_nothing_else() =>
-        Assert.Equal(Enum.GetNames<MessageId>().Order(), Templates(CultureInfo.InvariantCulture).Keys.Order());
+    public void English_has_a_template_for_every_message_and_its_parts_and_nothing_else()
+    {
+        var keys = Templates(CultureInfo.InvariantCulture).Keys;
+        Assert.Empty(Enum.GetNames<MessageId>().Except(keys));
+        Assert.All(keys.Except(Enum.GetNames<MessageId>()), key =>
+            Assert.True(
+                key.LastIndexOf('_') is > 0 and var underscore
+                    && Enum.IsDefined(typeof(MessageId), key[..underscore])
+                    && Messages.Parts.Contains(key[(underscore + 1)..]),
+                $"{key} is neither a message nor a part of one"
+            )
+        );
+    }
 
     public static TheoryData<string> Translations() => new(Languages.Supported.Skip(1).Select(language => language.Name));
 
@@ -40,15 +53,16 @@ public sealed class MessagesTests
     public static TheoryData<string> Languages_and_pseudo_languages() =>
         new(Languages.Supported.Append(Languages.Accented).Append(Languages.RightToLeft).Select(language => language.Name));
 
-    // Each template is valid ICU MessageFormat: it formats with a value of the right kind for each argument.
+    // Each template, of a message or of a part, is valid ICU MessageFormat: it formats with a value of the right kind
+    // for each argument.
     [Theory]
     [MemberData(nameof(Languages_and_pseudo_languages))]
     public void Every_message_formats_in_every_language(string language)
     {
         var culture = CultureInfo.GetCultureInfo(language);
-        Assert.All(Enum.GetValues<MessageId>(), message =>
+        Assert.All(Templates(CultureInfo.InvariantCulture).Keys, key =>
         {
-            var template = Messages.Template(message, culture);
+            var template = Messages.Resources.GetString(key, culture)!;
             (string, object)[] arguments =
             [
                 .. Cartable

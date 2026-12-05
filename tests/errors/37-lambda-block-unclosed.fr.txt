@@ -1,5 +1,9 @@
-erreur[unclosed-bracket] : Ce `(` n'est jamais refermé : ajoutez `)` à la fin de l'expression.
+erreur[unclosed-bracket] : ce `(` n'est jamais fermé
  --> 37-lambda-block-unclosed.race:4:28  3009
   |
 4 |     totals is orders |> map(lambda order =>
   |                            ^
+...
+6 |     print(totals)
+  |     ----- il manque `)` avant ceci
+  = aide : ajoutez `)` là où l'expression se termine

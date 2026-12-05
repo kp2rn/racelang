@@ -3,21 +3,4 @@ error[invalid-lambda]: The comma after a lambda's block starts the next line: pu
   |
 6 |             return x,
   |                     ^
-
-error[invalid-lambda]: The comma after a lambda's block starts the next line: put it under the block.
- --> 39-lambda-block-comma.race:8:21  3017
-  |
-8 |             return y,
-  |                     ^
-
-error[invalid-lambda]: The comma after a lambda's block starts the next line: put it under the block.
-  --> 39-lambda-block-comma.race:11:17  3017
-   |
-11 |         return x,
-   |                 ^
-
-error[invalid-lambda]: The comma after a lambda's block starts the next line: put it under the block.
-  --> 39-lambda-block-comma.race:15:21  3017
-   |
-15 |             return x, // the comma ends two blocks
-   |                     ^
+  = note: the same error on 3 other lines: 8, 11, 15

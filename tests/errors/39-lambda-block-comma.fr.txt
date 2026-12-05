@@ -3,21 +3,4 @@ erreur[invalid-lambda] : La virgule qui suit le bloc d'une lambda commence la li
   |
 6 |             return x,
   |                     ^
-
-erreur[invalid-lambda] : La virgule qui suit le bloc d'une lambda commence la ligne suivante : placez-la sous le bloc.
- --> 39-lambda-block-comma.race:8:21  3017
-  |
-8 |             return y,
-  |                     ^
-
-erreur[invalid-lambda] : La virgule qui suit le bloc d'une lambda commence la ligne suivante : placez-la sous le bloc.
-  --> 39-lambda-block-comma.race:11:17  3017
-   |
-11 |         return x,
-   |                 ^
-
-erreur[invalid-lambda] : La virgule qui suit le bloc d'une lambda commence la ligne suivante : placez-la sous le bloc.
-  --> 39-lambda-block-comma.race:15:21  3017
-   |
-15 |             return x, // the comma ends two blocks
-   |                     ^
+  = note : la même erreur sur 3 autres lignes : 8, 11, 15

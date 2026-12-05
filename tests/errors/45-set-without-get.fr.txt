@@ -3,9 +3,4 @@ erreur[invalid-member] : Une propriété avec `set` a aussi un `get`, ou est un 
   |
 7 |         set(value)
   |         ^^^
-
-erreur[invalid-member] : Une propriété avec `set` a aussi un `get`, ou est un champ avec `private set`.
-  --> 45-set-without-get.race:11:9  3025
-   |
-11 |         set(value)
-   |         ^^^
+  = note : la même erreur à la ligne 11

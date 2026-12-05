@@ -9,12 +9,7 @@ erreur[invalid-pattern] : `=>` est attendu entre le motif et sa valeur, comme da
   |
 6 |         err Failure e => 0.0
   |                    ^
-
-erreur[invalid-pattern] : `=>` est attendu entre le motif et sa valeur, comme dans `0 => "zero"`.
- --> 50-match-arm-habits.race:7:18  3021
-  |
-7 |         s: Square else return => s.side
-  |                  ^
+  = note : la même erreur à la ligne 7
 
 erreur[invalid-pattern] : Une branche commence par son motif, sans `case` : écrivez `0 => "zero"`.
  --> 50-match-arm-habits.race:8:9  3021

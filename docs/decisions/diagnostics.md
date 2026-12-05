@@ -1,8 +1,14 @@
 # Diagnostics
 
 An error is told in Race terms, on a `.race` line, whatever found it: Cartable itself today, rustc and Python later. One
-model (a slug, a message with its fix, a place) and one renderer serve every source, since output passed on unchanged
-would show Rust jargon in the wrong file.
+model (a slug, a message, a place and maybe a second one) and one renderer serve every source, since output passed on
+unchanged would show Rust jargon in the wrong file.
+
+A diagnostic says what is wrong on its first line. Under its marked source, `help` says what to write, with the user's
+own code when Cartable can compute it, and `note` says why, each only when it adds to the first line; a second place,
+such as where a bracket left open had to close, carries a short label. A message that comes back in a file with the
+same values is shown once, with a note that lists its other lines: the model keeps every place, for an editor, and only
+the renderer folds them.
 
 Every diagnostic of the compiler and of the command line is an entry of one catalog, `DiagnosticCatalog`. An entry is a
 rule of Race that one paragraph explains; a habit of another language is a message of the rule it breaks, never an
@@ -18,11 +24,12 @@ The severity, error or warning, belongs to the entry and shows in its label, nev
 fail; the warnings of the style family, what the formatter finds and cannot fix, fail only `cartable fmt --check`
 ([cli.md](../cli.md#exit-codes)).
 
-**Rejected.** A number in the brackets, `error[RACE0605001]`: a number says nothing to a reader, a name does. The slug
-alone: close slugs are hard to tell apart and to sort. An entry per habit, such as `python-def`: it cannot hold the same
-habit in another language, and twenty entries repeated one idea. Slugs that state the fix, such as `declare-with-is`:
-they read well for habits only. A subcategory in the code: the code changed whenever the filing did. Entries listed
-before anything reports them: the specification names them until they are built. A catalog in XML: a C# catalog is
-checked by the compiler.
+**Rejected.** A label under every mark, as rustc writes: it repeated the first line and doubled the texts to
+translate. Dropping repeated messages in the parser: an editor needs every place. A number in the brackets,
+`error[RACE0605001]`: a number says nothing to a reader, a name does. The slug alone: close slugs are hard to tell
+apart and to sort. An entry per habit, such as `python-def`: it cannot hold the same habit in another language, and
+twenty entries repeated one idea. Slugs that state the fix, such as `declare-with-is`: they read well for habits only.
+A subcategory in the code: the code changed whenever the filing did. Entries listed before anything reports them: the
+specification names them until they are built. A catalog in XML: a C# catalog is checked by the compiler.
 
 Replaces: 0032, 0042.

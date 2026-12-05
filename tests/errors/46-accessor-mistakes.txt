@@ -9,6 +9,7 @@ error[invalid-member]: `get` takes an indented block, not `=>`: write `get` and 
    |
 11 |         get => 1
    |             ^^
+   = note: the same error on line 47
 
 error[invalid-block]: Race blocks are indented, not put in braces: remove `{` and `}`, and indent the lines of the block by 4 spaces.
   --> 46-accessor-mistakes.race:14:13  3008
@@ -27,35 +28,19 @@ error[invalid-block]: A block needs no `:` at the end of its first line: remove 
    |
 21 |         get:
    |            ^
-
-error[invalid-block]: A block needs no `:` at the end of its first line: remove it, the indentation starts the block.
-  --> 46-accessor-mistakes.race:27:19  3008
-   |
-27 |         set(value):
-   |                   ^
+   = note: the same error on line 27
 
 error[invalid-member]: `set` names its value with one name and no type: write `set(value)`.
   --> 46-accessor-mistakes.race:33:12  3025
    |
 33 |         set(value: int)
    |            ^
-
-error[invalid-member]: `set` names its value with one name and no type: write `set(value)`.
-  --> 46-accessor-mistakes.race:39:12  3025
-   |
-39 |         set(a, b)
-   |            ^
+   = note: the same error on line 39
 
 error[unexpected-token]: Unexpected `->`: the line should end here.
   --> 46-accessor-mistakes.race:43:13  3011
    |
 43 |         get -> int
-   |             ^^
-
-error[invalid-member]: `get` takes an indented block, not `=>`: write `get` and indent its lines.
-  --> 46-accessor-mistakes.race:47:13  3025
-   |
-47 |         get => match y
    |             ^^
 
 error[invalid-member]: `get` has a block: indent the lines that compute the value under it. A property without `get` is read already.

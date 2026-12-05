@@ -3,18 +3,7 @@ erreur[invalid-member] : Un constructeur est un `init` : écrivez `public init(.
   |
 4 |     public Dog(name: text)
   |            ^^^
-
-erreur[invalid-member] : Un constructeur est un `init` : écrivez `public init(...)`.
- --> 49-constructor-habits.race:8:5  3025
-  |
-8 |     def __init__(self, name):
-  |     ^^^
-
-erreur[invalid-member] : Un constructeur est un `init` : écrivez `public init(...)`.
-  --> 49-constructor-habits.race:12:12  3025
-   |
-12 |     public init
-   |            ^^^^
+  = note : la même erreur sur 2 autres lignes : 8, 12
 
 erreur[unexpected-token] : Une déclaration est attendue, trouvé : `speak`. Un fichier contient des lignes `use`, puis des déclarations comme `fn main()`, `const LIMIT is 10` ou `struct Point`.
   --> 49-constructor-habits.race:16:21  3011

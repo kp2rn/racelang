@@ -3,15 +3,4 @@ error[invalid-error-handling]: Race has no `try` block: handle an error with `ma
   |
 4 |     try {
   |     ^^^
-
-error[invalid-error-handling]: Race has no `try` block: handle an error with `match` and `err e =>`, or with `else`.
-  --> 48-try-catch.race:14:5  3022
-   |
-14 |     try
-   |     ^^^
-
-error[invalid-error-handling]: Race has no `try` block: handle an error with `match` and `err e =>`, or with `else`.
-  --> 48-try-catch.race:25:5  3022
-   |
-25 |     try:
-   |     ^^^
+  = note: the same error on 2 other lines: 14, 25
