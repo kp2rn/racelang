@@ -28,6 +28,7 @@ it would fit.
 | Pipelines distributed over several machines, as NeuraLang planned | after step 4 |
 | List comprehensions `[x * 2 for x in xs if x > 0]`, if the outside users of step 4 ask for them | after step 4 |
 | More languages for the messages, from what users ask; a right-to-left one would check the right alignment for real | after step 4 |
+| Two rules weigh on a first hour in Race and no message can soften them: `text` is a keyword, so the parameter `text` that every other language allows is refused, and every lambda takes the word `lambda`, so `x => x * 2` is refused. The owner rules on them | spec 2.3, 7.9 |
 | Rare mistakes of syntax v1 that still give two or three errors where one would do: the rows of the section below | any time |
 
 ## Small defects left by syntax v1
@@ -47,6 +48,7 @@ What the reviews of syntax v1 found and left: in one table, so that it outlives 
 | No rule yet for `show(name if ready else title, roll())`, `log += name` in a class with children, a function parameter inside a function that a `static init` calls, a stored argument that a later one changes, a static value that takes a lock; `xs[xs.length - 1] = 3` needs a block | spec 17 | P3 |
 | Spec 17: rule 38 should say "is or holds a call"; rule 19 emits `unwrap_or_default` where the frozen Rust of 03, 24, 29 and 34 has `unwrap_or(0)`; `break` and `continue` after `else` in a generator | spec 17, `examples/` | P3 |
 | A habit line (`let x = <broken>`) drops the errors inside it: a second real mistake could stay hidden | `ParseVariable` | any time |
+| Habits of a first hour that still get a generic error: the conditional `a ? b : c`, a postfix `?`, `i++`, a list comprehension, `switch`, `&x` and `/* */` | `Parser.Expressions.cs`, `Parser.Statements.cs`, `Lexer.Punctuation.cs` | any time |
 | Lambda mistakes with two errors or a vague message: a forgotten comma after a one-line lambda in a tuple, `lambda x:` with a block, `return x,` unindented; `lambda a, b: a + b` is told that `=>` is missing before `+`; the recovery of the parameters stops at a nested `=>` | `Layout`, `ParseLambdaParameters` | any time |
 | Class mistakes with two errors or a vague message: `class Dog implements Pet extends Animal {`, `public init:` with a block, `static init ! E`, a nested `!` in the result of an `init`, `public get: int` with a block, `fn f(x: sealed Foo)`, `public extend` alone, `public partial is 3`, `x is base.y` | `Parser.Declarations.cs` | any time |
 | Habits of other languages with two errors: `raise X from build(lambda y =>` with a block, `except(e) as text` and `except * 2` after `try {...}`, `Circle c` with a block under it; `if (x == null) throw new E(x)` on one line does not mention `fail` | `Parser.Statements.cs`, `Parser.Patterns.cs` | any time |

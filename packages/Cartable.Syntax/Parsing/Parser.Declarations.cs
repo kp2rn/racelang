@@ -39,7 +39,7 @@ internal sealed partial class Parser
         var python = Current is { Kind: IdentifierToken, Text: "python" } && AtName(1) ? Eat() : null;
         TextSpan? colon = null;
         var parts = new List<GreenElement> { ExpectName() };
-        while (CurrentKind is DotToken or ColonToken && AtName(1))
+        while (CurrentKind is DotToken or ColonToken && AtName(Peek(1) == ColonToken ? 2 : 1))
         {
             parts.Add(ReadUseSeparator(ref colon));
             parts.Add(ExpectName());
@@ -57,7 +57,8 @@ internal sealed partial class Parser
                 DiagnosticCatalog.InvalidImport,
                 span,
                 MessageId.ImportColon,
-                ("fixed", "use " + (python is null ? "" : "python ") + written.Replace(':', '.'))
+                ("separator", span.Length == 2 ? "::" : ":"),
+                ("fixed", "use " + (python is null ? "" : "python ") + written.Replace("::", ".").Replace(':', '.'))
             );
         }
         return GreenFactory.UseDeclaration(use, python, path, alias, selection, ExpectNewLine());
@@ -73,13 +74,17 @@ internal sealed partial class Parser
             Expect(CloseBraceToken)
         );
 
-    // A separator of a path: a `.`, or the `:` of earlier Race, whose first place is kept for the error of the line.
+    // A separator of a path: a `.`, or the `:` of earlier Race or the `::` of Rust, whose first place is kept for the
+    // error of the line.
     GreenToken ReadUseSeparator(ref TextSpan? colon)
     {
         if (CurrentKind == DotToken)
             return Eat();
-        colon ??= CurrentSpan;
+        var doubled = Peek(1) == ColonToken;
+        colon ??= new TextSpan(CurrentSpan.Start, doubled ? 2 : 1);
         Skip();
+        if (doubled)
+            Skip();
         return Missing(DotToken);
     }
 
@@ -165,7 +170,7 @@ internal sealed partial class Parser
         var declaration = field || extend || init || StartsDeclaration(CurrentKind);
         if (declaration)
             strayCodeReported = false;
-        if (topLevel && !field)
+        if (topLevel && !field && declaration)
             ReportMemberAtTop(modifiers, first, init);
 
         if (field)
@@ -381,6 +386,21 @@ internal sealed partial class Parser
         var word = Current is { Kind: IdentifierToken, Text: var text } ? text : "";
         if (word is "import" or "from" or "using")
             ReportImport();
+        // `main()` at the end of a JavaScript file, `if __name__ == "__main__":` of Python.
+        else if (word == "main" && Peek(1) == OpenParenToken && Peek(2) == CloseParenToken)
+            Report(
+                DiagnosticCatalog.CodeOutsideFunction,
+                CurrentSpan,
+                MessageId.EntryCall,
+                MessageArgument.Key("what", "line")
+            );
+        else if (CurrentKind == IfKeyword && TokenAt(index + 1) is { Kind: IdentifierToken, Text: "__name__" })
+            Report(
+                DiagnosticCatalog.CodeOutsideFunction,
+                CurrentSpan,
+                MessageId.EntryCall,
+                MessageArgument.Key("what", "block")
+            );
         else if (word is "def" or "function" && AtName(1) && Peek(2) == OpenParenToken)
             ReportPythonDef();
         // `export function f()` of JavaScript, `pub fn f()` of Rust.
@@ -396,6 +416,20 @@ internal sealed partial class Parser
         // `var size: int is 3` of Kotlin and Swift, `let` of Swift, in a type.
         else if (inType && word is "var" or "let" or "val" && AtName(1) && Peek(2) == ColonToken)
             Report(DiagnosticCatalog.InvalidDeclaration, CurrentSpan, MessageId.FieldWord, ("word", word));
+        // `void main()`, `int Add(int a, int b)` of C, C# and Java: the result type before the name.
+        else if (
+            (CurrentKind == IdentifierToken || SyntaxFacts.IsPredefinedType(CurrentKind))
+            && Peek(1) == IdentifierToken
+            && Peek(2) == OpenParenToken
+        )
+            Report(
+                DiagnosticCatalog.InvalidFunction,
+                CurrentSpan,
+                MessageId.TypedFunction,
+                ("name", TokenAt(index + 1).Text),
+                ("type", RaceType(Current.Text)),
+                MessageArgument.Key("result", Current.Text == "void" ? "none" : "some")
+            );
         else if (AtOtherConstructor())
             Report(DiagnosticCatalog.InvalidMember, CurrentSpan, MessageId.WriteInit);
         // `public override speak(): text` of C#, Java and Kotlin: a method without `fn`.

@@ -87,13 +87,38 @@ internal sealed partial class Lexer
         );
     }
 
+    // Words after an opening `"""`. A line that holds nothing but a whole `"""..."""` is the docstring of Python.
+    void ReportTextOpening(int quotes)
+    {
+        var lineStart = text.LastIndexOf('\n', Math.Max(0, quotes - 1)) + 1;
+        var lineEnd = text.IndexOf('\n', quotes) is var at and >= 0 ? at : text.Length;
+        var line = text[lineStart..lineEnd].Trim();
+        if (
+            line.Length >= 6
+            && line.StartsWith("\"\"\"", StringComparison.Ordinal)
+            && line.EndsWith("\"\"\"", StringComparison.Ordinal)
+        )
+        {
+            var words = line[3..^3].Trim();
+            Report(
+                DiagnosticCatalog.InvalidText,
+                quotes,
+                3,
+                MessageId.DocString,
+                ("text", words.Length is > 0 and <= 40 && words.IndexOfAny(['{', '}']) < 0 ? words : "...")
+            );
+        }
+        else
+            Report(DiagnosticCatalog.InvalidText, quotes, 3, MessageId.MultilineTextOpening);
+    }
+
     SyntaxKind LexOpeningQuote()
     {
         if (At("\"\"\""))
         {
             position += 3;
             if (!IsLineBreak())
-                Report(DiagnosticCatalog.InvalidText, position - 3, 3, MessageId.MultilineTextOpening);
+                ReportTextOpening(position - 3);
             frames.Push(new Frame(Mode.MultiLineText, position));
         }
         else

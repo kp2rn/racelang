@@ -132,6 +132,17 @@ internal sealed partial class Parser
             Fill(reported, ("head", head), ("value", Quoted(value, errors)));
     }
 
+    // The name Race gives a type that C# or Java writes another way: `string` is `text`.
+    static string RaceType(string word) =>
+        word switch
+        {
+            "string" or "String" => "text",
+            "double" or "Double" => "float",
+            "boolean" or "Boolean" => "bool",
+            "long" or "Long" => "i64",
+            _ => word,
+        };
+
     // The modifiers of a declaration as they start a help, `public static `, or nothing.
     static string Words(GreenNode? modifiers) => modifiers is null ? "" : Text(modifiers) + " ";
 

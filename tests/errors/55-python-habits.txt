@@ -1,0 +1,20 @@
+error[invalid-text]: Race writes documentation in `///` comments, not in a text
+ --> 55-python-habits.race:4:5  3003
+  |
+4 |     """Count the words."""
+  |     ^^^
+  = help: write `/// Count the words.` above the function
+
+error[invalid-block]: Race starts a block on the next line, not after `:`
+ --> 55-python-habits.race:5:24  3008
+  |
+5 |     if words.length > 0: print(words)
+  |                        ^
+  = help: move `print(words)` to the next line, indented under the header
+
+error[code-outside-function]: Race calls `fn main()` when the program starts
+ --> 55-python-habits.race:8:1  3013
+  |
+8 | if __name__ == "__main__":
+  | ^^
+  = help: remove this line and the block under it

@@ -213,9 +213,19 @@ internal sealed partial class Parser
     GreenNode ParseFallback()
     {
         var left = ParseLeftAssociative(ParseBitXor, kind => kind == BarToken && !AtDoubled(BarToken));
-        if (CurrentKind != ElseKeyword || elseEndsExpression)
+        // `??` of C# and JavaScript, which the lexer reports, reads as `else`.
+        var coalesce = AtDoubled(QuestionToken) && !elseEndsExpression;
+        if (CurrentKind != ElseKeyword && !coalesce || elseEndsExpression)
             return left;
-        var elseKeyword = Eat();
+        GreenToken elseKeyword;
+        if (coalesce)
+        {
+            Skip();
+            Skip();
+            elseKeyword = Missing(ElseKeyword);
+        }
+        else
+            elseKeyword = Eat();
         var right = CurrentKind switch
         {
             FailKeyword => GreenFactory.FailExpression(Eat(), ParseExpression()),
@@ -481,6 +491,12 @@ internal sealed partial class Parser
 
     GreenNode ParsePrimary()
     {
+        // `new Point(1, 2)` of C#, Java and JavaScript: reported once, and the call read without it.
+        if (Current is { Kind: IdentifierToken, Text: "new" } && Peek(1) == IdentifierToken)
+        {
+            Report(DiagnosticCatalog.InvalidCall, CurrentSpan, MessageId.NewHabit);
+            Skip();
+        }
         // A Python habit: f-strings.
         if (Current is { Kind: IdentifierToken, Text: "f" } && Peek(1) == StringStartToken && AtAdjacent())
         {

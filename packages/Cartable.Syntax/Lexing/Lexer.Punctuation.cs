@@ -11,6 +11,9 @@ internal sealed partial class Lexer
         var (kind, length) = (Peek(), Peek(1), Peek(2)) switch
         {
             ('|', '|', '>') => (ParallelPipeToken, 3),
+            // `===` and `!==` of JavaScript, reported below and read as `==` and `!=`.
+            ('=', '=', '=') => (EqualsEqualsToken, 3),
+            ('!', '=', '=') => (BangEqualsToken, 3),
             ('|', '*', '>') => (FanOutToken, 3),
             ('<', '<', '=') => (LessThanLessThanEqualsToken, 3),
             ('*', '*', _) => (StarStarToken, 2),
@@ -50,8 +53,32 @@ internal sealed partial class Lexer
             ('@', _, _) => (AtToken, 1),
             _ => (BadToken, char.IsSurrogatePair(text, position) ? 2 : 1),
         };
+        if (length == 3 && kind is EqualsEqualsToken or BangEqualsToken)
+            Report(
+                DiagnosticCatalog.InvalidOperator,
+                position,
+                3,
+                MessageId.UseWordOperator,
+                ("word", kind == EqualsEqualsToken ? "==" : "!="),
+                ("symbol", text.Substring(position, 3))
+            );
+        // `??` of C# and JavaScript.
+        else if (kind == QuestionToken && Peek(1) == '?')
+            Report(
+                DiagnosticCatalog.InvalidOperator,
+                position,
+                2,
+                MessageId.UseWordOperator,
+                ("word", "else"),
+                ("symbol", "??")
+            );
+        // `$"..."` of C#, and the backticks of JavaScript: every text of Race is interpolated.
+        else if (kind == BadToken && text[position] == '$' && Peek(1) == '"')
+            Report(DiagnosticCatalog.InvalidText, position, 1, MessageId.TextPrefix, ("prefix", "$"));
+        else if (kind == BadToken && text[position] == '`')
+            Report(DiagnosticCatalog.InvalidText, position, 1, MessageId.BacktickText);
         // A carriage return alone is already reported, as everywhere else (CheckCarriageReturns).
-        if (kind == BadToken && text[position] != '\r')
+        else if (kind == BadToken && text[position] != '\r')
         {
             var character = text.Substring(position, length);
             // An invisible character is named rather than printed; printed, a format character such as U+202E would

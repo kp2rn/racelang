@@ -1,0 +1,13 @@
+erreur[invalid-import] : Race importe avec `.`, pas `::`
+ --> 56-rust-habits.race:3:8  3022
+  |
+3 | use std::fs
+  |        ^^
+  = aide : écrivez `use std.fs`
+
+erreur[invalid-operator] : Race écrit un intervalle `range(start, stop)`
+ --> 56-rust-habits.race:6:15  3018
+  |
+6 |     for i in 0..3
+  |               ^^
+  = aide : écrivez `range(0, 3)`

@@ -16,8 +16,22 @@ internal sealed partial class Parser
     {
         if (AtVariable())
             return ParseVariable();
+        // `int count = 0` and `Point p = Point(1, 2)` of C, C# and Java: the type before the name.
+        if (
+            (
+                SyntaxFacts.IsPredefinedType(CurrentKind)
+                || CurrentKind == IdentifierToken && Current.Text is not ("let" or "var")
+            )
+            && Peek(1) == IdentifierToken
+            && Peek(2) == EqualsToken
+        )
+            return ParseVariable(typeFirst: true);
         switch (CurrentKind)
         {
+            // `for (int i = 0; i < n; i++)`, `for (const x of xs)`, `foreach (var x in xs)`; `for (a, b) in pairs` is Race.
+            case ForKeyword when Peek(1) == OpenParenToken && !InFollows(index + 1):
+            case IdentifierToken when Current.Text == "foreach" && Peek(1) == OpenParenToken:
+                return ParseOtherLoop();
             // Rust, C# and JavaScript habits: `let x = 1`, `let mut x = 1`, `var x = 1`.
             case IdentifierToken when Current.Text is "let" or "var" && AtName(1):
                 return ParseVariable(habit: true);
@@ -112,9 +126,10 @@ internal sealed partial class Parser
     // `name is value`, `mut total: float is 0.0`, `(low, high) is bounds`. After `let` or `var`, a habit of another
     // language, the word is skipped, then reported with the declaration it stands for, `mut count is 0`, once the value is
     // read.
-    GreenNode ParseVariable(bool habit = false)
+    GreenNode ParseVariable(bool habit = false, bool typeFirst = false)
     {
         var (habitSpan, habitWord) = (CurrentSpan, Current.Text);
+        habit |= typeFirst;
         if (habit)
             Skip();
         // `shared is 3` has no modifier: the keyword stands for the name.
@@ -146,7 +161,15 @@ internal sealed partial class Parser
             isKeyword = Expect(IsKeyword);
         errors = diagnostics.Count;
         var (value, newLine) = ParseValue();
-        if (habit)
+        if (typeFirst)
+            Report(
+                DiagnosticCatalog.InvalidDeclaration,
+                habitSpan,
+                MessageId.TypeFirst,
+                ("head", head == "..." ? "..." : $"{head}: {RaceType(habitWord)}"),
+                ("value", Quoted(value, errors))
+            );
+        else if (habit)
             Report(
                 DiagnosticCatalog.InvalidDeclaration,
                 habitSpan,
@@ -197,6 +220,72 @@ internal sealed partial class Parser
             clauses.Add(GreenFactory.ElseClause(elseKeyword, elseIf, elseCondition, ParseBlock()));
         }
         return GreenFactory.IfStatement(ifKeyword, condition, body, List(clauses));
+    }
+
+    // The loops of C, C# and JavaScript: one error, with the Race loop when its parts read simply, then the line and
+    // its block skipped.
+    GreenNode ParseOtherLoop()
+    {
+        var span = CurrentSpan;
+        var open = index + 1;
+        var close = ClosingBracket(open) ?? open;
+        var parts = new List<(int From, int To)>();
+        for (var (from, at) = (open + 1, open + 1); at <= close; at++)
+            if (at == close || TokenAt(at) is { Kind: BadToken, Text: ";" })
+            {
+                parts.Add((from, at));
+                from = at + 1;
+            }
+        // `(int i = 0; i < n; i++)`: three parts, the first `[type] name = start`, the second `name < stop`.
+        if (parts.Count == 3 && Counter(parts[0]) is var (name, start) && Bound(parts[1], name) is var stop)
+            Report(
+                DiagnosticCatalog.InvalidLoop,
+                span,
+                MessageId.CountingLoop,
+                ("name", name),
+                ("start", start),
+                ("stop", stop)
+            );
+        // `([const | var | let | type] x of|in xs)`: the loop variable and what it goes through.
+        else if (parts.Count == 1 && Each(parts[0]) is var (each, values))
+            Report(DiagnosticCatalog.InvalidLoop, span, MessageId.LoopForm, ("name", each), ("values", values));
+        else
+            Report(DiagnosticCatalog.InvalidLoop, span, MessageId.LoopForm, ("name", "..."), ("values", "..."));
+        var incomplete = GreenFactory.IncompleteStatement(SkipRestOfLine());
+        SkipBlockOrBraces();
+        return incomplete;
+    }
+
+    // `in` right after the bracket that opens at `open` closes.
+    bool InFollows(int open) => ClosingBracket(open) is { } close && TokenAt(close + 1).Kind == InKeyword;
+
+    // `int i = 0`, `i = 0`: the counter and its start, short and read as one token each.
+    (string Name, string Start) Counter((int From, int To) part)
+    {
+        var at = part.From;
+        if (part.To - at == 4 && (SyntaxFacts.IsPredefinedType(TokenAt(at).Kind) || TokenAt(at).Kind == IdentifierToken))
+            at++;
+        return part.To - at == 3 && TokenAt(at).Kind == IdentifierToken && TokenAt(at + 1).Kind == EqualsToken
+            ? (TokenAt(at).Text, TokenAt(at + 2).Text)
+            : ("...", "...");
+    }
+
+    // `i < n`: the bound of the counter, one token.
+    string Bound((int From, int To) part, string name) =>
+        part.To - part.From == 3 && TokenAt(part.From).Text == name && TokenAt(part.From + 1).Kind == LessThanToken
+            ? TokenAt(part.From + 2).Text
+            : "...";
+
+    // `const x of xs`, `var x in xs`, `x in xs`: the loop variable and what it goes through, as written.
+    (string Name, string Values) Each((int From, int To) part)
+    {
+        var at = part.From;
+        if (TokenAt(at + 1).Kind == IdentifierToken)
+            at++;
+        if (TokenAt(at).Kind != IdentifierToken || TokenAt(at + 1) is not ({ Kind: InKeyword } or { Text: "of" }))
+            return ("...", "...");
+        var values = Source(at + 2, part.To);
+        return (TokenAt(at).Text, values.Length is > 0 and <= 40 ? values : "...");
     }
 
     GreenNode ParseFor(GreenToken? parallel) =>

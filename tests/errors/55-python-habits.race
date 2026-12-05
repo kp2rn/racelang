@@ -1,0 +1,9 @@
+// expect: invalid-text:DocString invalid-block:InlineBlock code-outside-function:EntryCall
+// The habits of Python: a docstring, a block on the line of its header, and the test of `__name__`.
+fn count(words: text[]): int
+    """Count the words."""
+    if words.length > 0: print(words)
+    return words.length
+
+if __name__ == "__main__":
+    print(count(["a"]))

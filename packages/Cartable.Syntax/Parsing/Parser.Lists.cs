@@ -122,9 +122,31 @@ internal sealed partial class Parser
             while (CurrentKind is not (NewLineToken or EndOfFileToken))
                 Skip();
         }
+        // A Python habit, `if ready: start()`: the code after the `:` is reported once and skipped.
+        else if (CurrentKind == ColonToken && Peek(1) is not (NewLineToken or EndOfFileToken))
+        {
+            var (span, from) = (CurrentSpan, index + 1);
+            SkipToLineEnd();
+            var code = Source(from, index);
+            Report(
+                DiagnosticCatalog.InvalidBlock,
+                span,
+                MessageId.InlineBlock,
+                ("code", code.Length <= 40 && !code.Contains('\n') ? code : "...")
+            );
+        }
         else if (CurrentKind == EqualsToken)
             Report(DiagnosticCatalog.InvalidOperator, CurrentSpan, MessageId.EqualsInCondition);
         var newLine = ExpectNewLine(header: true);
+        // Braces on the line under the header, as C# and Java write them: the layout joins them and the block into one
+        // line, skipped with one error.
+        if (CurrentKind == OpenBraceToken)
+        {
+            if (diagnostics.Count == errors)
+                Report(DiagnosticCatalog.InvalidBlock, CurrentSpan, MessageId.BracesBlock);
+            SkipLine();
+            return (newLine, Missing(IndentToken), null, Missing(DedentToken));
+        }
         // An error on the header line already explains a missing block.
         if (CurrentKind != IndentToken && diagnostics.Count > errors)
             return (newLine, Missing(IndentToken), null, Missing(DedentToken));

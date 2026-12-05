@@ -344,8 +344,8 @@ meaning, "of type". The last segment is what is imported, a module, a type or a 
 | `use python pandas as pd` | a Python module (section 14) |
 | `use python numpy.ndarray` | one name from a Python module |
 
-There is no import of every name of a module. The `:` of earlier Race gives `invalid-import` once per line and is read
-as the `.`.
+There is no import of every name of a module. The `:` of earlier Race and the `::` of Rust give `invalid-import` once
+per line and are read as the `.`.
 
 - Importing a name that is already visible is an error ("`now` is already imported from `std.time`").
 - Unused imports are warnings.
@@ -494,7 +494,8 @@ print("{ratio as float:.2}")
 - `as` binds tighter than arithmetic and looser than a sign, `**` and postfix (calls, members, indexes, pipes):
   `a * b as float` is `a * (b as float)`, `-x as u8` is `(-x) as u8`, and a pipe takes the cast in parentheses,
   `(s as u8[]) |> zip(t as u8[])`. After a named type, `<` starts its type arguments: write `(x as Item) < y`.
-- The Python habit `float(n)` is an error that suggests `n as float`.
+- The Python habit `float(n)` is an error that suggests `n as float`, and `int("4")`, which reads text,
+  `int.parse("4")`.
 - Parsing may fail, so it has its own function: `int.parse(s)`, `float.parse(s)`, `decimal.parse(s)` return `int?`,
   `float?`, `decimal?`.
 

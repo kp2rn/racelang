@@ -11,7 +11,7 @@ category without entries keeps its digit for the work that will fill it.
 |---|---|---|
 | `1` | The command line | 2 |
 | `2` | Files and projects | 2 |
-| `3` | Syntax | 24 |
+| `3` | Syntax | 25 |
 | `4` | RaceDoc | 0 |
 | `5` | Names, scopes, modules and visibility | 0 |
 | `6` | Types and inference | 0 |
@@ -581,6 +581,28 @@ public class C
             return 1
         set(value)
             pass
+```
+
+### `invalid-loop`
+
+Code: `3025`. Severity: error.
+
+A loop goes through values: `for item in items`, `for (key, value) in prices`, and `while` repeats while its condition
+holds. Its header has no parentheses and no `:`, and Race counts with `range`: `for i in range(0, 10)` goes from 0
+included to 10 excluded, as Python does. There is no loop of three parts, `foreach` or `of`.
+
+Wrong:
+
+```race
+for (int i = 0; i < 3; i++)
+    print(i)
+```
+
+Right:
+
+```race
+for i in range(0, 3)
+    print(i)
 ```
 
 ## F Bugs in cartable

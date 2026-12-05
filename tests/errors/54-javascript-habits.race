@@ -1,0 +1,11 @@
+// expect: invalid-loop:LoopForm invalid-text:BacktickText invalid-operator:UseWordOperator invalid-operator:UseWordOperator code-outside-function:EntryCall
+// The habits of JavaScript: `for ... of`, backticks, `??`, `!==`, and a call of `main` at the end of the file.
+fn main()
+    names is ["a", "b"]
+    for (const name of names)
+        print(name)
+    print(`hello ${names[0]}`)
+    first is names.first() ?? "none"
+    print(first !== "a")
+
+main()
