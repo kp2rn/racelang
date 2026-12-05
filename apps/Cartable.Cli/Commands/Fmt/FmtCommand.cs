@@ -80,17 +80,18 @@ internal static class FmtCommand
             var text = TextFiles.ReadUtf8(path);
             var tree = SyntaxTree.Parse(text);
             // Formatter.Format checks its text: one that does not read as the source is a bug, an exception caught below.
-            // Its findings wait for their entries in the catalog of diagnostics.
-            var formatted = format(tree, options)?.Text;
+            var formatted = format(tree, options);
             var outcome =
                 formatted is null ? FileOutcome.HasErrors
-                : formatted == text ? FileOutcome.Unchanged
+                : formatted.Text == text ? FileOutcome.Unchanged
                 : check ? FileOutcome.NotFormatted
                 : FileOutcome.Formatted;
             // Formatted means that the formatter gave a text, so `formatted` is not null.
             if (outcome == FileOutcome.Formatted)
-                Replace(path, formatted!);
-            return new FormattedFile(shown, text, outcome, tree.Diagnostics);
+                Replace(path, formatted!.Text);
+            // shortcut: the findings are kept for the text on disk, not shown, until the catalog has entries for them.
+            var onDisk = outcome is FileOutcome.Unchanged or FileOutcome.Formatted ? formatted : null;
+            return new FormattedFile(shown, text, outcome, tree.Diagnostics, OnDisk: onDisk);
         }
         catch (DecoderFallbackException)
         {
