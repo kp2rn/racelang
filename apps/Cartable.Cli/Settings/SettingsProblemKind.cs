@@ -11,4 +11,10 @@ internal enum SettingsProblemKind
 
     /// <summary>A value that Cartable cannot honour, for a key that it reads.</summary>
     Value,
+
+    /// <summary>A number of digits too large for a limit, which only <c>off</c> lifts.</summary>
+    TooLarge,
+
+    /// <summary>A key with the prefix <c>cartable_</c> that Cartable does not read: a typo, most likely.</summary>
+    UnknownKey,
 }

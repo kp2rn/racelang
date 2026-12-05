@@ -63,8 +63,8 @@ public sealed partial class OutputTests : CartableRunner
         Snapshot($"fmt-report.{language}", language, ["fmt", "--check", Folder], ["fmt", Folder], ["fmt", Folder]);
     }
 
-    // An .editorconfig with a value of each key that a Race file cannot follow, and one with a line of no kind below it:
-    // the files they govern stay as they are.
+    // An .editorconfig with a value of each key that a Race file cannot follow, a number too large and a key of Cartable
+    // that it does not read, and one with a line of no kind below it: the files they govern stay as they are.
     [Theory]
     [MemberData(nameof(Cultures))]
     public void Fmt_settings_report(string language)
@@ -73,6 +73,7 @@ public sealed partial class OutputTests : CartableRunner
             ".editorconfig",
             "[*.race]\nindent_style = tab\nindent_size = 40\nmax_line_length = wide\nend_of_line = crlf\ncharset = latin1\n"
                 + "insert_final_newline = false\ntrim_trailing_whitespace = false\ncartable_max_parameters = many\n"
+                + "cartable_max_nesting = 99999999999\ncartable_max_depth = 3\n"
         );
         Write("main.race", "private fn main()\n    pass\n");
         Write(Path.Combine("broken", ".editorconfig"), "[*.race\n");

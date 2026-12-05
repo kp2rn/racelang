@@ -154,6 +154,14 @@ internal static class FmtReport
                 ("path", path, Theme.Path),
                 ("line", line, Theme.Path)
             ),
+            SettingsProblemKind.TooLarge or SettingsProblemKind.UnknownKey => Theme.Template(
+                problem.Kind == SettingsProblemKind.TooLarge ? UiText.SettingsTooLarge : UiText.SettingsUnknownKey,
+                Theme.Strong,
+                ("path", path, Theme.Path),
+                ("line", line, Theme.Path),
+                ("name", problem.Key, Theme.Command),
+                ("value", problem.Value, Theme.Command)
+            ),
             _ => Theme.Template(
                 UiText.SettingsValue,
                 Theme.Strong,

@@ -42,7 +42,8 @@ internal static class SourceFiles
                         folders(folder, settings);
                     (folder, settings) = (entry.Directory.ToString(), false);
                 }
-                settings |= !entry.IsDirectory && entry.FileName.SequenceEqual(".editorconfig");
+                // In any case: the settings then look on the disk, which reads the name as the system does.
+                settings |= !entry.IsDirectory && entry.FileName.Equals(".editorconfig", StringComparison.OrdinalIgnoreCase);
                 return !entry.IsDirectory && entry.FileName.EndsWith(Extension, StringComparison.OrdinalIgnoreCase);
             },
             // A link to a folder can lead outside the folder given, or back into it. Other reparse points, such as the
