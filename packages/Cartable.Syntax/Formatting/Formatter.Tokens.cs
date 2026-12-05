@@ -15,8 +15,11 @@ public sealed partial class Formatter
                 return;
             case IndentToken:
                 level++;
+                blockColumns.Push(-1);
                 return;
             case DedentToken:
+                var column = blockColumns.TryPop(out var known) && known >= 0 ? known : int.MaxValue;
+                endedBlocks.Add((column, level));
                 level--;
                 return;
             case EndOfFileToken:
@@ -45,6 +48,12 @@ public sealed partial class Formatter
         // The lines of a multi-line text end with LF, as the others: CRLF is read as LF (spec 1).
         output.Append(token.Kind == StringTextToken ? token.Text.Replace("\r\n", "\n", StringComparison.Ordinal) : token.Text);
         previous = role;
+        endedBlocks.Clear();
+        if (blockColumns.TryPeek(out var blockColumn) && blockColumn < 0)
+        {
+            blockColumns.Pop();
+            blockColumns.Push(token.LeadingTrivia is [.., { Kind: WhitespaceTrivia } spaces] ? spaces.Text.Length : 0);
+        }
 
         // Lines inside a bracket are indented from the line of the bracket.
         if (role is Role.Open or Role.AttachedOpen)
@@ -92,7 +101,9 @@ public sealed partial class Formatter
         previous = Role.Layout;
     }
 
-    // The comment lines and blank lines before a token that starts a line.
+    // The comment lines and blank lines before a token that starts a line. A comment at least as deep as a block that
+    // ended before the token stays in that block, with the author's blank line above it; a doc comment, and any comment
+    // below one that does not stay, goes with the token, whose blank lines go before the first of them.
     void WriteLeadingTrivia(GreenToken token, int indent)
     {
         var policy = nextBlankLines;
@@ -102,33 +113,51 @@ public sealed partial class Formatter
         var first = true;
         var afterModuleDoc = false;
         var run = new List<GreenTrivia>();
+        var (runLevel, column, deepest) = (indent, 0, int.MaxValue);
 
         foreach (var trivia in token.LeadingTrivia.Append(null))
         {
             var isComment = trivia?.Kind is CommentTrivia or DocCommentTrivia or ModuleDocCommentTrivia;
-            // A run of doc lines ends at a blank line, another kind of comment, or the token.
-            if (run.Count > 0 && (trivia is null || blank > 0 || isComment && trivia.Kind != run[0].Kind))
+            var commentLevel = indent;
+            if (isComment)
+            {
+                // The innermost block the comment is as deep as; it goes no deeper than the comment above it.
+                var ended = endedBlocks.Find(block => block.Column <= column);
+                if (trivia!.Kind == CommentTrivia && ended.Column > 0)
+                    commentLevel = Math.Max(indent, Math.Min(ended.Level, deepest));
+                deepest = commentLevel;
+            }
+            // A run of doc lines ends at a blank line, another kind of comment or level, or the token.
+            if (
+                run.Count > 0
+                && (trivia is null || blank > 0 || isComment && (trivia.Kind != run[0].Kind || commentLevel != runLevel))
+            )
             {
                 foreach (var line in run[0].Kind == CommentTrivia ? run.Select(t => t.Text) : AlignTags(run))
-                    output.Append(' ', indent * IndentWidth).Append(line.TrimEnd()).Append('\n');
+                    output.Append(' ', runLevel * IndentWidth).Append(line.TrimEnd()).Append('\n');
                 afterModuleDoc = run[0].Kind == ModuleDocCommentTrivia;
                 run.Clear();
             }
             if (trivia is null)
                 break;
-            if (trivia.Kind == EndOfLineTrivia)
+            if (trivia.Kind == WhitespaceTrivia)
+                column = trivia.Text.Length;
+            else if (trivia.Kind == EndOfLineTrivia)
             {
                 if (!lineHasComment)
                     blank++;
                 lineHasComment = false;
+                column = 0;
             }
             else if (isComment)
             {
                 if (run.Count == 0)
                 {
-                    output.Append('\n', BlankLinesFor(first ? policy : BlankLines.Keep, blank));
-                    first = false;
+                    var stays = commentLevel > indent;
+                    output.Append('\n', BlankLinesFor(first && !stays ? policy : BlankLines.Keep, blank));
+                    first &= stays;
                     blank = 0;
+                    runLevel = commentLevel;
                 }
                 run.Add(trivia);
                 lineHasComment = true;

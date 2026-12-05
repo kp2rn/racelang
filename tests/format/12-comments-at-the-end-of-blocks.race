@@ -1,0 +1,33 @@
+// A comment as deep as a block that ends below it stays in that block; one at the level of the next line goes with it.
+private fn main()
+    if ready
+        go()
+        // still in the if
+    else
+      stop()
+      // still in the else
+    // before the loop
+    for x in xs
+        if x > 0
+            print(x)
+            // in the inner if
+        // in the loop
+    match code
+        200
+            print("ok")
+            // in the arm
+        _ => pass
+    totals is xs |> map(lambda x =>
+        return x
+        // in the lambda
+    )
+    // the end of main
+public class Box
+    public size: int
+        get
+            return 1
+        // after the getter
+    public fn f()
+        pass
+            // deeper than the block: in it
+// the end of the file
