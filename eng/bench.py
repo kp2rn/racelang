@@ -242,7 +242,8 @@ def machine(pythons: Mapping[str, Path]) -> str:
             "opt-level 3, 16 codegen units, no LTO, no overflow checks, the default target CPU",
             "- Race spec: the same with `overflow-checks = true` (rule 28)",
             f"- Each loop: {RUNS} runs in one process, the first {WARMUP} left out; each whole program: {WHOLE} "
-            "processes, one run each; Python keeps its bytecode cache in the work folder, so only the first compiles",
+            "processes, one run each; the ratios compare the best runs. Python keeps its bytecode cache in the work "
+            "folder, so only its first run compiles",
         ]
     )
 
@@ -367,8 +368,11 @@ def measure(version: Version, folder: Path) -> tuple[Row, str, str]:
 
 
 def results(workload: str, rows: Sequence[Row]) -> str:
-    """Write the table of a workload, and what each line without a rule changes."""
-    hand = next(statistics.median(row.loop) for row in rows if row.version.name == "Rust by hand")
+    """Write the table of a workload, and what each line without a rule changes.
+
+    Its ratios compare the best runs: the work is the same at each run, and another load of the machine only adds time.
+    """
+    hand = next(min(row.loop) for row in rows if row.version.name == "Rust by hand")
     lines = []
     for row in rows:
         build = row.version.build
@@ -377,21 +381,21 @@ def results(workload: str, rows: Sequence[Row]) -> str:
                 row.version.name,
                 duration(min(row.loop)),
                 duration(statistics.median(row.loop)),
-                ratio(statistics.median(row.loop), hand),
-                duration(statistics.median(row.whole)),
+                ratio(min(row.loop), hand),
+                duration(min(row.whole)),
                 f"{duration(build[0])}, {duration(build[1])}" if build else "",
                 f"{row.peak / 2**20:.0f} MiB",
             ]
         )
-    header = ["Version", "Loop, best", "Loop, median", "Vs hand", "Whole program", "Build, cold and warm", "Memory"]
+    header = ["Version", "Loop, best", "Loop, median", "Best vs hand", "Whole, best", "Build, cold, warm", "Memory"]
     legend = [f"- Without {what}." for _, what, _ in ABLATIONS.get(workload, [])]
     return "\n\n".join([f"### {workload}", table(header, lines), *(["\n".join(legend)] if legend else [])])
 
 
-def verdict(medians: Mapping[str, Mapping[str, float]]) -> str:
-    """Write the test K1 of the roadmap from the loop medians of each version of each workload."""
+def verdict(bests: Mapping[str, Mapping[str, float]]) -> str:
+    """Write the test K1 of the roadmap from the best loop of each version of each workload."""
     lines, close, slow = [], 0, 0
-    for workload, times in medians.items():
+    for workload, times in bests.items():
         hand, spec = times["Rust by hand"], times["Race spec"]
         python = {name: value for name, value in times.items() if not name.startswith(("Rust", "Race"))}
         best = min(python, key=python.__getitem__)
@@ -409,11 +413,11 @@ def verdict(medians: Mapping[str, Mapping[str, float]]) -> str:
     header = ["Workload", "CPython 3.15t", "Best Python", "Race spec", "Race spec without rule 28"]
     return "\n\n".join(
         [
-            "Loop medians, as times of the Rust written by hand:",
+            "The best loops, as times of the best loop of the Rust written by hand:",
             table(header, lines),
-            f"- The best Python is within 3 times of the Rust by hand on {close} of {len(medians)} workloads: "
+            f"- The best Python is within 3 times of the Rust by hand on {close} of {len(bests)} workloads: "
             "K1 changes the first audience, or stops, at 4 of 5.\n"
-            f"- The Race spec is over 1.5 times slower than the Rust by hand on {slow} of {len(medians)} workloads: "
+            f"- The Race spec is over 1.5 times slower than the Rust by hand on {slow} of {len(bests)} workloads: "
             "K1 fixes section 17 before an emitter at 2.",
         ]
     )
@@ -425,11 +429,11 @@ def startup(pythons: Mapping[str, Path], rows: Sequence[Row]) -> str:
     lines = []
     for name, code in (("CPython 3.15t: start and exit", "pass"), ("CPython 3.15t: import pandas", "import pandas")):
         runs = [execute([python, "-c", code], WORK, PYTHON_ENVIRONMENT) for _ in range(WHOLE)]
-        lines.append([name, duration(statistics.median(run.seconds for run in runs))])
+        lines.append([name, duration(min(run.seconds for run in runs))])
     for row in rows:
         if row.version.name in ("Rust by hand", "Race spec"):
-            lines.append([f"{row.version.name}: the whole program", duration(statistics.median(row.whole))])
-    return "The start of the pandas demo, medians:\n\n" + table(["Process", "Wall time"], lines)
+            lines.append([f"{row.version.name}: the whole program", duration(min(row.whole))])
+    return "The start of the pandas demo, best of five:\n\n" + table(["Process", "Wall time"], lines)
 
 
 def main() -> None:
@@ -459,7 +463,7 @@ def main() -> None:
     cargo("clippy", *clippy, *(f"--package={workload}-hand" for workload in chosen), "--", "-D", "warnings")
     allowed = [f"--allow=clippy::{lint}" for lint in SPEC_LINTS]
     cargo("clippy", *clippy, *(f"--package={workload}-spec" for workload in chosen), "--", "-D", "warnings", *allowed)
-    sections, medians, pandas = [], {}, ""
+    sections, bests, pandas = [], {}, ""
     for workload in chosen:
         print(workload, file=sys.stderr)
         folder = WORK / "run" / workload
@@ -476,7 +480,7 @@ def main() -> None:
             sys.exit(f"bench: the versions of {workload} disagree:\n{outputs}")
         print(f"  result: {whole_output.strip()}", file=sys.stderr)
         sections.append(results(workload, rows))
-        medians[workload] = {row.version.name: statistics.median(row.loop) for row in rows}
+        bests[workload] = {row.version.name: min(row.loop) for row in rows}
         if workload == "pandas-best-trade":
             pandas = startup(pythons, rows)
     print(
@@ -487,7 +491,7 @@ def main() -> None:
                 "## Results",
                 *sections,
                 "## K1",
-                verdict(medians),
+                verdict(bests),
                 *([pandas] if pandas else []),
             ]
         )
