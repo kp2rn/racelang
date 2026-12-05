@@ -188,7 +188,7 @@ def loop_times(error: str) -> list[float]:
 def duration(seconds: float) -> str:
     """Write a time with three significant digits and its unit."""
     for unit, scale in (("s", 1.0), ("ms", 1e-3)):
-        if seconds >= scale:
+        if seconds >= scale * 0.9995:  # 999.7 ms is "1 s": three digits would write it "1e+03 ms"
             return f"{seconds / scale:.3g} {unit}"
     return f"{seconds * 1e6:.3g} µs"
 
@@ -501,7 +501,7 @@ def main() -> None:
 def self_test() -> None:
     """Check the parts that need no tool: times, tables, ablations and the verdict; raise AssertionError if wrong."""
     assert loop_times("warming up\nloop 0.5\nloop 1e-3\n") == [0.5, 0.001]
-    assert [duration(x) for x in (2.5, 0.0123, 0.0000042)] == ["2.5 s", "12.3 ms", "4.2 µs"]
+    assert [duration(x) for x in (2.5, 0.9997, 0.0123, 0.0000042)] == ["2.5 s", "1 s", "12.3 ms", "4.2 µs"]
     assert [ratio(x, 2.0) for x in (2.0, 3.1, 60.0)] == ["1x", "1.6x", "30x"]
     assert table(["a", "bb"], [["ccc", "d"]]) == "| a   | bb |\n|-----|----|\n| ccc | d  |"
     source = "a(race_std::item(xs, i).m, *race_std::item(\n    &race_std::item(&ys, n).zs,\n    zs.len() - 1,\n));"
