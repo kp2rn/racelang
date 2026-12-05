@@ -1,0 +1,14 @@
+// A line wider than 128 columns breaks at its outermost list or chain; what no rule breaks stays.
+use std.time.{now, Instant, Duration, Clock, Timer, Interval, Zone, Offset, Calendar, Weekday, Month, Year, Moment, Span, Era, Epoch}
+
+private fn summarize(orders: Order[], customers: Map<text, Customer>, since: Instant, currency: text, rounding: int): Summary ! Error
+    paid is orders |> filter(lambda order => order.paid and order.date >= since) |> sorted_by(lambda order => order.total) |> take(10)
+    total is orders.values().filter(lambda order => order.currency == currency).map(lambda order => order.total).sum().round(rounding)
+    print("{paid.length} orders paid since {since}, for a total of {total:.2} {currency}", customers.length, rounding, currency, total)
+    report is render("""
+        Total: {total}
+        """, first_argument_of_the_report, second_argument_of_the_report, third_argument_of_the_report, fourth_argument, fifth_one)
+    if customers.values().filter(lambda customer => customer.active and customer.country == "FR").map(lambda c => c.id).any_of(ids)
+        pass
+    message is "a text that no rule breaks, as long as it is, keeps its line and is reported as a finding by cartable fmt --check"
+    return Summary(paid: paid, total: total, customers: customers.length, since: since) // the summary that the report shows, with the customers and the total of their orders

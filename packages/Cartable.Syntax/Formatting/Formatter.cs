@@ -7,8 +7,9 @@ namespace Cartable.Syntax;
 /// <summary>
 /// <c>cartable fmt</c>: prints a tree in the canonical form of spec 3.5. Indentation comes from the blocks, spaces from
 /// the role of each token, and line breaks inside brackets and before chain lines from the author; a bracketed list
-/// written over several lines gets one element per line and a trailing comma. Comments and single blank lines are
-/// kept, and RaceDoc tags are aligned (racedoc.md, section 3).
+/// written over several lines gets one element per line and a trailing comma. A line too long is broken at its lists and
+/// chains as an author would. Comments and single blank lines are kept, and RaceDoc tags are aligned (racedoc.md,
+/// section 3).
 /// </summary>
 public sealed partial class Formatter
 {
@@ -20,8 +21,7 @@ public sealed partial class Formatter
         Keep,
     }
 
-    const int IndentWidth = 4;
-
+    readonly int indentWidth;
     readonly StringBuilder output = new();
     readonly HashSet<GreenToken> lineStarts = new(ReferenceEqualityComparer.Instance);
     readonly HashSet<GreenNode> spanningLists = new(ReferenceEqualityComparer.Instance);
@@ -44,11 +44,14 @@ public sealed partial class Formatter
     Role previous = Role.Layout;
     BlankLines nextBlankLines = BlankLines.None;
 
-    Formatter(GreenNode root)
+    Formatter(GreenNode root, FormatOptions options, HashSet<GreenToken> broken, Breaks? breaks)
     {
+        indentWidth = options.IndentSize;
+        this.breaks = breaks;
         // The tokens that start a line in the source. Layout tokens have no text and start nothing. What follows a block
         // starts a line because the block ends there, which says nothing of the author's choice. A comma with a comment
-        // above it counts: a list on one line drops its last comma, and the comment would go with it.
+        // above it counts: a list on one line drops its last comma, and the comment would go with it. A token that the
+        // line width breaks before counts as one that the author did.
         GreenToken? before = null;
         var afterBlock = false;
         // The same walk finds the lists that span lines, once each. Lines join inside `<...>` only when a bracket holds
@@ -91,12 +94,13 @@ public sealed partial class Formatter
                     break;
                 case GreenToken token:
                     if (
-                        (!afterBlock || token.Kind == CommaToken && HasComment(token))
-                        && (
-                            before is null
-                            || before.TrailingTrivia is [.., { Kind: EndOfLineTrivia }]
-                            || token.LeadingTrivia.Any(trivia => trivia.Kind == EndOfLineTrivia)
-                        )
+                        broken.Contains(token)
+                        || (!afterBlock || token.Kind == CommaToken && HasComment(token))
+                            && (
+                                before is null
+                                || before.TrailingTrivia is [.., { Kind: EndOfLineTrivia }]
+                                || token.LeadingTrivia.Any(trivia => trivia.Kind == EndOfLineTrivia)
+                            )
                     )
                     {
                         lineStarts.Add(token);
@@ -112,7 +116,7 @@ public sealed partial class Formatter
         }
     }
 
-    /// <summary>The canonical text of a file (spec 3.5): what <c>cartable fmt</c> writes.</summary>
+    /// <summary>The canonical text of a file (spec 3.5) with the default options: what <c>cartable fmt</c> writes.</summary>
     /// <param name="tree">A parsed file.</param>
     /// <returns>The canonical text, with one final line break; null when the tree has errors, never formatted.</returns>
     /// <exception cref="InvalidOperationException">
@@ -124,14 +128,29 @@ public sealed partial class Formatter
     /// // "private fn main()\n    print(1)\n"
     /// </code>
     /// </example>
-    public static string? Format(SyntaxTree tree)
+    public static string? Format(SyntaxTree tree) => Format(tree, FormatOptions.Default)?.Text;
+
+    /// <summary>
+    /// The canonical text of a file (spec 3.5) with the options of its project, and the limits that the text goes over.
+    /// </summary>
+    /// <param name="tree">A parsed file.</param>
+    /// <param name="options">The options, from the <c>.editorconfig</c> of the file.</param>
+    /// <returns>The canonical text and its findings; null when the tree has errors, never formatted.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// The canonical text does not read as the tree: a bug of the formatter, checked before the text is given.
+    /// </exception>
+    /// <example>
+    /// <code>
+    /// var result = Formatter.Format(SyntaxTree.Parse("private fn main()\n    print(1)\n"), new() { IndentSize = 2 });
+    /// // result.Text is "private fn main()\n  print(1)\n", result.Findings is empty
+    /// </code>
+    /// </example>
+    public static FormattedText? Format(SyntaxTree tree, FormatOptions options)
     {
         if (!tree.Diagnostics.IsEmpty)
             return null;
-        var formatter = new Formatter(tree.Root.Green);
-        formatter.Write(tree.Root.Green, None);
-        var text = formatter.output.ToString().TrimEnd('\n');
-        return Checked(tree, text.Length == 0 ? "" : text + "\n");
+        var formatted = CheckedTree(tree, WriteWithin(tree.Root.Green, options));
+        return new(formatted.Text, Findings(formatted, options));
     }
 
     void Write(GreenElement element, SyntaxKind owner)
@@ -244,13 +263,22 @@ public sealed partial class Formatter
         WriteToken(open, RoleOf(open, owner));
         var children = list is null ? [] : Enumerable.Range(0, list.SlotCount).Select(i => Element(list, i)).ToList();
         var multiLine = list is { SlotCount: > 0 } && (lineStarts.Contains(close) || spanningLists.Contains(list));
+        // A list on one line may break at its bracket and at its commas, which a text over several lines can put on
+        // another line than the bracket.
+        var point = !multiLine && list is not null && breaks?.Points.ContainsKey(list) == true;
+        if (point)
+            candidates.Add((tokenStart, list!));
         var bracketBase = brackets.Peek().Base;
         for (var i = 0; i < children.Count; i++)
         {
             if (i % 2 == 1) // a separator
             {
                 if (multiLine || i < children.Count - 1)
+                {
                     Write(children[i], owner);
+                    if (point)
+                        candidates.Add((tokenStart, list!));
+                }
                 continue;
             }
             if (multiLine)
@@ -261,7 +289,10 @@ public sealed partial class Formatter
             if (multiLine && i == children.Count - 1 && (i > 0 || owner is not (TuplePattern or TupleType)))
             {
                 if (mustBreak && !atLineStart)
+                {
                     output.Insert(commentAt, ',');
+                    lineComments[^1]++;
+                }
                 else
                     WriteToken(new GreenToken(CommaToken, ",", [], []), Role.Comma);
             }

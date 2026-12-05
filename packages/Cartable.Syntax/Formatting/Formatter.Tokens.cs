@@ -32,11 +32,12 @@ public sealed partial class Formatter
 
         if (!atLineStart && (mustBreak || HasComment(token) || lineStarts.Contains(token)))
             BreakLine(KeptBreakIndent(token, role));
+        var startsLine = atLineStart;
         if (atLineStart)
         {
             var indent = role == Role.Close && brackets.Count > 0 ? brackets.Peek().Base : pendingIndent ?? level;
             WriteLeadingTrivia(token, indent);
-            output.Append(' ', indent * IndentWidth);
+            output.Append(' ', indent * indentWidth);
             lineIndent = indent;
             if (!IsChainToken(token.Kind))
                 anchor = indent;
@@ -45,9 +46,12 @@ public sealed partial class Formatter
         }
         else if (Spaced(previous, role) || BracesTouch(token, role))
             output.Append(' ');
+        tokenStart = output.Length;
         // The lines of a multi-line text end with LF, as the others: CRLF is read as LF (spec 1).
         output.Append(token.Kind == StringTextToken ? token.Text.Replace("\r\n", "\n", StringComparison.Ordinal) : token.Text);
         previous = role;
+        if (!startsLine && breaks is not null && breaks.ChainOf.TryGetValue(token, out var chain))
+            candidates.Add((tokenStart, chain));
         endedBlocks.Clear();
         if (blockColumns.TryPeek(out var blockColumn) && blockColumn < 0)
         {
@@ -68,6 +72,7 @@ public sealed partial class Formatter
         if (comment is not null)
         {
             commentAt = output.Length;
+            lineComments.Add(commentAt);
             var space = token.TrailingTrivia.TakeWhile(trivia => trivia != comment).LastOrDefault();
             output.Append(space is { Kind: WhitespaceTrivia } ? space.Text.Replace('\t', ' ') : " ");
             output.Append(comment.Text.TrimEnd());
@@ -123,9 +128,12 @@ public sealed partial class Formatter
             if (isComment)
             {
                 // The innermost block the comment is as deep as; it goes no deeper than the comment above it.
-                var ended = endedBlocks.Find(block => block.Column <= column);
-                if (trivia!.Kind == CommentTrivia && ended.Column > 0)
-                    commentLevel = Math.Max(indent, Math.Min(ended.Level, deepest));
+                foreach (var ended in endedBlocks)
+                    if (trivia!.Kind == CommentTrivia && ended.Column <= column)
+                    {
+                        commentLevel = Math.Max(indent, Math.Min(ended.Level, deepest));
+                        break;
+                    }
                 deepest = commentLevel;
             }
             // A run of doc lines ends at a blank line, another kind of comment or level, or the token.
@@ -135,7 +143,7 @@ public sealed partial class Formatter
             )
             {
                 foreach (var line in run[0].Kind == CommentTrivia ? run.Select(t => t.Text) : AlignTags(run))
-                    output.Append(' ', runLevel * IndentWidth).Append(line.TrimEnd()).Append('\n');
+                    output.Append(' ', runLevel * indentWidth).Append(line.TrimEnd()).Append('\n');
                 afterModuleDoc = run[0].Kind == ModuleDocCommentTrivia;
                 run.Clear();
             }

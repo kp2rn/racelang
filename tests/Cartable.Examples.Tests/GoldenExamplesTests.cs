@@ -34,13 +34,15 @@ public sealed class GoldenExamplesTests
             file => Assert.StartsWith("// Written by hand: ", File.ReadAllText(file))
         );
 
-    // Spec 3.5: every example is in canonical form, so cartable fmt gives it back unchanged.
+    // Spec 3.5: every example is in canonical form, so cartable fmt gives it back unchanged, and within the default limits.
     [Theory]
     [MemberData(nameof(Examples))]
     public void Source_is_in_canonical_form(string name)
     {
         var text = File.ReadAllText(Path.Combine(ExamplesDirectory, name, "main.race"));
-        Assert.Equal(text, Formatter.Format(SyntaxTree.Parse(text)));
+        var formatted = Formatter.Format(SyntaxTree.Parse(text), FormatOptions.Default);
+        Assert.Equal(text, formatted?.Text);
+        Assert.Empty(formatted!.Findings);
     }
 
     [Theory]
