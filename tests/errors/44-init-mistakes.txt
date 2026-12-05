@@ -1,29 +1,29 @@
-error[unexpected-token]: `static init` runs once and takes no parentheses: write `static init`.
- --> 44-init-mistakes.race:4:16  4102
+error[invalid-member]: `static init` runs once and takes no parentheses: write `static init`.
+ --> 44-init-mistakes.race:4:16  3025
   |
 4 |     static init()
   |                ^
 
-error[unexpected-token]: `init` builds its own type and has no result: remove it, as in `public init(name: text)`.
- --> 44-init-mistakes.race:7:28  4102
+error[invalid-member]: `init` builds its own type and has no result: remove it, as in `public init(name: text)`.
+ --> 44-init-mistakes.race:7:28  3025
   |
 7 |     public init(name: text): Dog
   |                            ^
 
-error[expected-block]: Expected an indented block after this line: indent the lines that belong to it by 4 spaces (write `pass` for an empty block).
-  --> 44-init-mistakes.race:10:29  3504
+error[invalid-block]: Expected an indented block after this line: indent the lines that belong to it by 4 spaces (write `pass` for an empty block).
+  --> 44-init-mistakes.race:10:29  3008
    |
 10 |     public init(breed: text)
    |                             ^
 
-error[header-colon]: A block needs no `:` at the end of its first line: remove it, the indentation starts the block.
-  --> 44-init-mistakes.race:14:16  450C
+error[invalid-block]: A block needs no `:` at the end of its first line: remove it, the indentation starts the block.
+  --> 44-init-mistakes.race:14:16  3008
    |
 14 |     static init:
    |                ^
 
-error[unexpected-token]: `static init` runs once and takes no parentheses: write `static init`.
-  --> 44-init-mistakes.race:17:16  4102
+error[invalid-member]: `static init` runs once and takes no parentheses: write `static init`.
+  --> 44-init-mistakes.race:17:16  3025
    |
 17 |     static init(size: int)
    |                ^

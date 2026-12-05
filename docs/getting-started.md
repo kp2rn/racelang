@@ -77,8 +77,8 @@ fn main()
 
 ```text
 $ cartable fmt .
-error[declare-with-is]: Race declares a name with `is`, not `=`: write `mut total: float is ...`. `=` gives a new value to a name declared with `mut`.
- --> total.race:2:22  4501
+error[invalid-declaration]: Race declares a name with `is`, not `=`: write `mut total: float is ...`. `=` gives a new value to a name declared with `mut`.
+ --> total.race:2:22  3015
   |
 2 |     mut total: float = 0.0
   |                      ^
@@ -86,11 +86,11 @@ error[declare-with-is]: Race declares a name with `is`, not `=`: write `mut tota
 error: 1 file with errors left unchanged, 1 already formatted (0.15s)
 ```
 
-`declare-with-is` is the name of the error, and `4501` its code. `cartable explain` takes either and shows why the rule
-exists, with a wrong and a right example; [diagnostics.md](diagnostics.md) lists every error.
+`invalid-declaration` is the name of the error, and `3015` its code. `cartable explain` takes either and shows why the
+rule exists, with a wrong and a right example; [diagnostics.md](diagnostics.md) lists every error.
 
 ```sh
-cartable explain declare-with-is
+cartable explain invalid-declaration
 ```
 
 ## In French

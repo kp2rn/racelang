@@ -1,4 +1,4 @@
-// expect: unterminated-text
+// expect: invalid-text:UnterminatedText
 // A text without its closing quote: the brackets of its line close with it, and the next line is read.
 private fn main()
     print("Hello)

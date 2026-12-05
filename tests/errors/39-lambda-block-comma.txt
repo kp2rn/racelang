@@ -1,23 +1,23 @@
-error[comma-in-lambda-block]: The comma after a lambda's block starts the next line: put it under the block.
- --> 39-lambda-block-comma.race:6:21  4204
+error[invalid-lambda]: The comma after a lambda's block starts the next line: put it under the block.
+ --> 39-lambda-block-comma.race:6:21  3017
   |
 6 |             return x,
   |                     ^
 
-error[comma-in-lambda-block]: The comma after a lambda's block starts the next line: put it under the block.
- --> 39-lambda-block-comma.race:8:21  4204
+error[invalid-lambda]: The comma after a lambda's block starts the next line: put it under the block.
+ --> 39-lambda-block-comma.race:8:21  3017
   |
 8 |             return y,
   |                     ^
 
-error[comma-in-lambda-block]: The comma after a lambda's block starts the next line: put it under the block.
-  --> 39-lambda-block-comma.race:11:17  4204
+error[invalid-lambda]: The comma after a lambda's block starts the next line: put it under the block.
+  --> 39-lambda-block-comma.race:11:17  3017
    |
 11 |         return x,
    |                 ^
 
-error[comma-in-lambda-block]: The comma after a lambda's block starts the next line: put it under the block.
-  --> 39-lambda-block-comma.race:15:21  4204
+error[invalid-lambda]: The comma after a lambda's block starts the next line: put it under the block.
+  --> 39-lambda-block-comma.race:15:21  3017
    |
 15 |             return x, // the comma ends two blocks
    |                     ^

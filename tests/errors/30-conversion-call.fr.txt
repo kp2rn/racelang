@@ -1,5 +1,5 @@
-erreur[convert-with-as] : Race convertit une valeur avec `as` : écrivez `done as float`.
- --> 30-conversion-call.race:5:14  4510
+erreur[invalid-call] : Race convertit une valeur avec `as` : écrivez `done as float`.
+ --> 30-conversion-call.race:5:14  3018
   |
 5 |     ratio is float(done) / 4.0
   |              ^^^^^^^^^^^

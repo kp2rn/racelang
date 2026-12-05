@@ -259,17 +259,9 @@ Prend le nom d'un diagnostic, comme declare-with-is, ou son code, comme 4501. do
     <value>« {code} » n'est pas un diagnostic de Cartable : docs/diagnostics.md les liste.</value>
     <comment>cartable explain with a code that is not one: code.</comment>
   </data>
-  <data name="ExplainImplemented" xml:space="preserve">
-    <value>{severity, select, error {erreur, signalée par cartable} other {avertissement, signalé par cartable}}</value>
-    <comment>the status of a diagnostic in cartable explain: severity is error or warning, so that the words agree</comment>
-  </data>
-  <data name="ExplainPlanned" xml:space="preserve">
-    <value>{severity, select, error {erreur prévue en {phase} : cartable ne la signale pas encore} other {avertissement prévu en {phase} : cartable ne le signale pas encore}}</value>
-    <comment>the status of a planned diagnostic: severity is error or warning, phase a phase of the roadmap such as P2</comment>
-  </data>
-  <data name="ExplainRemoved" xml:space="preserve">
-    <value>{severity, select, error {erreur que cartable ne signale plus depuis {version}} other {avertissement que cartable ne signale plus depuis {version}}}</value>
-    <comment>the status of a removed diagnostic: severity is error or warning, version the release that removed it</comment>
+  <data name="ExplainSeverity" xml:space="preserve">
+    <value>{severity, select, error {erreur} other {avertissement}}</value>
+    <comment>the severity of a diagnostic in cartable explain: severity is error or warning</comment>
   </data>
   <data name="ExplainWrong" xml:space="preserve">
     <value>Faux :</value>

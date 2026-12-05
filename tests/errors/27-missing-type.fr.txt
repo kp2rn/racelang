@@ -1,5 +1,5 @@
-erreur[expected-type] : Un type est attendu, trouvé : `,`. Par exemple `int`, `text`, `Product`, `int[]`, `text?`...
- --> 27-missing-type.race:3:24  4304
+erreur[unexpected-token] : Un type est attendu, trouvé : `,`. Par exemple `int`, `text`, `Product`, `int[]`, `text?`...
+ --> 27-missing-type.race:3:24  3011
   |
 3 | private fn area(width: , height: float): float
   |                        ^

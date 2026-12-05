@@ -1,10 +1,10 @@
-$ cartable explain declare-with-is
+$ cartable explain invalid-declaration
 exit 0
 --- stdout
-declare-with-is  4501
-erreur, signalée par cartable
+invalid-declaration  3015
+erreur
 
-Race déclare un nom avec `is` et change la valeur d'un nom `mut` avec `=` : une déclaration et une modification ne se ressemblent jamais.
+Race déclare un nom avec `is` : `total is 0`, `mut count: int is 0` pour un nom dont la valeur change, `const LIMIT is 10`, un champ `total: int is price * quantity`, une valeur par défaut `port: int is 80`. Aucun mot ne précède une variable, ni `let` ni `var`, et un type suit le nom, après `:`. `=` ne fait que changer la valeur d'un nom déclaré avec `mut` : une déclaration et un changement ne se ressemblent jamais.
 
 Faux :
     total: float = 0.0
@@ -13,19 +13,19 @@ Juste :
     total: float is 0.0
 --- stderr
 
-$ cartable explain 0x5101
+$ cartable explain f001
 exit 0
 --- stdout
-missing-doc  5101
-avertissement prévu en P2 : cartable ne le signale pas encore
+internal-error  F001
+erreur
 
-Un élément ou un membre `public` n'a pas de commentaire de documentation (racedoc.md, section 6). Un `override` n'en a pas besoin : il garde celui du membre qu'il remplace.
+cartable s'est arrêté sur une exception : c'est un bug de cartable, jamais de votre code. Signalez-le sur <https://github.com/kp2rn/racelang/issues> avec la commande et le message.
 --- stderr
 
 $ cartable explain 0000
 exit 2
 --- stdout
 --- stderr
-erreur[unknown-diagnostic] : « 0000 » n'est pas un diagnostic de Cartable : docs/diagnostics.md les liste.  1105
+erreur[invalid-command-line] : « 0000 » n'est pas un diagnostic de Cartable : docs/diagnostics.md les liste.  1001
 Lancez cartable explain --help pour voir ce qu'elle accepte.
 

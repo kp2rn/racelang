@@ -344,7 +344,7 @@ meaning, "of type". The last segment is what is imported, a module, a type or a 
 | `use python pandas as pd` | a Python module (section 14) |
 | `use python numpy.ndarray` | one name from a Python module |
 
-There is no import of every name of a module. The `:` of earlier Race gives `import-colon` once per line and is read
+There is no import of every name of a module. The `:` of earlier Race gives `invalid-import` once per line and is read
 as the `.`.
 
 - Importing a name that is already visible is an error ("`now` is already imported from `std.time`").
@@ -785,7 +785,7 @@ while next_node(distance, visited) is some node
 ```
 
 A type pattern `name: Type` matches a value of that class or interface and binds it as that type:
-`if animal is d: Dog`. A `:` that ends the line is the Python habit of a block header (`header-colon`); in a map key, a
+`if animal is d: Dog`. A `:` that ends the line is the Python habit of a block header (`invalid-block`); in a map key, a
 slice bound and a text hole, a `:` after a pattern is the bracket's own, and parentheses allow a type pattern there:
 `{(x is d: Dog): 1}`.
 
@@ -829,7 +829,7 @@ expression of type `never`, so `x else fail error` works. `fail "text"`, in a fu
 `Error` with that message.
 
 Each `fail` and each `try` adds its place to the trace of the error (section 11). Race has no `throw` or `raise`, and no
-`try` block: the errors `throw` and `try-catch` say what to write.
+`try` block: the error `invalid-error-handling` says what to write.
 
 ### 7.8 Slices
 
@@ -1033,8 +1033,8 @@ mut losses is range(CHUNKS) ||> flat_map(lambda chunk => simulate(portfolio, chu
   patterns, and a typed element is written by name, `Box(item: d: Dog)`. Whether the names and their order fit the
   type is for the checker of P2.
 - `ok` stands alone when the value is not used. `err` always names the error, `err e` or `err e: OutOfStock`; `err`
-  alone, `err _` and `err: Type` are `error-needs-name`. Where a pattern is tested, `ok` and `err` are never names:
-  `err err` and `some err` give `error-needs-name`, and `ok ok` is `ok` holding a bare `ok`. As the name of a variable
+  alone, `err _` and `err: Type` are `invalid-pattern`. Where a pattern is tested, `ok` and `err` are never names:
+  `err err` and `some err` give `invalid-pattern`, and `ok ok` is `ok` holding a bare `ok`. As the name of a variable
   or of a `for` loop they still declare a name.
 - A guard follows the pattern in a `match` arm: `(Created, Pay(amount)) if amount == total_cents => ...`.
 
@@ -1095,7 +1095,7 @@ stored field with a default, evaluated once when the value is built. An `overrid
 evaluated at each read, also when its initializer reads no member. `lazy` computes once, on the first read, then keeps
 the value. The value of a `lazy` or static member cannot need itself (P2 reports it).
 A property's value is an expression or a `match` expression. A property cannot have parameters: use
-a method. `=>` is left to lambdas and `match` arms; `total: int => e` gives `property-arrow`.
+a method. `=>` is left to lambdas and `match` arms; `total: int => e` gives `invalid-declaration`.
 
 Every task can reach a static field, so one that changes is `static atomic` (an integer or a `bool`) or `static shared`
 (any type, changed under `lock`); their cost is visible where they are declared (13.4, 13.5). `static readonly` never
@@ -1120,7 +1120,7 @@ public class Thermostat
 ```
 
 - `get` has a block that returns the value. `set(value)` has a block, and its author names the value, with no type.
-  A property with a `set` block also has a `get` block: `set-without-get`. `get` and `set` come in either order.
+  A property with a `set` block also has a `get` block: `invalid-member`. `get` and `set` come in either order.
 - A bare `set` line has no block: `private set` makes a field readable wherever it is visible and written only
   inside the type. `get` always has a block, in an interface too: `name: text` alone already reads.
 - `get` and `set` are accessors only in that block. Elsewhere they are names: `map.get(key)`, `set is Set()`, a
@@ -1487,7 +1487,7 @@ keep(cloneof items)
   name, a literal, a text, `(`, `[`, `{`, `~`, a built-in type, `self`, `base`, another of the three words, or `async`,
   `await`, `spawn` and `unsafe`. Before `-` it is a name (`original - 1` subtracts from a name, so it is the error
   `reserved-word`): write `copyof (-x)`. Before a regular expression it is a name too, since `/` divides after it:
-  write `cloneof (/re/)`. Before `try`, `fail`, `lambda`, `match` or `not` it is one `expected-expression`, as a sign
+  write `cloneof (/re/)`. Before `try`, `fail`, `lambda`, `match` or `not` it is one `unexpected-token`, as a sign
   is: parenthesize the larger expression.
 - A word that stands where a name goes, as in `original is 3`, or where no value follows, as in `print(original)`, is
   the error `reserved-word`.

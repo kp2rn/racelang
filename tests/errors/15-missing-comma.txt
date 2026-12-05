@@ -1,5 +1,5 @@
 error[missing-comma]: Expected `,` between these two elements.
- --> 15-missing-comma.race:4:20  4103
+ --> 15-missing-comma.race:4:20  3010
   |
 4 |     primes is [2, 3 5, 7]
   |                    ^

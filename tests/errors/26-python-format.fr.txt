@@ -1,5 +1,5 @@
-erreur[invalid-format-spec] : `.2f` est un format Python : Race prend le type de la valeur, écrivez donc `.2`.
- --> 26-python-format.race:5:26  330A
+erreur[invalid-text] : `.2f` est un format Python : Race prend le type de la valeur, écrivez donc `.2`.
+ --> 26-python-format.race:5:26  3003
   |
 5 |     print("Total: {price:.2f}")
   |                          ^^^

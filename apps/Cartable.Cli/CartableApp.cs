@@ -71,7 +71,7 @@ internal static class CartableApp
             if (result.GetValueOrDefault<string>() is { } value && Spoken(value) is null)
                 AddError(
                     result,
-                    DiagnosticCatalog.UnknownLanguage,
+                    DiagnosticCatalog.InvalidCommandLine,
                     Ui.Text(UiText.UnknownLanguage, ("language", value), ("languages", string.Join(", ", names)))
                 );
         });
@@ -108,7 +108,7 @@ internal static class CartableApp
         var specific = result.Errors.Where(error => error.SymbolResult is not CommandResult { Command: RootCommand }).ToList();
         var errors =
             command is RootCommand && result.UnmatchedTokens is [var word, ..]
-                ? [(DiagnosticCatalog.UnknownCommand, Ui.Text(UiText.UnknownCommand, ("word", word)))]
+                ? [(DiagnosticCatalog.InvalidCommandLine, Ui.Text(UiText.UnknownCommand, ("word", word)))]
                 : (specific.Count > 0 ? specific : result.Errors).Select(error => Coded(error.Message));
         foreach (var (code, message) in errors)
             terminal.Error.WriteError(code, message);

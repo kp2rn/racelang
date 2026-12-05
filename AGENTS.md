@@ -66,9 +66,10 @@ just cartable fmt --check examples
 - Nothing that Native AOT cannot compile: no reflection over types, no code generated at run time.
 - Code, comments and docs are in English.
 - An invalid input gives a diagnostic, never an exception; exceptions are bugs or environment failures.
-- A diagnostic is an entry of `DiagnosticCatalog`: its slug is never renamed or reused, its code comes from the digits
-  of its category and subcategory, its explanation is in `Resources/Explanations.resx`, and `just update-expected`
-  writes `docs/diagnostics.md` and every output that shows codes.
+- A diagnostic is an entry of `DiagnosticCatalog`, a rule of Race whose messages include the habits that break it: its
+  slug names what is wrong, its code is the digit of its category then a number, and from the first release on neither
+  is renamed nor reused. Its explanation is in `Resources/Explanations.resx`, and `just update-expected` writes
+  `docs/diagnostics.md` and every output that shows codes.
 - Python scripts in `eng/`: a PEP 723 header, type annotations, PEP 257 docstrings, a `--test` self-test; ruff and
   mypy check them.
 

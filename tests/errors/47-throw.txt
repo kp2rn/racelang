@@ -1,23 +1,23 @@
-error[throw]: Race leaves a function with an error through `fail`, not `throw`: write `fail NotFound(sku)`.
- --> 47-throw.race:5:9  4513
+error[invalid-error-handling]: Race leaves a function with an error through `fail`, not `throw`: write `fail NotFound(sku)`.
+ --> 47-throw.race:5:9  3022
   |
 5 |         throw new NotFound(sku)
   |         ^^^^^
 
-error[throw]: Race leaves a function with an error through `fail`, not `raise`: write `fail BadSku(sku)`.
- --> 47-throw.race:7:9  4513
+error[invalid-error-handling]: Race leaves a function with an error through `fail`, not `raise`: write `fail BadSku(sku)`.
+ --> 47-throw.race:7:9  3022
   |
 7 |         raise BadSku(sku) from cause
   |         ^^^^^
 
-error[throw]: Race leaves a function with an error through `fail`, not `throw`: write `fail NotFound(sku)`.
- --> 47-throw.race:8:39  4513
+error[invalid-error-handling]: Race leaves a function with an error through `fail`, not `throw`: write `fail NotFound(sku)`.
+ --> 47-throw.race:8:39  3022
   |
 8 |     product is products.get(sku) else throw NotFound(sku)
   |                                       ^^^^^
 
-error[throw]: Race leaves a function with an error through `fail`, not `raise`: write `fail OutOfStock(sku)`.
-  --> 47-throw.race:10:14  4513
+error[invalid-error-handling]: Race leaves a function with an error through `fail`, not `raise`: write `fail OutOfStock(sku)`.
+  --> 47-throw.race:10:14  3022
    |
 10 |         0 => raise OutOfStock(sku)
    |              ^^^^^

@@ -1,4 +1,4 @@
-// expect: expected-block
+// expect: invalid-block:ExpectedBlock
 // A block header without its indented block.
 private fn main()
     n is 3

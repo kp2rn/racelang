@@ -26,8 +26,8 @@ public sealed partial class DiagnosticCatalogTests
         Assert.Equal(DiagnosticCatalog.All.Length, DiagnosticCatalog.All.Select(entry => entry.Slug).Distinct().Count());
     }
 
-    // Four hexadecimal digits, no 0 as category or subcategory and no 00 as number; one digit per category and per
-    // subcategory of a category; the category is listed; slugs are kebab-case.
+    // The digit of the category, then three decimal digits, never 000; one digit and one slug per category, listed in
+    // the order of their digits; the category of each entry is listed; slugs are kebab-case.
     [Fact]
     public void Every_code_is_well_formed_and_in_a_listed_category()
     {
@@ -37,18 +37,10 @@ public sealed partial class DiagnosticCatalogTests
             Assert.Matches("^[a-z0-9]+(-[a-z0-9]+)*$", entry.Slug);
             Assert.Contains(entry.Category, DiagnosticCatalog.Categories);
         });
-        // The categories, then the subcategories of each category.
-        var groups = DiagnosticCatalog
-            .All.Select(entry => entry.Subcategory)
-            .Distinct()
-            .GroupBy(sub => sub.Category)
-            .Select(group => group.Select(sub => (sub.Digit, sub.Slug)).ToList())
-            .Prepend([.. DiagnosticCatalog.Categories.Select(category => (category.Digit, category.Slug))]);
-        Assert.All(groups, group =>
-        {
-            Assert.Equal(group.Count, group.Select(each => each.Digit).Distinct().Count());
-            Assert.Equal(group.Count, group.Select(each => each.Slug).Distinct().Count());
-        });
+        var categories = DiagnosticCatalog.Categories;
+        Assert.Equal(categories.OrderBy(category => category.Digit), categories);
+        Assert.Equal(categories.Length, categories.Select(category => category.Digit).Distinct().Count());
+        Assert.Equal(categories.Length, categories.Select(category => category.Slug).Distinct().Count());
     }
 
     public static TheoryData<string> Cultures() => new(Languages.Supported.Select(language => language.Name));
@@ -66,12 +58,6 @@ public sealed partial class DiagnosticCatalogTests
             .Order();
         var expected = DiagnosticCatalog
             .Categories.Select(category => $"category-{category.Slug}")
-            .Concat(
-                DiagnosticCatalog
-                    .All.Select(entry => entry.Subcategory)
-                    .Distinct()
-                    .Select(sub => $"category-{sub.Category.Slug}-{sub.Slug}")
-            )
             .Concat(DiagnosticCatalog.All.Select(entry => entry.Slug))
             .Order();
         Assert.Equal(expected, keys);
@@ -80,7 +66,7 @@ public sealed partial class DiagnosticCatalogTests
     public static TheoryData<string> ExampleSlugs() =>
         new(
             DiagnosticCatalog
-                .All.Where(entry => entry.Category.Slug is "lexical" or "syntax" && entry.Right is not null)
+                .All.Where(entry => entry.Category.Slug == "syntax" && entry.Right is not null)
                 .Select(entry => entry.Slug)
         );
 
@@ -101,11 +87,11 @@ public sealed partial class DiagnosticCatalogTests
             Assert.Empty(SyntaxTree.Parse(form(entry.Right)).Diagnostics.Select(diagnostic => diagnostic.Code));
     }
 
-    // An implemented code that no test reaches could break unseen: its slug or its property must appear in the code of a
-    // test, out of its comments, or in an expected output. just update-expected rewrites the expected outputs as the tests
-    // run: this test does not read them then.
+    // A code that no test reaches could break unseen: its slug or its property must appear in the code of a test, out of
+    // its comments, or in an expected output. just update-expected rewrites the expected outputs as the tests run: this
+    // test does not read them then.
     [Fact]
-    public void Every_implemented_code_is_reached_by_a_test()
+    public void Every_code_is_reached_by_a_test()
     {
         Assert.SkipWhen(Expected.Updating, "just update-expected rewrites the expected outputs that this test reads.");
         var tests = Path.Combine(Expected.RepositoryRoot, "tests");
@@ -127,8 +113,7 @@ public sealed partial class DiagnosticCatalogTests
             .Where(info => info.PropertyType == typeof(DiagnosticDescriptor))
             .ToDictionary(info => (DiagnosticDescriptor)info.GetValue(null)!, info => info.Name);
         var unreached = DiagnosticCatalog
-            .All.Where(entry => entry.Status == DiagnosticStatus.Implemented)
-            .Where(entry =>
+            .All.Where(entry =>
                 !texts.Any(text =>
                     text.Contains($"[{entry.Slug}]", StringComparison.Ordinal)
                     || text.Contains($"\"{entry.Slug}\"", StringComparison.Ordinal)
@@ -142,7 +127,7 @@ public sealed partial class DiagnosticCatalogTests
     // Each line indented by one level, as the body of `private fn main()`.
     static string Body(string code) => "private fn main()\n" + string.Concat(code.Split('\n').Select(line => $"    {line}\n"));
 
-    [GeneratedRegex("^[1-9A-F][1-9A-F](0[1-9A-F]|[1-9A-F][0-9A-F])$")]
+    [GeneratedRegex("^[1-9A-F](?!000)[0-9]{3}$")]
     private static partial Regex Code();
 
     // A text literal on one line, which keeps the `//` in it, a line comment, or a block comment.

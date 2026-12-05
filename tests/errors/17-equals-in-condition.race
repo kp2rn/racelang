@@ -1,4 +1,4 @@
-// expect: equals-in-condition
+// expect: invalid-operator:EqualsInCondition
 // A typo: `=` where `==` compares.
 private fn main()
     n is 3

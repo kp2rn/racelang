@@ -1,10 +1,10 @@
-$ cartable explain declare-with-is
+$ cartable explain invalid-declaration
 exit 0
 --- stdout
-declare-with-is  4501
-error, reported by cartable
+invalid-declaration  3015
+error
 
-Race declares a name with `is` and changes the value of a `mut` name with `=`, so a declaration and a change never look alike.
+Race declares a name with `is`: `total is 0`, `mut count: int is 0` for a name whose value changes, `const LIMIT is 10`, a field `total: int is price * quantity`, a default `port: int is 80`. No word comes before a variable, neither `let` nor `var`, and a type follows the name, after `:`. `=` only changes the value of a name declared with `mut`, so a declaration and a change never look alike.
 
 Wrong:
     total: float = 0.0
@@ -13,19 +13,19 @@ Right:
     total: float is 0.0
 --- stderr
 
-$ cartable explain 0x5101
+$ cartable explain f001
 exit 0
 --- stdout
-missing-doc  5101
-warning, planned for <FSI>P2<PDI>: cartable does not report it yet
+internal-error  F001
+error
 
-A `public` item or member has no doc comment (racedoc.md, section 6). An `override` needs none: it keeps the comment of the member it replaces.
+cartable stopped on an exception: it is a bug in cartable, never in your code. Please report it at <https://github.com/kp2rn/racelang/issues> with the command and the message.
 --- stderr
 
 $ cartable explain 0000
 exit 2
 --- stdout
 --- stderr
-<FSI>error[<FSI>unknown-diagnostic<PDI>]<PDI>: '<FSI>0000<PDI>' is not a diagnostic of Cartable: docs/diagnostics.md lists them.  1105
+<FSI>error[<FSI>invalid-command-line<PDI>]<PDI>: '<FSI>0000<PDI>' is not a diagnostic of Cartable: docs/diagnostics.md lists them.  1001
 Run <FSI>cartable explain --help<PDI> to see what it accepts.
 

@@ -1,4 +1,4 @@
-// expect: comparison-chain-direction
+// expect: invalid-operator:ComparisonChainDirection
 // A chain of comparisons goes one way: `<` with `<=`, `>` with `>=`.
 private fn between(low: int, x: int, high: int): bool
     return low < x > high

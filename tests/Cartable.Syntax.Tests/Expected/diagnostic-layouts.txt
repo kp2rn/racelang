@@ -1,103 +1,103 @@
 === CRLF line endings
-error[declare-with-is]: Race declares a name with `is`, not `=`: write `x: int is ...`. `=` gives a new value to a name declared with `mut`.
- --> main.race:2:12  4501
+error[invalid-declaration]: Race declares a name with `is`, not `=`: write `x: int is ...`. `=` gives a new value to a name declared with `mut`.
+ --> main.race:2:12  3015
   |
 2 |     x: int = 1
   |            ^
 
 === a tab in the indentation
-error[tab-indentation]: This line is indented with a tab: Race indents with spaces only, 4 per level.
- --> main.race:2:1  3501
+error[invalid-indentation]: This line is indented with a tab: Race indents with spaces only, 4 per level.
+ --> main.race:2:1  3007
   |
 2 |  pass
   | ^
 
 === an error at the end of the file
 error[unclosed-bracket]: This `(` is never closed: add `)` at the end of the expression.
- --> main.race:2:10  3602
+ --> main.race:2:10  3009
   |
 2 |     print(1
   |          ^
 
 === a declaration cut short
-error[expected-token]: Expected a name, found the end of the line.
- --> main.race:1:11  4101
+error[unexpected-token]: Expected a name, found the end of the line.
+ --> main.race:1:11  3011
   |
 1 | private fn
   |           ^
 
 === a span longer than its line
-error[unterminated-text]: This text has no closing `"""`. End it with `"""` alone on a line.
- --> main.race:2:10  3304
+error[invalid-text]: This text has no closing `"""`. End it with `"""` alone on a line.
+ --> main.race:2:10  3003
   |
 2 |     x is """
   |          ^^^
 
 === characters two columns wide before the error
 error[missing-comma]: Expected `,` between these two elements.
- --> main.race:2:16  4103
+ --> main.race:2:16  3010
   |
 2 |     print("日本語" 1)
   |                   ^
 
 === a combining accent before the error
 error[missing-comma]: Expected `,` between these two elements.
- --> main.race:2:18  4103
+ --> main.race:2:18  3010
   |
 2 |     print("café" 1)
   |                 ^
 
 === a character that changes the direction of the text
 error[text-direction]: This comment holds U+202E, which changes the direction of the text around it: an editor can then show the code in another order than the one Race reads (Trojan Source). Remove it.
- --> main.race:2:15  3402
+ --> main.race:2:15  3006
   |
 2 |     x is 1 // �evil�
   |               ^
 
 === a carriage return alone
 error[unexpected-character]: A carriage return alone does not end a line in Race, though an editor may show it so: end lines with LF or CRLF.
- --> main.race:2:11  3401
+ --> main.race:2:11  3005
   |
 2 |     x is 1�    y is 2
   |           ^
 
 === terminal controls, in the line and in the message
 error[unexpected-token]: Unexpected `'�'`: the line should end here.
- --> main.race:2:12  4102
+ --> main.race:2:12  3011
   |
 2 |     x is 1 '�' �]0;title�
   |            ^^^
 error[unexpected-character]: The character U+001B cannot start a name, a number, an operator or a text literal.
- --> main.race:2:16  3401
+ --> main.race:2:16  3005
   |
 2 |     x is 1 '�' �]0;title�
   |                ^
 error[unexpected-character]: Race has no `;`: a statement ends at the end of its line.
- --> main.race:2:19  3401
+ --> main.race:2:19  3005
   |
 2 |     x is 1 '�' �]0;title�
   |                   ^
 error[unexpected-character]: The character U+0007 cannot start a name, a number, an operator or a text literal.
- --> main.race:2:25  3401
+ --> main.race:2:25  3005
   |
 2 |     x is 1 '�' �]0;title�
   |                         ^
 
 === long lines, shown around the error
 error[unexpected-character]: Race has no `;`: a statement ends at the end of its line.
- --> main.race:1:257  3401
+ --> main.race:1:257  3005
   |
 1 | ... 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1;1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1...
   |                                                                          ^
 error[unexpected-character]: Race has no `;`: a statement ends at the end of its line.
- --> main.race:2:257  3401
+ --> main.race:2:257  3005
   |
 2 | ...+ 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1;
   |                                                                                                                                               ^
 
 === a long line cut between the two halves of a character
 error[unexpected-character]: Race has no `;`: a statement ends at the end of its line.
- --> main.race:1:222  3401
+ --> main.race:1:222  3005
   |
 1 | ...😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"; "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀...
   |                                                                           ^

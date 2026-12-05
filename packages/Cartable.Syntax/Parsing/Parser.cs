@@ -89,7 +89,7 @@ internal sealed partial class Parser
     GreenToken Expect(SyntaxKind kind) =>
         Expect(
             kind,
-            DiagnosticCatalog.ExpectedToken,
+            DiagnosticCatalog.UnexpectedToken,
             MessageId.ExpectedToken,
             Describe("expected", kind),
             Describe("found", Current)
@@ -116,7 +116,7 @@ internal sealed partial class Parser
         if (CurrentKind != EqualsToken)
             return Expect(IsKeyword);
         Report(
-            DiagnosticCatalog.ExpectedToken,
+            DiagnosticCatalog.UnexpectedToken,
             CurrentSpan,
             MessageId.ExpectedToken,
             Describe("expected", IsKeyword),

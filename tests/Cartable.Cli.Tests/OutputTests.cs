@@ -40,15 +40,15 @@ public sealed partial class OutputTests : CartableRunner
             ["fmt", "--lang"]
         );
 
-    // An implemented entry with its examples, a planned one by its code, and a code that is not one.
+    // An entry by its name, with its examples, one by its code in lower case, and a code that is not one.
     [Theory]
     [MemberData(nameof(Cultures))]
     public void Explain(string language) =>
         Snapshot(
             $"explain.{language}",
             language,
-            ["explain", "declare-with-is"],
-            ["explain", $"0x{DiagnosticCatalog.MissingDoc.Code}"],
+            ["explain", "invalid-declaration"],
+            ["explain", DiagnosticCatalog.InternalError.Code.ToLowerInvariant()],
             ["explain", "0000"]
         );
 

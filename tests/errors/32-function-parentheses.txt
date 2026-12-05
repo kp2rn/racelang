@@ -1,5 +1,5 @@
-error[function-parentheses]: A function lists its parameters in parentheses, even when it has none: `fn main()`.
- --> 32-function-parentheses.race:3:16  4306
+error[invalid-function]: A function lists its parameters in parentheses, even when it has none: `fn main()`.
+ --> 32-function-parentheses.race:3:16  3016
   |
 3 | private fn main
   |                ^

@@ -54,9 +54,9 @@ public sealed class DiagnosticFormatterTests
         var diagnostic = Assert.Single(SyntaxTree.Parse(source).Diagnostics);
         Assert.Equal(
             [
-                "error[declare-with-is]: Race declares a name with `is`, not `=`: write `total: int is ...`. `=` gives a new "
-                    + "value to a name declared with `mut`.",
-                " --> main.race:2:16  4501",
+                "error[invalid-declaration]: Race declares a name with `is`, not `=`: write `total: int is ...`. `=` gives a "
+                    + "new value to a name declared with `mut`.",
+                $" --> main.race:2:16  {DiagnosticCatalog.InvalidDeclaration.Code}",
             ],
             DiagnosticFormatter
                 .Layout(diagnostic, source, "main.race", CultureInfo.GetCultureInfo("en"))

@@ -1,4 +1,4 @@
-// expect: declare-with-is
+// expect: invalid-declaration:DeclareWithEquals
 // A Python habit: `=` gives a value to a new name.
 private fn main()
     total: float = 0.0

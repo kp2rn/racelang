@@ -1,5 +1,5 @@
-erreur[expected-arrow] : `=>` est attendu entre le motif et sa valeur, comme dans `0 => "zero"`.
- --> 20-match-arm-without-arrow.race:5:10  4402
+erreur[invalid-pattern] : `=>` est attendu entre le motif et sa valeur, comme dans `0 => "zero"`.
+ --> 20-match-arm-without-arrow.race:5:10  3021
   |
 5 |         0 "zero"
   |          ^

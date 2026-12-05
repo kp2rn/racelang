@@ -1,4 +1,4 @@
-// expect: misaligned-dedent
+// expect: invalid-indentation:MisalignedDedent
 // A line that lines up with no enclosing block: it stays in the nearest one.
 private fn main()
     if true

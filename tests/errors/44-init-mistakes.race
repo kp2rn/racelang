@@ -1,4 +1,4 @@
-// expect: unexpected-token:StaticInitParentheses unexpected-token:InitResult expected-block header-colon unexpected-token:StaticInitParentheses
+// expect: invalid-member:StaticInitParentheses invalid-member:InitResult invalid-block:ExpectedBlock invalid-block:HeaderColon invalid-member:StaticInitParentheses
 // A constructor has no parentheses when static, no result, and a block.
 public class Dog
     static init()

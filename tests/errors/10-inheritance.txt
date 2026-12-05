@@ -1,5 +1,5 @@
-error[inheritance]: Race inherits with `extends`: `class Dog extends Animal`.
- --> 10-inheritance.race:7:18  450F
+error[invalid-inheritance]: Race inherits with `extends`: `class Dog extends Animal`.
+ --> 10-inheritance.race:7:18  3024
   |
 7 | private class Dog(Animal)
   |                  ^

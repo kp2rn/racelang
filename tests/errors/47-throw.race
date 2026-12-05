@@ -1,4 +1,4 @@
-// expect: throw throw throw throw
+// expect: invalid-error-handling:Throw invalid-error-handling:Throw invalid-error-handling:Throw invalid-error-handling:Throw
 // A C#, JavaScript and Python habit: `throw` and `raise`.
 private fn find(sku: text): Product ! StockError
     if sku.is_empty

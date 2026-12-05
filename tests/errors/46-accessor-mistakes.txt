@@ -1,65 +1,65 @@
-error[unexpected-token]: A `set` block names its value: write `set(value)`.
- --> 46-accessor-mistakes.race:7:9  4102
+error[invalid-member]: A `set` block names its value: write `set(value)`.
+ --> 46-accessor-mistakes.race:7:9  3025
   |
 7 |         set
   |         ^^^
 
-error[unexpected-token]: `get` takes an indented block, not `=>`: write `get` and indent its lines.
-  --> 46-accessor-mistakes.race:11:13  4102
+error[invalid-member]: `get` takes an indented block, not `=>`: write `get` and indent its lines.
+  --> 46-accessor-mistakes.race:11:13  3025
    |
 11 |         get => 1
    |             ^^
 
-error[braces-block]: Race blocks are indented, not put in braces: remove `{` and `}`, and indent the lines of the block by 4 spaces.
-  --> 46-accessor-mistakes.race:14:13  450D
+error[invalid-block]: Race blocks are indented, not put in braces: remove `{` and `}`, and indent the lines of the block by 4 spaces.
+  --> 46-accessor-mistakes.race:14:13  3008
    |
 14 |         get { return 1 }
    |             ^
 
-error[unexpected-token]: `get` takes no parentheses: write `get`.
-  --> 46-accessor-mistakes.race:17:12  4102
+error[invalid-member]: `get` takes no parentheses: write `get`.
+  --> 46-accessor-mistakes.race:17:12  3025
    |
 17 |         get()
    |            ^
 
-error[header-colon]: A block needs no `:` at the end of its first line: remove it, the indentation starts the block.
-  --> 46-accessor-mistakes.race:21:12  450C
+error[invalid-block]: A block needs no `:` at the end of its first line: remove it, the indentation starts the block.
+  --> 46-accessor-mistakes.race:21:12  3008
    |
 21 |         get:
    |            ^
 
-error[header-colon]: A block needs no `:` at the end of its first line: remove it, the indentation starts the block.
-  --> 46-accessor-mistakes.race:27:19  450C
+error[invalid-block]: A block needs no `:` at the end of its first line: remove it, the indentation starts the block.
+  --> 46-accessor-mistakes.race:27:19  3008
    |
 27 |         set(value):
    |                   ^
 
-error[unexpected-token]: `set` names its value with one name and no type: write `set(value)`.
-  --> 46-accessor-mistakes.race:33:12  4102
+error[invalid-member]: `set` names its value with one name and no type: write `set(value)`.
+  --> 46-accessor-mistakes.race:33:12  3025
    |
 33 |         set(value: int)
    |            ^
 
-error[unexpected-token]: `set` names its value with one name and no type: write `set(value)`.
-  --> 46-accessor-mistakes.race:39:12  4102
+error[invalid-member]: `set` names its value with one name and no type: write `set(value)`.
+  --> 46-accessor-mistakes.race:39:12  3025
    |
 39 |         set(a, b)
    |            ^
 
 error[unexpected-token]: Unexpected `->`: the line should end here.
-  --> 46-accessor-mistakes.race:43:13  4102
+  --> 46-accessor-mistakes.race:43:13  3011
    |
 43 |         get -> int
    |             ^^
 
-error[unexpected-token]: `get` takes an indented block, not `=>`: write `get` and indent its lines.
-  --> 46-accessor-mistakes.race:47:13  4102
+error[invalid-member]: `get` takes an indented block, not `=>`: write `get` and indent its lines.
+  --> 46-accessor-mistakes.race:47:13  3025
    |
 47 |         get => match y
    |             ^^
 
-error[expected-block]: `get` has a block: indent the lines that compute the value under it. A property without `get` is read already.
-  --> 46-accessor-mistakes.race:52:9  3504
+error[invalid-member]: `get` has a block: indent the lines that compute the value under it. A property without `get` is read already.
+  --> 46-accessor-mistakes.race:52:9  3025
    |
 52 |         get
    |         ^^^

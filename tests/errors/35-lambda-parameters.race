@@ -1,4 +1,4 @@
-// expect: expected-token expected-token expected-token
+// expect: unexpected-token:ExpectedToken unexpected-token:ExpectedToken unexpected-token:ExpectedToken
 // A lambda has one or more parameters, each a name and an optional type: no default, no trailing comma.
 private fn main()
     print([1, 2, 3] |> map(lambda => 1))

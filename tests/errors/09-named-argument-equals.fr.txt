@@ -1,5 +1,5 @@
-erreur[named-argument-equals] : Race nomme un argument avec `:`, pas `=` : écrivez `height: ...`.
- --> 09-named-argument-equals.race:7:27  450B
+erreur[invalid-call] : Race nomme un argument avec `:`, pas `=` : écrivez `height: ...`.
+ --> 09-named-argument-equals.race:7:27  3018
   |
 7 |     print(area(2.0, height=3.0))
   |                           ^

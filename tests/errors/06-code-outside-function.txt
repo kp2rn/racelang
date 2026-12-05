@@ -1,5 +1,5 @@
 error[code-outside-function]: Statements belong inside a function: move this line into `fn main()`, which runs when the program starts.
- --> 06-code-outside-function.race:3:1  4303
+ --> 06-code-outside-function.race:3:1  3014
   |
 3 | print("Starting")
   | ^^^^^

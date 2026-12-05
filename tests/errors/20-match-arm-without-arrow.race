@@ -1,4 +1,4 @@
-// expect: expected-arrow
+// expect: invalid-pattern:ExpectedArrow
 // A match arm needs `=>` before its value.
 private fn name(n: int): text
     return match n

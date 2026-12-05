@@ -1,4 +1,4 @@
-// expect: else-without-if
+// expect: invalid-if:ElseWithoutIf
 // An `else` that lost its `if`.
 private fn main()
     n is 3

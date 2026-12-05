@@ -22,13 +22,13 @@ internal sealed partial class Lexer
         CheckTextDirection(start, MessageId.TextDirectionInText);
         if (Peek() != '\'')
         {
-            Report(DiagnosticCatalog.UnterminatedChar, start, position - start, MessageId.UnterminatedChar);
+            Report(DiagnosticCatalog.InvalidText, start, position - start, MessageId.UnterminatedChar);
             return CharLiteralToken;
         }
         position++;
         if (length != 1)
             Report(
-                DiagnosticCatalog.InvalidChar,
+                DiagnosticCatalog.InvalidText,
                 start,
                 position - start,
                 length == 0 ? MessageId.EmptyChar : MessageId.LongChar,
@@ -65,13 +65,13 @@ internal sealed partial class Lexer
                         and not (>= 0xD800 and <= 0xDFFF)
             )
                 return;
-            Report(DiagnosticCatalog.InvalidEscape, start, position - start, MessageId.InvalidUnicodeEscape);
+            Report(DiagnosticCatalog.InvalidText, start, position - start, MessageId.InvalidUnicodeEscape);
             return;
         }
         if (position < text.Length && !IsLineBreak())
             position += char.IsSurrogatePair(text, position) ? 2 : 1;
         Report(
-            DiagnosticCatalog.InvalidEscape,
+            DiagnosticCatalog.InvalidText,
             start,
             position - start,
             MessageId.InvalidEscape,
@@ -85,7 +85,7 @@ internal sealed partial class Lexer
         {
             position += 3;
             if (!IsLineBreak())
-                Report(DiagnosticCatalog.MultilineTextOpening, position - 3, 3, MessageId.MultilineTextOpening);
+                Report(DiagnosticCatalog.InvalidText, position - 3, 3, MessageId.MultilineTextOpening);
             frames.Push(new Frame(Mode.MultiLineText, position));
         }
         else
@@ -119,9 +119,9 @@ internal sealed partial class Lexer
             // The closing quote is missing: end the text here with an empty one.
             frames.Pop();
             if (multiLine)
-                Report(DiagnosticCatalog.UnterminatedText, frame.Start - 3, 3, MessageId.UnterminatedMultilineText);
+                Report(DiagnosticCatalog.InvalidText, frame.Start - 3, 3, MessageId.UnterminatedMultilineText);
             else
-                Report(DiagnosticCatalog.UnterminatedText, frame.Start - 1, 1, MessageId.UnterminatedText);
+                Report(DiagnosticCatalog.InvalidText, frame.Start - 1, 1, MessageId.UnterminatedText);
             return StringEndToken;
         }
         var contentStart = position;
@@ -143,7 +143,7 @@ internal sealed partial class Lexer
                 return;
             else if (Peek() == '}')
             {
-                Report(DiagnosticCatalog.LoneBrace, position, 1, MessageId.LoneBrace);
+                Report(DiagnosticCatalog.InvalidText, position, 1, MessageId.LoneBrace);
                 position++;
             }
             else if (Peek() == '\\')
@@ -159,7 +159,7 @@ internal sealed partial class Lexer
         var closingLine = text.LastIndexOf('\n', position - 1) + 1;
         if (!text.AsSpan(closingLine, position - closingLine).IsWhiteSpace())
         {
-            Report(DiagnosticCatalog.MultilineTextClosing, position, 3, MessageId.MultilineTextClosing);
+            Report(DiagnosticCatalog.InvalidText, position, 3, MessageId.MultilineTextClosing);
             return;
         }
         var indentation = position - closingLine;
@@ -168,7 +168,7 @@ internal sealed partial class Lexer
             var next = text.IndexOf('\n', line) + 1;
             var content = text.AsSpan(line, next - 1 - line).TrimEnd('\r');
             if (content.Length - content.TrimStart(' ').Length < indentation && !content.IsWhiteSpace())
-                Report(DiagnosticCatalog.MultilineTextIndentation, line, content.Length, MessageId.MultilineTextIndentation);
+                Report(DiagnosticCatalog.InvalidText, line, content.Length, MessageId.MultilineTextIndentation);
             line = next;
         }
     }
@@ -192,7 +192,7 @@ internal sealed partial class Lexer
         {
             var python = spec.Length > 1 && spec[^1] is 'f' or 'd' or 's' && FormatSpec().IsMatch(spec[..^1]);
             Report(
-                DiagnosticCatalog.InvalidFormatSpec,
+                DiagnosticCatalog.InvalidText,
                 start,
                 spec.Length,
                 python ? MessageId.PythonFormatSpec : MessageId.InvalidFormatSpec,
@@ -207,7 +207,7 @@ internal sealed partial class Lexer
     SyntaxKind CloseUnclosedHole(Frame hole)
     {
         frames.Pop();
-        Report(DiagnosticCatalog.UnclosedHole, hole.Start, 1, MessageId.UnclosedHole);
+        Report(DiagnosticCatalog.InvalidText, hole.Start, 1, MessageId.UnclosedHole);
         return CloseBraceToken;
     }
 

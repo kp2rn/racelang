@@ -1,17 +1,17 @@
-erreur[lambda-keyword] : Une lambda commence par `lambda` : `lambda x => x * 2`.
- --> 34-lambda-keyword.race:4:28  4512
+erreur[invalid-lambda] : Une lambda commence par `lambda` : `lambda x => x * 2`.
+ --> 34-lambda-keyword.race:4:28  3017
   |
 4 |     print([1, 2, 3] |> map(x => x * 2))
   |                            ^
 
-erreur[lambda-keyword] : Une lambda commence par `lambda` : `lambda x => x * 2`.
- --> 34-lambda-keyword.race:5:46  4512
+erreur[invalid-lambda] : Une lambda commence par `lambda` : `lambda x => x * 2`.
+ --> 34-lambda-keyword.race:5:46  3017
   |
 5 |     print([1, 2, 3] |> zip([4, 5, 6]) |> map((a, b) => a + b))
   |                                              ^
 
-erreur[expected-token] : Attendu : un nom, trouvé : `(`.
- --> 34-lambda-keyword.race:6:53  4101
+erreur[unexpected-token] : Attendu : un nom, trouvé : `(`.
+ --> 34-lambda-keyword.race:6:53  3011
   |
 6 |     print([1, 2, 3] |> zip([4, 5, 6]) |> map(lambda (a, b) => a + b))
   |                                                     ^

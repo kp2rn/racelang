@@ -45,7 +45,7 @@ internal sealed partial class Parser
         // An error on several lines is not repeated in the message.
         if (shown.Contains('\n'))
             shown = "...";
-        Report(DiagnosticCatalog.Throw, span, MessageId.Throw, ("word", word), ("error", shown));
+        Report(DiagnosticCatalog.InvalidErrorHandling, span, MessageId.Throw, ("word", word), ("error", shown));
         return GreenFactory.FailExpression(Missing(FailKeyword), error);
     }
 
@@ -76,7 +76,7 @@ internal sealed partial class Parser
         elseEndsExpression = true;
         var condition = ParseOr();
         elseEndsExpression = outer;
-        var elseKeyword = Expect(ElseKeyword, DiagnosticCatalog.ConditionalWithoutElse, MessageId.ConditionalWithoutElse);
+        var elseKeyword = Expect(ElseKeyword, DiagnosticCatalog.InvalidIf, MessageId.ConditionalWithoutElse);
         // Without its `else`, the conditional has no second value either: nothing more to report.
         var whenFalse = elseKeyword.Text.Length > 0 ? ParseExpression() : GreenFactory.NameExpression(Missing(IdentifierToken));
         return GreenFactory.ConditionalExpression(whenTrue, ifKeyword, condition, elseKeyword, whenFalse);
@@ -102,7 +102,7 @@ internal sealed partial class Parser
             {
                 var (wordText, symbolText) = (SyntaxFacts.GetText(word), SyntaxFacts.GetText(symbol));
                 Report(
-                    word == AndKeyword ? DiagnosticCatalog.UseAnd : DiagnosticCatalog.UseOr,
+                    DiagnosticCatalog.InvalidOperator,
                     new TextSpan(CurrentSpan.Start, 2),
                     MessageId.UseWordOperator,
                     // `and` and `or` are keywords: they have a text.
@@ -123,7 +123,7 @@ internal sealed partial class Parser
     {
         if (CurrentKind == BangToken)
         {
-            Report(DiagnosticCatalog.UseNot, CurrentSpan, MessageId.UseNot);
+            Report(DiagnosticCatalog.InvalidOperator, CurrentSpan, MessageId.UseNot);
             Skip();
             return GreenFactory.UnaryExpression(Missing(NotKeyword), ParseDeeper(ParseNot));
         }
@@ -154,7 +154,7 @@ internal sealed partial class Parser
             {
                 reported = true;
                 Report(
-                    DiagnosticCatalog.ComparisonChainDirection,
+                    DiagnosticCatalog.InvalidOperator,
                     span,
                     MessageId.ComparisonChainDirection,
                     ("chain", Text(left)),
@@ -263,7 +263,7 @@ internal sealed partial class Parser
         )
         {
             var word = Eat();
-            Report(DiagnosticCatalog.ExpectedExpression, CurrentSpan, MessageId.ExpectedExpression, Describe("found", Current));
+            Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.ExpectedExpression, Describe("found", Current));
             return GreenFactory.UnaryExpression(word, ParseExpression());
         }
         return ParsePower();
@@ -401,7 +401,7 @@ internal sealed partial class Parser
             ? Text(value)
             : $"({Text(value)})";
         Report(
-            DiagnosticCatalog.ConvertWithAs,
+            DiagnosticCatalog.InvalidCall,
             new TextSpan(start, PreviousEnd() - start),
             MessageId.ConvertWithAs,
             ("value", shown),
@@ -424,7 +424,7 @@ internal sealed partial class Parser
         if (CurrentKind == ColonToken)
             return GreenFactory.Argument(name, Eat(), ParseExpression());
         // A Python habit: `height=3.0`.
-        Report(DiagnosticCatalog.NamedArgumentEquals, CurrentSpan, MessageId.NamedArgumentEquals, ("name", name.Text));
+        Report(DiagnosticCatalog.InvalidCall, CurrentSpan, MessageId.NamedArgumentEquals, ("name", name.Text));
         Skip();
         return GreenFactory.Argument(name, Missing(ColonToken), ParseExpression());
     }
@@ -434,7 +434,7 @@ internal sealed partial class Parser
         // A Python habit: f-strings.
         if (Current is { Kind: IdentifierToken, Text: "f" } && Peek(1) == StringStartToken && AtAdjacent())
         {
-            Report(DiagnosticCatalog.FString, CurrentSpan, MessageId.FString);
+            Report(DiagnosticCatalog.InvalidText, CurrentSpan, MessageId.FString);
             Skip();
             return ParseText();
         }
@@ -468,7 +468,7 @@ internal sealed partial class Parser
                 return GreenFactory.NameExpression(ExpectName());
             default:
                 Report(
-                    DiagnosticCatalog.ExpectedExpression,
+                    DiagnosticCatalog.UnexpectedToken,
                     CurrentSpan,
                     MessageId.ExpectedExpression,
                     Describe("found", Current)
@@ -522,7 +522,7 @@ internal sealed partial class Parser
         var expression = InBrackets(ParseBeforeColon);
         if (CurrentKind is not (ColonToken or CloseBraceToken))
         {
-            Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.HoleShouldEnd, Describe("found", Current));
+            Report(DiagnosticCatalog.InvalidText, CurrentSpan, MessageId.HoleShouldEnd, Describe("found", Current));
             while (CurrentKind is not (ColonToken or CloseBraceToken or StringEndToken or EndOfFileToken))
                 Skip();
         }
@@ -537,7 +537,7 @@ internal sealed partial class Parser
         // A Python habit: `lambda w: w.length`, a value after `:` and no `=>` on the line.
         if (AtName() && Peek(1) == ColonToken && !FatArrowFollows())
         {
-            Report(DiagnosticCatalog.PythonLambda, CurrentSpan, MessageId.PythonLambda, ("parameter", Current.Text));
+            Report(DiagnosticCatalog.InvalidLambda, CurrentSpan, MessageId.PythonLambda, ("parameter", Current.Text));
             var parameter = GreenFactory.Parameter(ExpectName(), null, null);
             Skip();
             return GreenFactory.LambdaExpression(keyword, List([parameter])!, Missing(FatArrowToken), ParseExpression(), null);
@@ -554,7 +554,7 @@ internal sealed partial class Parser
     GreenNode ParseOldLambda()
     {
         var parenthesized = CurrentKind == OpenParenToken;
-        Report(DiagnosticCatalog.LambdaKeyword, CurrentSpan, MessageId.LambdaKeyword);
+        Report(DiagnosticCatalog.InvalidLambda, CurrentSpan, MessageId.LambdaKeyword);
         return ParseLambdaBody(Missing(LambdaKeyword), ParseLambdaParameters(parenthesized));
     }
 
@@ -569,7 +569,7 @@ internal sealed partial class Parser
             && Peek(1) is ReturnKeyword or ConstKeyword or IfKeyword or ForKeyword or WhileKeyword
         )
         {
-            Report(DiagnosticCatalog.BracesBlock, CurrentSpan, MessageId.BracesBlock);
+            Report(DiagnosticCatalog.InvalidBlock, CurrentSpan, MessageId.BracesBlock);
             for (var close = ClosingBracket(index) ?? index; index <= close; )
                 Skip();
         }
@@ -578,7 +578,7 @@ internal sealed partial class Parser
         else if (CurrentKind == NewLineToken)
             return GreenFactory.LambdaExpression(keyword, parameters, arrow, null, InBrackets(ParseBlock, inside: false));
         else
-            Report(DiagnosticCatalog.ExpectedBlock, new TextSpan(PreviousEnd(), 0), MessageId.ExpectedBlock);
+            Report(DiagnosticCatalog.InvalidBlock, new TextSpan(PreviousEnd(), 0), MessageId.ExpectedBlock);
         var missing = GreenFactory.Block(Missing(NewLineToken), Missing(IndentToken), null, Missing(DedentToken));
         return GreenFactory.LambdaExpression(keyword, parameters, arrow, null, missing);
     }
@@ -600,7 +600,7 @@ internal sealed partial class Parser
         if (CurrentKind is not (FatArrowToken or CloseParenToken) && FatArrowFollows())
         {
             Report(
-                DiagnosticCatalog.ExpectedToken,
+                DiagnosticCatalog.UnexpectedToken,
                 CurrentSpan,
                 MessageId.ExpectedToken,
                 Describe("expected", FatArrowToken),
@@ -616,7 +616,7 @@ internal sealed partial class Parser
 
     void ReportOldLambdaParameters() =>
         Report(
-            DiagnosticCatalog.ExpectedToken,
+            DiagnosticCatalog.UnexpectedToken,
             CurrentSpan,
             MessageId.ExpectedToken,
             Describe("expected", IdentifierToken),

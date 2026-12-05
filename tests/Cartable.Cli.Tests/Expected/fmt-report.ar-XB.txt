@@ -5,8 +5,8 @@ exit 1
 <FSI>error:<PDI> <FSI>1 file with errors left unchanged, 1 file not formatted, 1 already formatted<PDI> <FSI>(<time>)<PDI>
 Run <FSI>cartable fmt<PDI> to format it.
 --- stderr
-<FSI>error[<FSI>declare-with-is<PDI>]<PDI>: <FSI>Race declares a name with `is`, not `=`: write `<FSI>total: int<PDI> is ...`. `=` gives a new value to a name declared with `mut`.<PDI>
- --> <folder>/broken.race:2:16  4501
+<FSI>error[<FSI>invalid-declaration<PDI>]<PDI>: <FSI>Race declares a name with `is`, not `=`: write `<FSI>total: int<PDI> is ...`. `=` gives a new value to a name declared with `mut`.<PDI>
+ --> <folder>/broken.race:2:16  3015
   |
 2 |     total: int = 0
   |                ^
@@ -18,8 +18,8 @@ exit 1
   formatted      <folder>/messy.race
 <FSI>error:<PDI> <FSI>1 file with errors left unchanged, 1 file formatted, 1 already formatted<PDI> <FSI>(<time>)<PDI>
 --- stderr
-<FSI>error[<FSI>declare-with-is<PDI>]<PDI>: <FSI>Race declares a name with `is`, not `=`: write `<FSI>total: int<PDI> is ...`. `=` gives a new value to a name declared with `mut`.<PDI>
- --> <folder>/broken.race:2:16  4501
+<FSI>error[<FSI>invalid-declaration<PDI>]<PDI>: <FSI>Race declares a name with `is`, not `=`: write `<FSI>total: int<PDI> is ...`. `=` gives a new value to a name declared with `mut`.<PDI>
+ --> <folder>/broken.race:2:16  3015
   |
 2 |     total: int = 0
   |                ^
@@ -30,8 +30,8 @@ exit 1
 --- stdout
 <FSI>error:<PDI> <FSI>1 file with errors left unchanged, 2 already formatted<PDI> <FSI>(<time>)<PDI>
 --- stderr
-<FSI>error[<FSI>declare-with-is<PDI>]<PDI>: <FSI>Race declares a name with `is`, not `=`: write `<FSI>total: int<PDI> is ...`. `=` gives a new value to a name declared with `mut`.<PDI>
- --> <folder>/broken.race:2:16  4501
+<FSI>error[<FSI>invalid-declaration<PDI>]<PDI>: <FSI>Race declares a name with `is`, not `=`: write `<FSI>total: int<PDI> is ...`. `=` gives a new value to a name declared with `mut`.<PDI>
+ --> <folder>/broken.race:2:16  3015
   |
 2 |     total: int = 0
   |                ^

@@ -54,11 +54,15 @@ internal static class SourceFiles
         foreach (var token in result.Tokens.Select(token => token.Value))
         {
             if (token.StartsWith('-'))
-                CartableApp.AddError(result, DiagnosticCatalog.UnknownOption, Ui.Text(UiText.UnknownOption, ("option", token)));
+                CartableApp.AddError(
+                    result,
+                    DiagnosticCatalog.InvalidCommandLine,
+                    Ui.Text(UiText.UnknownOption, ("option", token))
+                );
             else if (File.Exists(token) && !token.EndsWith(Extension, StringComparison.OrdinalIgnoreCase))
-                CartableApp.AddError(result, DiagnosticCatalog.NotRaceFile, Ui.Text(UiText.NotRaceFile, ("path", token)));
+                CartableApp.AddError(result, DiagnosticCatalog.InvalidPath, Ui.Text(UiText.NotRaceFile, ("path", token)));
             else if (!File.Exists(token) && !Directory.Exists(token))
-                CartableApp.AddError(result, DiagnosticCatalog.NoSuchPath, Ui.Text(UiText.NoSuchPath, ("path", token)));
+                CartableApp.AddError(result, DiagnosticCatalog.InvalidPath, Ui.Text(UiText.NoSuchPath, ("path", token)));
         }
     }
 

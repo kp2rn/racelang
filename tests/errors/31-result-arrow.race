@@ -1,4 +1,4 @@
-// expect: result-arrow
+// expect: invalid-function:ResultArrow
 // A Rust habit: the result type after `->`.
 private fn total() -> int
     return 3

@@ -132,7 +132,7 @@ public sealed class FmtCommandTests : CartableRunner
         var (code, output, error) = Cartable("fmt", file);
         Assert.Equal(ExitCode.Failure, code);
         var diagnostic = Assert.Single(SyntaxTree.Parse(source).Diagnostics);
-        Assert.Equal("declare-with-is", diagnostic.Slug);
+        Assert.Equal("invalid-declaration", diagnostic.Slug);
         Assert.Equal(DiagnosticFormatter.Format(diagnostic, source, file) + "\n", error);
         Assert.Contains("1 file with errors left unchanged", output);
         Assert.Equal(source, File.ReadAllText(file));
@@ -192,7 +192,7 @@ public sealed class FmtCommandTests : CartableRunner
         var notes = Write("notes.txt", "// not Race\n");
         var (code, _, error) = Cartable("fmt", notes);
         Assert.Equal(ExitCode.Usage, code);
-        Assert.StartsWith($"error[not-race-file]: {notes}: not a .race file.", error);
+        Assert.StartsWith($"error[invalid-path]: {notes}: not a .race file.", error);
         Assert.Equal("// not Race\n", File.ReadAllText(notes));
     }
 

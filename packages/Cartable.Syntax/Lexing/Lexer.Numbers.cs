@@ -46,7 +46,7 @@ internal sealed partial class Lexer
         {
             position++;
             Report(
-                DiagnosticCatalog.FloatWithoutFraction,
+                DiagnosticCatalog.InvalidNumber,
                 start,
                 position - start,
                 MessageId.FloatWithoutFraction,
@@ -65,7 +65,7 @@ internal sealed partial class Lexer
         SkipWord();
         var number = text[start..position];
         if (position > end)
-            Report(DiagnosticCatalog.NumberSuffix, start, number.Length, MessageId.NumberSuffix, ("number", number));
+            Report(DiagnosticCatalog.InvalidNumber, start, number.Length, MessageId.NumberSuffix, ("number", number));
         else if (!DecimalNumber().IsMatch(number))
             Report(DiagnosticCatalog.InvalidNumber, start, number.Length, MessageId.InvalidDecimalNumber, ("number", number));
         return kind;

@@ -1,35 +1,35 @@
-erreur[expected-declaration] : Un constructeur est un `init` : écrivez `public init(...)`.
- --> 49-constructor-habits.race:4:12  4301
+erreur[invalid-member] : Un constructeur est un `init` : écrivez `public init(...)`.
+ --> 49-constructor-habits.race:4:12  3025
   |
 4 |     public Dog(name: text)
   |            ^^^
 
-erreur[python-def] : Un constructeur est un `init` : écrivez `public init(...)`.
- --> 49-constructor-habits.race:8:5  4503
+erreur[invalid-member] : Un constructeur est un `init` : écrivez `public init(...)`.
+ --> 49-constructor-habits.race:8:5  3025
   |
 8 |     def __init__(self, name):
   |     ^^^
 
-erreur[expected-declaration] : Un constructeur est un `init` : écrivez `public init(...)`.
-  --> 49-constructor-habits.race:12:12  4301
+erreur[invalid-member] : Un constructeur est un `init` : écrivez `public init(...)`.
+  --> 49-constructor-habits.race:12:12  3025
    |
 12 |     public init
    |            ^^^^
 
-erreur[expected-declaration] : Une déclaration est attendue, trouvé : `speak`. Un fichier contient des lignes `use`, puis des déclarations comme `fn main()`, `const LIMIT is 10` ou `struct Point`.
-  --> 49-constructor-habits.race:16:21  4301
+erreur[unexpected-token] : Une déclaration est attendue, trouvé : `speak`. Un fichier contient des lignes `use`, puis des déclarations comme `fn main()`, `const LIMIT is 10` ou `struct Point`.
+  --> 49-constructor-habits.race:16:21  3011
    |
 16 |     public override speak(): text
    |                     ^^^^^
 
-erreur[expected-declaration] : Une déclaration est attendue, trouvé : `var`. Un fichier contient des lignes `use`, puis des déclarations comme `fn main()`, `const LIMIT is 10` ou `struct Point`.
-  --> 49-constructor-habits.race:19:12  4301
+erreur[unexpected-token] : Une déclaration est attendue, trouvé : `var`. Un fichier contient des lignes `use`, puis des déclarations comme `fn main()`, `const LIMIT is 10` ou `struct Point`.
+  --> 49-constructor-habits.race:19:12  3011
    |
 19 |     public var size: int is 3
    |            ^^^
 
-erreur[unexpected-indentation] : Cette ligne est indentée, mais la ligne du dessus n'ouvre pas de bloc : supprimez l'indentation.
-  --> 49-constructor-habits.race:23:9  3503
+erreur[invalid-indentation] : Cette ligne est indentée, mais la ligne du dessus n'ouvre pas de bloc : supprimez l'indentation.
+  --> 49-constructor-habits.race:23:9  3007
    |
 23 |         Green
    |         ^^^^^

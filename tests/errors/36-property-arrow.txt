@@ -1,5 +1,5 @@
-error[property-arrow]: A property takes its value with `is`: `total: int is price * quantity`.
- --> 36-property-arrow.race:6:23  4308
+error[invalid-declaration]: A property takes its value with `is`: `total: int is price * quantity`.
+ --> 36-property-arrow.race:6:23  3015
   |
 6 |     public total: int => price * quantity
   |                       ^^

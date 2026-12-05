@@ -1,4 +1,4 @@
-// expect: python-lambda
+// expect: invalid-lambda:PythonLambda
 // A Python habit: `lambda`.
 private fn main()
     words is ["pear", "fig", "banana"]

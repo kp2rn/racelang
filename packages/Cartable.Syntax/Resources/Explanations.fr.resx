@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The French translation of Explanations.resx.
+  The explanations of the catalog of diagnostics, shown by cartable explain and docs/diagnostics.md:
+  category-NAME names a category; a slug explains its entry, the rule that was broken: what it says, why, and how
+  to write what was meant, habits of other languages included. Explanations.resx is English;
+  Explanations.<language>.resx translates it, and a test checks that every language has every key.
 -->
 <root>
   <resheader name="resmimetype">
@@ -19,92 +22,16 @@
     <value>La ligne de commande</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-command-line-commands" xml:space="preserve">
-    <value>Commandes, options et arguments</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-command-line-paths" xml:space="preserve">
-    <value>Chemins</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
   <data name="category-files" xml:space="preserve">
     <value>Fichiers et projets</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-files-access" xml:space="preserve">
-    <value>Lecture et écriture</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-lexical" xml:space="preserve">
-    <value>Structure lexicale et mise en page</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-lexical-names" xml:space="preserve">
-    <value>Noms</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-lexical-numbers" xml:space="preserve">
-    <value>Nombres</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-lexical-text" xml:space="preserve">
-    <value>Caractères et texte</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-lexical-stray" xml:space="preserve">
-    <value>Caractères qui ne commencent rien</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-lexical-indentation" xml:space="preserve">
-    <value>Indentation</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-lexical-joining" xml:space="preserve">
-    <value>Jonction des lignes</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
   <data name="category-syntax" xml:space="preserve">
     <value>Syntaxe</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-syntax-tokens" xml:space="preserve">
-    <value>Jetons et séparateurs</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-syntax-expressions" xml:space="preserve">
-    <value>Expressions</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-syntax-declarations" xml:space="preserve">
-    <value>Déclarations et types</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-syntax-statements" xml:space="preserve">
-    <value>Instructions et motifs</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-syntax-habits" xml:space="preserve">
-    <value>Habitudes d'autres langages</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
   <data name="category-racedoc" xml:space="preserve">
     <value>RaceDoc</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-racedoc-placement" xml:space="preserve">
-    <value>Place des commentaires de documentation</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-racedoc-tags" xml:space="preserve">
-    <value>Balises</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-racedoc-links" xml:space="preserve">
-    <value>Liens</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-racedoc-examples" xml:space="preserve">
-    <value>Exemples</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
   <data name="category-scopes" xml:space="preserve">
@@ -115,20 +42,12 @@
     <value>Types et inférence</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-types-conversions" xml:space="preserve">
-    <value>Conversions</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
   <data name="category-semantics" xml:space="preserve">
     <value>Sémantique et flot de contrôle</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
   <data name="category-ownership" xml:space="preserve">
     <value>Possession et copies</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="category-ownership-moves" xml:space="preserve">
-    <value>Déplacements</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
   <data name="category-concurrency" xml:space="preserve">
@@ -151,388 +70,124 @@
     <value>Bugs de cartable</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
-  <data name="category-bugs-internal" xml:space="preserve">
-    <value>Erreurs internes</value>
-    <comment>the name of a category of the catalog of diagnostics</comment>
-  </data>
-  <data name="unknown-command" xml:space="preserve">
-    <value>Le premier mot après cartable nomme une commande, et cartable n'a aucune commande de ce nom. `cartable --help` liste les commandes ; les autres arrivent dans des phases suivantes (P4).</value>
-    <comment>the explanation of unknown-command: what happened, why, how to fix it</comment>
-  </data>
-  <data name="unknown-option" xml:space="preserve">
-    <value>Un argument qui commence par `-` est une option, et cette commande n'en a aucune de ce nom. `cartable &lt;commande&gt; --help` liste les options d'une commande.</value>
-    <comment>the explanation of unknown-option: what happened, why, how to fix it</comment>
-  </data>
-  <data name="unknown-language" xml:space="preserve">
-    <value>`--lang` choisit la langue des messages parmi celles que Cartable parle : `en` et `fr`. Sans elle, cartable parle la langue du système, ou l'anglais.</value>
-    <comment>the explanation of unknown-language: what happened, why, how to fix it</comment>
-  </data>
   <data name="invalid-command-line" xml:space="preserve">
-    <value>La ligne de commande ne correspond pas à ce que la commande accepte : une option sans sa valeur, ou trop d'arguments. Le message dit ce qui manque ; `cartable &lt;commande&gt; --help` montre la forme.</value>
-    <comment>the explanation of invalid-command-line: what happened, why, how to fix it</comment>
+    <value>La ligne de commande ne correspond pas à ce que cartable accepte : une commande ou une option qu'il n'a pas, une langue qu'il ne parle pas, un diagnostic qu'il ne connaît pas, ou une option sans sa valeur. Le message dit laquelle ; `cartable --help` liste les commandes, et `cartable &lt;commande&gt; --help` les options et les arguments de l'une d'elles.</value>
+    <comment>the explanation of invalid-command-line: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="unknown-diagnostic" xml:space="preserve">
-    <value>`cartable explain` prend le nom d'un diagnostic, comme `declare-with-is`, ou son code, comme `4501`. docs/diagnostics.md les liste tous.</value>
-    <comment>the explanation of unknown-diagnostic: what happened, why, how to fix it</comment>
-  </data>
-  <data name="no-such-path" xml:space="preserve">
-    <value>Un chemin de la ligne de commande ne désigne aucun fichier ni dossier. Un chemin relatif part du dossier courant.</value>
-    <comment>the explanation of no-such-path: what happened, why, how to fix it</comment>
-  </data>
-  <data name="not-race-file" xml:space="preserve">
-    <value>Un fichier nommé sur la ligne de commande serait lu, et peut-être réécrit, comme du Race, mais son nom ne finit pas par `.race`. cartable le refuse plutôt que de modifier un fichier d'un autre langage.</value>
-    <comment>the explanation of not-race-file: what happened, why, how to fix it</comment>
+  <data name="invalid-path" xml:space="preserve">
+    <value>Un chemin de la ligne de commande ne désigne aucun fichier ni dossier, ou un fichier dont le nom ne finit pas par `.race`. Un chemin relatif part du dossier courant. cartable refuse un fichier d'un autre langage plutôt que de le lire, et peut-être de le réécrire, comme du Race.</value>
+    <comment>the explanation of invalid-path: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="file-access" xml:space="preserve">
     <value>cartable n'a pas pu lire ou écrire un fichier : il n'en a peut-être pas le droit, ou un autre programme le tient. Le fichier reste tel quel ; le message donne la raison du système.</value>
-    <comment>the explanation of file-access: what happened, why, how to fix it</comment>
+    <comment>the explanation of file-access: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="file-not-utf8" xml:space="preserve">
     <value>Toute source Race est du texte UTF-8. Ce fichier a des octets qui ne sont pas de l'UTF-8 : cartable le laisse tel quel plutôt que de les remplacer. Enregistrez le fichier en UTF-8 dans votre éditeur.</value>
-    <comment>the explanation of file-not-utf8: what happened, why, how to fix it</comment>
+    <comment>the explanation of file-not-utf8: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="non-ascii-name" xml:space="preserve">
     <value>Un nom en Race n'utilise que des lettres ASCII, des chiffres et `_` : chacun peut le taper, deux noms différents ne se ressemblent jamais, et le Rust et le Python qu'il atteint l'acceptent tel quel. Toutes les lettres sont permises dans le texte et les commentaires.</value>
-    <comment>the explanation of non-ascii-name: what happened, why, how to fix it</comment>
+    <comment>the explanation of non-ascii-name: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-number" xml:space="preserve">
-    <value>Un nombre a les chiffres de sa base, avec `_` seulement entre deux chiffres pour les grouper : `1_000_000`, `0xFF`, `0b1010`, `0o755`.</value>
-    <comment>the explanation of invalid-number: what happened, why, how to fix it</comment>
+    <value>Un nombre a les chiffres de sa base, avec `_` seulement entre deux chiffres pour les grouper : `1_000_000`, `0xFF`, `0b1010`, `0o755`. Un nombre à virgule a des chiffres des deux côtés de son point, pour que `1.` ne se lise jamais comme le début d'un appel de méthode : `1.0`. Un nombre n'a pas de suffixe de type : son type vient du contexte, ou d'une conversion comme `10 as u8`.</value>
+    <comment>the explanation of invalid-number: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="float-without-fraction" xml:space="preserve">
-    <value>Un nombre à virgule a des chiffres des deux côtés de son point, pour que `1.` ne se lise jamais comme le début d'un appel de méthode. Écrivez `1.0`.</value>
-    <comment>the explanation of float-without-fraction: what happened, why, how to fix it</comment>
-  </data>
-  <data name="number-suffix" xml:space="preserve">
-    <value>Un nombre n'a pas de suffixe de type : son type vient du contexte, ou d'une conversion comme `10 as u8`.</value>
-    <comment>the explanation of number-suffix: what happened, why, how to fix it</comment>
-  </data>
-  <data name="unterminated-char" xml:space="preserve">
-    <value>Un caractère est un seul caractère entre apostrophes : `'a'`. L'apostrophe fermante manque sur sa ligne.</value>
-    <comment>the explanation of unterminated-char: what happened, why, how to fix it</comment>
-  </data>
-  <data name="invalid-char" xml:space="preserve">
-    <value>Un caractère contient exactement un caractère. Pour plusieurs caractères, ou aucun, écrivez un texte entre guillemets.</value>
-    <comment>the explanation of invalid-char: what happened, why, how to fix it</comment>
-  </data>
-  <data name="invalid-escape" xml:space="preserve">
-    <value>Une barre oblique inverse dans un texte commence un échappement : `\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'` ou `\u{20AC}`. Pour écrire la barre elle-même, doublez-la.</value>
-    <comment>the explanation of invalid-escape: what happened, why, how to fix it</comment>
-  </data>
-  <data name="unterminated-text" xml:space="preserve">
-    <value>Un texte se termine par son guillemet fermant sur sa ligne. Pour un texte sur plusieurs lignes, utilisez `"""`.</value>
-    <comment>the explanation of unterminated-text: what happened, why, how to fix it</comment>
-  </data>
-  <data name="multiline-text-opening" xml:space="preserve">
-    <value>Un texte sur plusieurs lignes commence à la ligne qui suit son `"""` ouvrant : rien ne peut suivre `"""` sur sa ligne.</value>
-    <comment>the explanation of multiline-text-opening: what happened, why, how to fix it</comment>
-  </data>
-  <data name="multiline-text-closing" xml:space="preserve">
-    <value>Le `"""` fermant est seul sur sa ligne, parce que son indentation est retirée de chaque ligne du texte.</value>
-    <comment>the explanation of multiline-text-closing: what happened, why, how to fix it</comment>
-  </data>
-  <data name="multiline-text-indentation" xml:space="preserve">
-    <value>L'indentation du `"""` fermant est retirée de chaque ligne du texte : aucune ligne ne peut être moins indentée que lui.</value>
-    <comment>the explanation of multiline-text-indentation: what happened, why, how to fix it</comment>
-  </data>
-  <data name="lone-brace" xml:space="preserve">
-    <value>Dans un texte, `{` ouvre un emplacement et `}` le ferme. Une accolade qui appartient au texte se double : `{{` et `}}`.</value>
-    <comment>the explanation of lone-brace: what happened, why, how to fix it</comment>
-  </data>
-  <data name="unclosed-hole" xml:space="preserve">
-    <value>Un emplacement de texte, `{expression}`, se termine par `}` sur la même ligne. Une accolade qui appartient au texte se double : `{{`.</value>
-    <comment>the explanation of unclosed-hole: what happened, why, how to fix it</comment>
-  </data>
-  <data name="invalid-format-spec" xml:space="preserve">
-    <value>Un format après le `:` d'un emplacement suit Rust : `[[remplissage]alignement][signe][#][0][largeur][.précision][type]`. Le type vient de la valeur : les `f`, `d` et `s` de Python sont inutiles.</value>
-    <comment>the explanation of invalid-format-spec: what happened, why, how to fix it</comment>
-  </data>
-  <data name="unterminated-regex" xml:space="preserve">
-    <value>Une expression régulière littérale commence et finit par `/` sur une même ligne : `/\d+/`. À l'intérieur, `\/` est un `/`, et un `/` dans une classe `[/]` n'a pas besoin d'échappement.</value>
-    <comment>the explanation of unterminated-regex: what happened, why, how to fix it</comment>
-  </data>
-  <data name="invalid-regex-flag" xml:space="preserve">
-    <value>Les lettres après le `/` fermant changent la façon dont une expression régulière reconnaît le texte : `i` ignore la casse, `m` fait correspondre `^` et `$` à chaque ligne, `s` permet à `.` de reconnaître un saut de ligne et `x` autorise espaces et commentaires. Le `g` de JavaScript n'a pas de sens en Race : `find` donne la première correspondance et `find_all` toutes.</value>
-    <comment>the explanation of invalid-regex-flag: what happened, why, how to fix it</comment>
+  <data name="invalid-text" xml:space="preserve">
+    <value>Un texte s'écrit entre guillemets doubles et se termine sur sa ligne, et tout texte est interpolé : `{total}` insère une valeur, et `{price:.2}` la met en forme, comme en Rust. Une accolade qui appartient au texte se double, `{{` et `}}` ; les échappements sont `\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'` et `\u{20AC}`. Un caractère est une lettre entre apostrophes : `'a'`. Un texte sur plusieurs lignes commence à la ligne qui suit son `"""` et se termine par `"""` seul sur une ligne, dont l'indentation est retirée de chaque ligne.</value>
+    <comment>the explanation of invalid-text: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-regex" xml:space="preserve">
-    <value>Le motif d'une expression régulière littérale est vérifié à la compilation du programme, avec la syntaxe de la crate Rust `regex`. Il n'a ni look-around ni back-reference : la recherche prend toujours un temps linéaire en la longueur du texte, et un motif ne peut pas bloquer un programme (pas de ReDoS).</value>
-    <comment>the explanation of invalid-regex: what happened, why, how to fix it</comment>
+    <value>Une expression régulière littérale commence et finit par `/` sur une même ligne : `/\d+/`. À l'intérieur, `\/` est un `/`, et un `/` dans une classe, `[/]`, n'a pas besoin d'échappement. Les lettres qui la suivent changent sa façon de reconnaître le texte : `i` ignore la casse, `m` fait correspondre `^` et `$` à chaque ligne, `s` permet à `.` de reconnaître un saut de ligne et `x` autorise espaces et commentaires, chacune une fois. Il n'y a pas de `g` : `find` donne la première correspondance et `find_all` toutes.</value>
+    <comment>the explanation of invalid-regex: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="unexpected-character" xml:space="preserve">
     <value>Ce caractère ne commence ni un nom, ni un nombre, ni un opérateur, ni un texte. Race n'a pas de `;`, pas de `\` pour continuer une ligne, et ses commentaires commencent par `//`. Un retour chariot (U+000D) est refusé partout, dans un commentaire ou un texte aussi, sauf suivi d'un saut de ligne : seul, un éditeur peut l'afficher comme une fin de ligne, que Race ne voit pas.</value>
-    <comment>the explanation of unexpected-character: what happened, why, how to fix it</comment>
+    <comment>the explanation of unexpected-character: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="text-direction" xml:space="preserve">
     <value>Certains caractères Unicode changent le sens du texte autour d'eux (U+202A à U+202E, U+2066 à U+2069). Dans un commentaire ou un littéral, ils peuvent faire afficher le code dans un autre ordre que celui que le compilateur lit (Trojan Source). Supprimez-les ; un texte qui en a besoin écrit son échappement, comme `\u{202E}`.</value>
-    <comment>the explanation of text-direction: what happened, why, how to fix it</comment>
+    <comment>the explanation of text-direction: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="tab-indentation" xml:space="preserve">
-    <value>Race n'indente qu'avec des espaces, 4 par niveau, pour que tous les éditeurs montrent les mêmes blocs. Remplacez les tabulations de l'indentation par des espaces ; `cartable fmt` les garde justes ensuite.</value>
-    <comment>the explanation of tab-indentation: what happened, why, how to fix it</comment>
+  <data name="invalid-indentation" xml:space="preserve">
+    <value>Race lit les blocs à leur indentation : des espaces seulement, 4 par niveau. Une ligne n'est plus indentée d'un niveau que pour ouvrir le bloc de la ligne du dessus, comme un `if` ou un `fn` ; une ligne qui termine un bloc revient au niveau d'un bloc qui l'entoure ; et une ligne qui commence par `.`, `|&gt;`, `||&gt;` ou `|*&gt;` continue la ligne du dessus, plus indentée qu'elle. `cartable fmt` garde l'indentation juste dès que le fichier se lit.</value>
+    <comment>the explanation of invalid-indentation: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="misaligned-dedent" xml:space="preserve">
-    <value>Une ligne qui termine un bloc revient à l'indentation d'un bloc qui l'entoure. Celle-ci s'arrête entre deux niveaux.</value>
-    <comment>the explanation of misaligned-dedent: what happened, why, how to fix it</comment>
-  </data>
-  <data name="unexpected-indentation" xml:space="preserve">
-    <value>Une ligne n'est plus indentée que pour ouvrir le bloc de la ligne du dessus, comme un `if` ou un `fn`. Ici, la ligne du dessus n'ouvre aucun bloc.</value>
-    <comment>the explanation of unexpected-indentation: what happened, why, how to fix it</comment>
-  </data>
-  <data name="expected-block" xml:space="preserve">
-    <value>Une ligne comme `if`, `for` ou `fn`, ou une ligne qui finit par le `=&gt;` d'une lambda entre crochets, est suivie de son bloc, indenté d'un niveau de plus. Un bloc vide contient `pass`.</value>
-    <comment>the explanation of expected-block: what happened, why, how to fix it</comment>
-  </data>
-  <data name="continuation-indentation" xml:space="preserve">
-    <value>Une ligne qui commence par `.`, `|&gt;`, `||&gt;` ou `|*&gt;` continue la ligne du dessus, et elle est plus indentée qu'elle pour que le lecteur voie qu'elle en fait partie.</value>
-    <comment>the explanation of continuation-indentation: what happened, why, how to fix it</comment>
+  <data name="invalid-block" xml:space="preserve">
+    <value>Un bloc est fait des lignes indentées sous son en-tête : un `if`, un `for`, un `fn`, un `match`, ou une ligne entre crochets qui finit par le `=&gt;` d'une lambda. L'en-tête n'a ni `:` à sa fin ni accolades, et le bloc commence à la ligne suivante, jamais après l'en-tête sur sa ligne. Un bloc vide contient `pass`.</value>
+    <comment>the explanation of invalid-block: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="unclosed-bracket" xml:space="preserve">
     <value>Une `(`, `[` ou `{` se ferme avant que l'instruction suivante commence. Cartable la ferme à cet endroit pour continuer, et désigne le crochet resté ouvert.</value>
-    <comment>the explanation of unclosed-bracket: what happened, why, how to fix it</comment>
-  </data>
-  <data name="expected-token" xml:space="preserve">
-    <value>La grammaire attend ici un mot ou un symbole précis, que le message nomme. Ajoutez-le, ou vérifiez la ligne du dessus.</value>
-    <comment>the explanation of expected-token: what happened, why, how to fix it</comment>
-  </data>
-  <data name="unexpected-token" xml:space="preserve">
-    <value>L'instruction est complète, et autre chose la suit sur la ligne. Race a une instruction par ligne.</value>
-    <comment>the explanation of unexpected-token: what happened, why, how to fix it</comment>
+    <comment>the explanation of unclosed-bracket: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="missing-comma" xml:space="preserve">
     <value>Deux éléments d'une liste, d'arguments ou de paramètres se suivent sans la `,` qui les sépare.</value>
-    <comment>the explanation of missing-comma: what happened, why, how to fix it</comment>
+    <comment>the explanation of missing-comma: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="expected-expression" xml:space="preserve">
-    <value>Une valeur est attendue ici : un littéral, un nom, un appel, une opération. Le message dit ce qui a été trouvé à la place.</value>
-    <comment>the explanation of expected-expression: what happened, why, how to fix it</comment>
-  </data>
-  <data name="conditional-without-else" xml:space="preserve">
-    <value>Une valeur conditionnelle s'écrit `a if condition else b` : ce qui est déclaré a toujours une valeur, donc la valeur pour quand la condition est fausse est obligatoire. Un `if` en début de ligne est une instruction, avec son propre bloc.</value>
-    <comment>the explanation of conditional-without-else: what happened, why, how to fix it</comment>
-  </data>
-  <data name="chained-comparison" xml:space="preserve">
-    <value>Plus signalé : `0 &lt;= x &lt; 10` est une chaîne, lue comme `0 &lt;= x and x &lt; 10`, avec `x` évalué une seule fois. Une chaîne qui va dans les deux sens est `comparison-chain-direction`.</value>
-    <comment>the explanation of chained-comparison: what happened, why, how to fix it</comment>
-  </data>
-  <data name="comparison-chain-direction" xml:space="preserve">
-    <value>Une chaîne de comparaisons va dans un seul sens : `&lt;` avec `&lt;=`, ou `&gt;` avec `&gt;=`, comme dans `0 &lt;= x &lt; 10`. `low &lt; x &gt; high`, `a == b == c` et `a &lt; b in xs` n'ont pas de telle lecture, et Race n'en devine pas une. Reliez les comparaisons par `and` : `low &lt; x and high &lt; x`.</value>
-    <comment>the explanation of comparison-chain-direction: what happened, why, how to fix it</comment>
-  </data>
-  <data name="nesting-too-deep" xml:space="preserve">
-    <value>Blocs, expressions, types et motifs s'imbriquent sur 128 niveaux au plus, comptés ensemble. Un bloc compte un niveau, et une expression, un type ou un motif un de plus que ce qui le contient : un bloc, des parenthèses, crochets ou accolades, un trou de texte, un type avec arguments, ou un opérateur qui s'imbrique sur sa droite, comme `not`, un signe, `**` et `else`. Ainsi une constante tient 127 parenthèses l'une dans l'autre, et une instruction dans une fonction 126. Au-delà, Cartable saute la construction et signale la première : aucun programme n'en a besoin, et elle ferait déborder la pile du compilateur. Nommez-en une partie, avec une variable, une fonction ou un alias de type.</value>
-    <comment>the explanation of nesting-too-deep: what happened, why, how to fix it</comment>
-  </data>
-  <data name="comma-in-lambda-block" xml:space="preserve">
-    <value>Une instruction ne finit jamais par une `,` : la virgule qui suit le bloc d'une lambda commence donc la ligne d'après, sous le bloc. Cartable termine le bloc à la virgule mal placée pour continuer.</value>
-    <comment>the explanation of comma-in-lambda-block: what happened, why, how to fix it</comment>
-  </data>
-  <data name="expected-declaration" xml:space="preserve">
-    <value>Un fichier contient des lignes `module` et `use`, puis des déclarations : fonctions, types, constantes. Les instructions vont dans une fonction.</value>
-    <comment>the explanation of expected-declaration: what happened, why, how to fix it</comment>
-  </data>
-  <data name="code-outside-function" xml:space="preserve">
-    <value>Les instructions s'exécutent dans une fonction. Un programme commence par `fn main()`, qui contient les instructions à exécuter.</value>
-    <comment>the explanation of code-outside-function: what happened, why, how to fix it</comment>
-  </data>
-  <data name="expected-type" xml:space="preserve">
-    <value>Un type est attendu ici, après un `:` ou dans une signature : `int`, `text`, `Product`, `int[]`, `text?`.</value>
-    <comment>the explanation of expected-type: what happened, why, how to fix it</comment>
+  <data name="unexpected-token" xml:space="preserve">
+    <value>Le code ici ne correspond à aucune forme que Race connaît : le message nomme ce qui était attendu et ce qui a été trouvé. La plupart des erreurs ont la leur, qui dit comment les corriger ; celle-ci vient souvent d'un mot qui manque juste avant, sur cette ligne ou sur celle du dessus.</value>
+    <comment>the explanation of unexpected-token: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="reserved-word" xml:space="preserve">
     <value>Un mot du langage ne peut pas être un nom : un mot-clé comme `class` ou `override`, ou un mot gardé pour des versions futures de Race, `async`, `await`, `spawn` ou `unsafe`, pour qu'un programme écrit aujourd'hui fonctionne encore alors. Choisissez un autre nom.</value>
-    <comment>the explanation of reserved-word: what happened, why, how to fix it</comment>
+    <comment>the explanation of reserved-word: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="expected-pattern" xml:space="preserve">
-    <value>Un motif est attendu ici : une valeur, un nom, `_`, une variante comme `Done(id)`, ou `some v`.</value>
-    <comment>the explanation of expected-pattern: what happened, why, how to fix it</comment>
+  <data name="nesting-too-deep" xml:space="preserve">
+    <value>Blocs, expressions, types et motifs s'imbriquent sur 128 niveaux au plus, comptés ensemble. Un bloc compte un niveau, et une expression, un type ou un motif un de plus que ce qui le contient : un bloc, des parenthèses, crochets ou accolades, un trou de texte, un type avec arguments, ou un opérateur qui s'imbrique sur sa droite, comme `not`, un signe, `**` et `else`. Ainsi une constante tient 127 parenthèses l'une dans l'autre, et une instruction dans une fonction 126. Au-delà, Cartable saute la construction et signale la première : aucun programme n'en a besoin, et elle ferait déborder la pile du compilateur. Nommez-en une partie, avec une variable, une fonction ou un alias de type.</value>
+    <comment>the explanation of nesting-too-deep: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="expected-arrow" xml:space="preserve">
-    <value>Un bras de `match` est un motif, puis `=&gt;` et ce qu'il faut faire sur la même ligne, ou un bloc en dessous.</value>
-    <comment>the explanation of expected-arrow: what happened, why, how to fix it</comment>
+  <data name="code-outside-function" xml:space="preserve">
+    <value>Les instructions s'exécutent dans une fonction. Un programme commence par `fn main()`, qui contient les instructions à exécuter.</value>
+    <comment>the explanation of code-outside-function: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="else-without-if" xml:space="preserve">
-    <value>Un `else` continue le `if` juste au-dessus de lui, à la même indentation. Alignez-le sur son `if`, ou supprimez-le.</value>
-    <comment>the explanation of else-without-if: what happened, why, how to fix it</comment>
+  <data name="invalid-declaration" xml:space="preserve">
+    <value>Race déclare un nom avec `is` : `total is 0`, `mut count: int is 0` pour un nom dont la valeur change, `const LIMIT is 10`, un champ `total: int is price * quantity`, une valeur par défaut `port: int is 80`. Aucun mot ne précède une variable, ni `let` ni `var`, et un type suit le nom, après `:`. `=` ne fait que changer la valeur d'un nom déclaré avec `mut` : une déclaration et un changement ne se ressemblent jamais.</value>
+    <comment>the explanation of invalid-declaration: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="error-needs-name" xml:space="preserve">
-    <value>L'erreur d'un `T ! E` a toujours un nom, comme la valeur de `ok` ou de `some` peut en avoir un : `err e =&gt; print(e.message)`. `err` seul et `err _` la perdraient, et un `match` doit traiter toutes les erreurs. Donnez-lui un nom, et sa classe après un `:` pour ne retenir qu'une classe : `err e: OutOfStock =&gt;`. `ok =&gt;` seul convient quand la valeur ne sert pas.</value>
-    <comment>the explanation of error-needs-name: what happened, why, how to fix it</comment>
+  <data name="invalid-function" xml:space="preserve">
+    <value>Une fonction se déclare avec `fn`, ses paramètres entre parenthèses, même quand elle n'en a aucun, chacun avec son type après son nom, puis le type de son résultat après `:` : `fn total(items: Item[]): int`. Une méthode atteint son objet par `self`, qu'elle ne déclare pas, et un constructeur est un `init`.</value>
+    <comment>the explanation of invalid-function: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="declare-with-is" xml:space="preserve">
-    <value>Race déclare un nom avec `is` et change la valeur d'un nom `mut` avec `=` : une déclaration et une modification ne se ressemblent jamais.</value>
-    <comment>the explanation of declare-with-is: what happened, why, how to fix it</comment>
+  <data name="invalid-lambda" xml:space="preserve">
+    <value>Une lambda commence par `lambda`, puis ses paramètres, chacun un nom avec un type facultatif, puis `=&gt;` et sa valeur : `lambda x =&gt; x * 2`, `lambda a, b =&gt; a + b`, `lambda item: Item =&gt; item.sku`. Les paramètres n'ont ni parenthèses, ni valeur par défaut, ni virgule finale. Entre crochets, une lambda dont le `=&gt;` finit la ligne prend un bloc, et la virgule qui suit le bloc commence la ligne suivante.</value>
+    <comment>the explanation of invalid-lambda: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="let-and-var" xml:space="preserve">
-    <value>Race déclare un nom sans mot-clé : `total is 0`, ou `mut total is 0` pour un nom dont la valeur change.</value>
-    <comment>the explanation of let-and-var: what happened, why, how to fix it</comment>
+  <data name="invalid-call" xml:space="preserve">
+    <value>Un appel nomme sa fonction et ses arguments entre parenthèses : `connect(host, port: 9000)`, un argument nommé avec `:`, comme un champ. Un type se construit en l'appelant, `Dog("Rex")`, et une valeur se convertit avec `as`, `n as float`, jamais en appelant un type intégré ; lire un nombre dans un texte peut échouer, cela a donc sa propre fonction, `int.parse(text)`.</value>
+    <comment>the explanation of invalid-call: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="python-def" xml:space="preserve">
-    <value>Race déclare une fonction avec `fn` et le type de chaque paramètre, sans `:` en fin de ligne.</value>
-    <comment>the explanation of python-def: what happened, why, how to fix it</comment>
+  <data name="invalid-operator" xml:space="preserve">
+    <value>Race écrit la logique en mots, `and`, `or`, `not`, et la comparaison et l'arithmétique en symboles. Il compare avec `==` et `!=`, et `=` ne fait que changer une variable, dans une instruction à part. Les comparaisons s'enchaînent dans un seul sens, `0 &lt;= x &lt; 10`, qui se lit `0 &lt;= x and x &lt; 10` ; une chaîne qui change de sens, `low &lt; x &gt; high`, s'écrit avec `and`.</value>
+    <comment>the explanation of invalid-operator: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="python-import" xml:space="preserve">
-    <value>Race importe avec `use` : `use python pandas as pd` pour un paquet Python, `use std.math` pour la bibliothèque standard.</value>
-    <comment>the explanation of python-import: what happened, why, how to fix it</comment>
+  <data name="invalid-if" xml:space="preserve">
+    <value>Un `if` commence une instruction avec son bloc ; `else if` et `else` la continuent, alignés sur lui, et il n'y a pas de `elif`. `a if condition else b` est une valeur : il a donc toujours son `else`, car ce qui est déclaré a toujours une valeur.</value>
+    <comment>the explanation of invalid-if: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="python-lambda" xml:space="preserve">
-    <value>Une valeur de fonction s'écrit `lambda x =&gt; expression`, et `lambda a, b =&gt; a + b` pour plusieurs paramètres. La valeur suit `=&gt;`, pas `:`, et un paramètre typé s'écrit `lambda item: Item =&gt; item.sku`.</value>
-    <comment>the explanation of python-lambda: what happened, why, how to fix it</comment>
+  <data name="invalid-pattern" xml:space="preserve">
+    <value>Une branche de `match` est un motif, puis `=&gt;` et ce qu'il faut faire sur la même ligne, ou un bloc dessous. Un motif est une valeur comme `0` ou `"GET"`, un nom, `_`, une variante comme `Done(id)`, `some v`, `ok`, `err e`, ou un test de type `name: Type`, le nom d'abord. `err` nomme toujours son erreur, puisqu'un `match` traite chaque erreur. Il n'y a pas de `case`.</value>
+    <comment>the explanation of invalid-pattern: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="f-string" xml:space="preserve">
-    <value>Tout texte est interpolé en Race : `"Total: {total}"` n'a pas besoin de `f` avant son guillemet.</value>
-    <comment>the explanation of f-string: what happened, why, how to fix it</comment>
+  <data name="invalid-error-handling" xml:space="preserve">
+    <value>Race n'a pas d'exceptions. Une fonction qui peut échouer le dit dans sa signature, `fn find(sku: text): Product ! NotFound`, et sort avec une erreur par `fail`. L'appelant traite le résultat : `match` avec `ok` et `err e =&gt;`, `else` pour remplacer un échec par une valeur, ou `try` devant une expression pour le transmettre. Il n'y a ni `throw`, ni `raise`, ni bloc `try`.</value>
+    <comment>the explanation of invalid-error-handling: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="elif" xml:space="preserve">
-    <value>Race écrit `else if`, pas `elif`.</value>
-    <comment>the explanation of elif: what happened, why, how to fix it</comment>
+  <data name="invalid-import" xml:space="preserve">
+    <value>Race importe avec `use` et `.` seulement : `use std.fs`, `use std.time.{now, Instant}`, `use python pandas as pd` pour un paquet Python. Le dernier segment est ce qui est importé, un module, un type ou une fonction, et aucun import ne prend tous les noms d'un module.</value>
+    <comment>the explanation of invalid-import: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="use-and" xml:space="preserve">
-    <value>Race écrit les opérateurs logiques en mots : `and`, pas `&amp;&amp;`.</value>
-    <comment>the explanation of use-and: what happened, why, how to fix it</comment>
+  <data name="invalid-inheritance" xml:space="preserve">
+    <value>Une classe reçoit les membres d'une classe parente avec `extends`, et une interface ceux d'autres interfaces ; `extends` vient avant `implements` : `class Dog extends Animal implements Pet`. Une struct, un record ou un enum n'a pas de parent : il partage un comportement par des interfaces, avec `implements`.</value>
+    <comment>the explanation of invalid-inheritance: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="use-or" xml:space="preserve">
-    <value>Race écrit les opérateurs logiques en mots : `or`, pas `||`.</value>
-    <comment>the explanation of use-or: what happened, why, how to fix it</comment>
-  </data>
-  <data name="use-not" xml:space="preserve">
-    <value>Race écrit les opérateurs logiques en mots : `not x`, pas `!x`.</value>
-    <comment>the explanation of use-not: what happened, why, how to fix it</comment>
-  </data>
-  <data name="named-argument-equals" xml:space="preserve">
-    <value>Un argument nommé s'écrit avec `:`, `port: 9000`, comme un champ ; `=` ne fait que changer une variable.</value>
-    <comment>the explanation of named-argument-equals: what happened, why, how to fix it</comment>
-  </data>
-  <data name="header-colon" xml:space="preserve">
-    <value>Un bloc commence par son indentation : la première ligne d'un `if`, d'un `for` ou d'un `fn` n'a pas besoin de `:` à la fin.</value>
-    <comment>the explanation of header-colon: what happened, why, how to fix it</comment>
-  </data>
-  <data name="braces-block" xml:space="preserve">
-    <value>Race marque les blocs par l'indentation, pas par des accolades : supprimez `{` et `}`, et indentez les lignes du bloc de 4 espaces.</value>
-    <comment>the explanation of braces-block: what happened, why, how to fix it</comment>
-  </data>
-  <data name="equals-in-condition" xml:space="preserve">
-    <value>`=` change la valeur d'une variable, dans une instruction à part. Pour comparer deux valeurs, écrivez `==`.</value>
-    <comment>the explanation of equals-in-condition: what happened, why, how to fix it</comment>
-  </data>
-  <data name="inheritance" xml:space="preserve">
-    <value>Une classe reçoit les membres d'une classe parente avec `extends`, et une interface ceux d'autres interfaces. Une structure, un record ou une énumération n'a pas de parent : le type partage un comportement par des interfaces, `implements`.</value>
-    <comment>the explanation of inheritance: what happened, why, how to fix it</comment>
-  </data>
-  <data name="convert-with-as" xml:space="preserve">
-    <value>Race écrit une conversion `valeur as Type` : `n as float`, `byte as u16`, `price as text`. Entre nombres, elle n'échoue jamais : un entier garde ses bits bas et un flottant est tronqué vers zéro. Lire un nombre dans un texte peut échouer, et a donc sa propre fonction : `int.parse(text)`.</value>
-    <comment>the explanation of convert-with-as: what happened, why, how to fix it</comment>
-  </data>
-  <data name="result-arrow" xml:space="preserve">
-    <value>Le type du résultat d'une fonction suit un `:`, comme le type d'une variable, d'un champ ou d'un paramètre : `fn total(): int`. Le `->` de Rust n'a pas de sens en Race, et un type de fonction s'écrit de la même façon : `fn(int): bool`.</value>
-    <comment>the explanation of result-arrow: what happened, why, how to fix it</comment>
-  </data>
-  <data name="function-parentheses" xml:space="preserve">
-    <value>Une fonction liste toujours ses paramètres entre parenthèses, même quand elle n'en a aucun : `fn main()`. Sans elles, `fn tag: text` dans une interface se lirait comme une propriété `tag: text`.</value>
-    <comment>the explanation of function-parentheses: what happened, why, how to fix it</comment>
-  </data>
-  <data name="import-colon" xml:space="preserve">
-    <value>Race importe avec `.` et aucun autre séparateur : `use std.fs` importe le module `fs`, utilisé comme `fs.read_text(path)`, et `use std.time.{now, Instant}` importe plusieurs noms. Le dernier segment est ce qui est importé, un module, un type ou une fonction. `:` n'a qu'un sens en Race, « de type », et aucun import ne prend tous les noms d'un module.</value>
-    <comment>the explanation of import-colon: what happened, why, how to fix it</comment>
-  </data>
-  <data name="lambda-keyword" xml:space="preserve">
-    <value>Toute lambda commence par `lambda`, si bien qu'une `(` n'est jamais une devinette : `lambda x =&gt; x * 2`, `lambda a, b =&gt; a + b`. Les paramètres n'ont pas de parenthèses, chacun prend un type facultatif, `lambda item: Item =&gt; item.sku`, et `=&gt;` termine la liste et commence la valeur.</value>
-    <comment>the explanation of lambda-keyword: what happened, why, how to fix it</comment>
-  </data>
-  <data name="throw" xml:space="preserve">
-    <value>Race n'a pas d'exceptions : une fonction dit dans sa signature qu'elle peut échouer, `fn find(sku: text): Product ! NotFound`, et sort sur une erreur avec `fail`, aussi après `else` : `products.get(sku) else fail NotFound(sku)`. Une erreur est un objet d'une classe qui hérite de `Error`. La cause est un argument, `fail ConfigError("bad file", source: e)`, et `fail e` échoue de nouveau avec une erreur déjà reçue.</value>
-    <comment>the explanation of throw: what happened, why, how to fix it</comment>
-  </data>
-  <data name="try-catch" xml:space="preserve">
-    <value>Race n'a pas d'exceptions, donc pas de bloc qui les attrape : un appel qui peut échouer donne un résultat. `match` traite chaque cas, `err e: NotFound =&gt;` une classe d'erreurs et `err e =&gt;` les autres ; `find(sku) else none` remplace un échec par une valeur ; `try find(sku)`, devant une expression, le passe à l'appelant. Ce que fait `finally` s'écrit après le `match`.</value>
-    <comment>the explanation of try-catch: what happened, why, how to fix it</comment>
-  </data>
-  <data name="property-arrow" xml:space="preserve">
-    <value>Un membre prend sa valeur avec `is`, comme une variable : `total: int is price * quantity`. La même ligne est un champ stocké quand la valeur ne lit aucun membre du type, et une propriété calculée, évaluée à chaque lecture, quand elle en lit un. `=&gt;` est réservé aux lambdas et aux branches de `match`.</value>
-    <comment>the explanation of property-arrow: what happened, why, how to fix it</comment>
-  </data>
-  <data name="set-without-get" xml:space="preserve">
-    <value>Une propriété avec un bloc `set` a aussi un bloc `get` : une valeur qu'on écrit sans jamais la lire ne rend rien. Écrivez `public fahrenheit: float`, puis `get` avec le calcul et `set(value)` avec l'affectation. Un champ dont on veut seulement restreindre l'écriture prend un `private set` seul, sans bloc. `get` et `set` ne se lisent que sous la ligne d'un champ ; partout ailleurs ce sont des noms ordinaires.</value>
-    <comment>the explanation of set-without-get: what happened, why, how to fix it</comment>
-  </data>
-  <data name="invalid-cast" xml:space="preserve">
-    <value>`as` convertit entre nombres, d'un caractère vers un entier et d'un `u8` vers un caractère, d'un texte vers ses octets (`u8[]`) ou ses caractères (`char[]`), de toute valeur vers `text`, et vers un type qui déclare `from` pour le type de la valeur. Pour savoir si une valeur d'interface est d'une classe, utilisez un motif de type : `if animal is d: Dog`. Aucune autre paire n'a de conversion, car `as` n'échoue jamais : `"42" as int` lirait un nombre dans un texte, ce qui peut échouer ; écrivez `int.parse("42")`.</value>
-    <comment>the explanation of invalid-cast: what happened, why, how to fix it</comment>
-  </data>
-  <data name="missing-doc" xml:space="preserve">
-    <value>Un élément ou un membre `public` n'a pas de commentaire de documentation (racedoc.md, section 6). Un `override` n'en a pas besoin : il garde celui du membre qu'il remplace.</value>
-    <comment>the explanation of missing-doc: what happened, why, how to fix it</comment>
-  </data>
-  <data name="misplaced-doc" xml:space="preserve">
-    <value>Un commentaire de documentation ne documente rien, ou `@example setup` est hors du commentaire de module.</value>
-    <comment>the explanation of misplaced-doc: what happened, why, how to fix it</comment>
-  </data>
-  <data name="empty-summary" xml:space="preserve">
-    <value>Un commentaire de documentation commence par une balise, sans sa phrase de résumé.</value>
-    <comment>the explanation of empty-summary: what happened, why, how to fix it</comment>
-  </data>
-  <data name="missing-param-doc" xml:space="preserve">
-    <value>Une fonction ou une variante documentée ne documente pas chaque paramètre ou champ.</value>
-    <comment>the explanation of missing-param-doc: what happened, why, how to fix it</comment>
-  </data>
-  <data name="unknown-param" xml:space="preserve">
-    <value>`@param` nomme un paramètre ou un champ qui n'existe pas.</value>
-    <comment>the explanation of unknown-param: what happened, why, how to fix it</comment>
-  </data>
-  <data name="duplicate-tag" xml:space="preserve">
-    <value>Le même `@param` ou `@fails` apparaît deux fois, ou `@returns` deux fois.</value>
-    <comment>the explanation of duplicate-tag: what happened, why, how to fix it</comment>
-  </data>
-  <data name="tag-order" xml:space="preserve">
-    <value>Les balises ne suivent pas l'ordre de racedoc.md, section 2, ou `@param` pas l'ordre de la signature.</value>
-    <comment>the explanation of tag-order: what happened, why, how to fix it</comment>
-  </data>
-  <data name="returns-without-result" xml:space="preserve">
-    <value>`@returns` documente une fonction qui n'a pas de résultat.</value>
-    <comment>the explanation of returns-without-result: what happened, why, how to fix it</comment>
-  </data>
-  <data name="unknown-fails" xml:space="preserve">
-    <value>`@fails` nomme une classe qui n'est ni le type d'erreur de la fonction, ni une de ses sous-classes.</value>
-    <comment>the explanation of unknown-fails: what happened, why, how to fix it</comment>
-  </data>
-  <data name="missing-fails-doc" xml:space="preserve">
-    <value>Une fonction `public` documentée peut échouer avec une classe d'erreur qui n'a pas de `@fails`, ni elle ni aucun de ses parents.</value>
-    <comment>the explanation of missing-fails-doc: what happened, why, how to fix it</comment>
-  </data>
-  <data name="deprecated-use" xml:space="preserve">
-    <value>Du code utilise un élément marqué `@deprecated`.</value>
-    <comment>the explanation of deprecated-use: what happened, why, how to fix it</comment>
-  </data>
-  <data name="broken-doc-link" xml:space="preserve">
-    <value>Un lien d'un commentaire de documentation nomme un symbole qui n'existe pas.</value>
-    <comment>the explanation of broken-doc-link: what happened, why, how to fix it</comment>
-  </data>
-  <data name="example-without-code" xml:space="preserve">
-    <value>`@example` n'est pas suivi d'un bloc de code, ou un bloc `output` n'a pas d'exemple.</value>
-    <comment>the explanation of example-without-code: what happened, why, how to fix it</comment>
-  </data>
-  <data name="example-uses-non-public" xml:space="preserve">
-    <value>Un exemple utilise un élément `internal` ou `private`, qu'un doctest ne voit pas.</value>
-    <comment>the explanation of example-uses-non-public: what happened, why, how to fix it</comment>
-  </data>
-  <data name="example-without-library" xml:space="preserve">
-    <value>Un exemple est dans un fichier sans élément `public` : il ne peut pas devenir un doctest.</value>
-    <comment>the explanation of example-without-library: what happened, why, how to fix it</comment>
-  </data>
-  <data name="unknown-example-option" xml:space="preserve">
-    <value>Une option de `@example` n'est pas celle de racedoc.md, section 4.2, ou nomme un diagnostic qui n'existe pas.</value>
-    <comment>the explanation of unknown-example-option: what happened, why, how to fix it</comment>
-  </data>
-  <data name="bad-without-good" xml:space="preserve">
-    <value>Un exemple `bad` n'est pas suivi d'un exemple `good`.</value>
-    <comment>the explanation of bad-without-good: what happened, why, how to fix it</comment>
-  </data>
-  <data name="use-after-move" xml:space="preserve">
-    <value>Un objet de classe est utilisé après être passé à un autre propriétaire (spec 12.2) ; faites un `cloneof` de l'objet avant son passage pour en garder une copie.</value>
-    <comment>the explanation of use-after-move: what happened, why, how to fix it</comment>
+  <data name="invalid-member" xml:space="preserve">
+    <value>Un membre d'un type est un champ, `name: Type`, avec sa valeur après `is` s'il en a une ; une méthode, `fn` ; ou un constructeur, `init(paramètres)` avec son bloc, sans résultat, ou `static init`, sans parenthèses. Une propriété calculée à chaque lecture a un bloc `get` sous sa ligne de champ, et un bloc `set(value)` quand on peut l'écrire ; un champ qui ne fait que restreindre qui l'écrit prend un `private set` seul.</value>
+    <comment>the explanation of invalid-member: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="internal-error" xml:space="preserve">
     <value>cartable s'est arrêté sur une exception : c'est un bug de cartable, jamais de votre code. Signalez-le sur &lt;https://github.com/kp2rn/racelang/issues&gt; avec la commande et le message.</value>
-    <comment>the explanation of internal-error: what happened, why, how to fix it</comment>
+    <comment>the explanation of internal-error: the rule, why, and how to write what was meant</comment>
   </data>
 </root>

@@ -1,5 +1,5 @@
 erreur[nesting-too-deep] : Ceci est imbriqué sur plus de 128 niveaux : nommez-en une partie, avec une variable ou une fonction.
- --> 51-nesting-too-deep.race:3:148  4206
+ --> 51-nesting-too-deep.race:3:148  3013
   |
 3 | ...((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((a + b)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))...
   |                                                                          ^

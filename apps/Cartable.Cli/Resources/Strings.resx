@@ -259,17 +259,9 @@ Takes the name of a diagnostic, such as declare-with-is, or its code, such as 45
     <value>''{code}'' is not a diagnostic of Cartable: docs/diagnostics.md lists them.</value>
     <comment>cartable explain with a code that is not one: code.</comment>
   </data>
-  <data name="ExplainImplemented" xml:space="preserve">
-    <value>{severity, select, error {error} other {warning}}, reported by cartable</value>
-    <comment>the status of a diagnostic in cartable explain: severity is error or warning, so that the words agree</comment>
-  </data>
-  <data name="ExplainPlanned" xml:space="preserve">
-    <value>{severity, select, error {error} other {warning}}, planned for {phase}: cartable does not report it yet</value>
-    <comment>the status of a planned diagnostic: severity is error or warning, phase a phase of the roadmap such as P2</comment>
-  </data>
-  <data name="ExplainRemoved" xml:space="preserve">
-    <value>{severity, select, error {error} other {warning}}, no longer reported since {version}</value>
-    <comment>the status of a removed diagnostic: severity is error or warning, version the release that removed it</comment>
+  <data name="ExplainSeverity" xml:space="preserve">
+    <value>{severity, select, error {error} other {warning}}</value>
+    <comment>the severity of a diagnostic in cartable explain: severity is error or warning</comment>
   </data>
   <data name="ExplainWrong" xml:space="preserve">
     <value>Wrong:</value>

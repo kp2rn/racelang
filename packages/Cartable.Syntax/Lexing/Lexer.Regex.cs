@@ -46,7 +46,7 @@ internal sealed partial class Lexer
         }
         if (Peek() != '/')
         {
-            Report(DiagnosticCatalog.UnterminatedRegex, start, 1, MessageId.UnterminatedRegex);
+            Report(DiagnosticCatalog.InvalidRegex, start, 1, MessageId.UnterminatedRegex);
             CheckTextDirection(start, MessageId.TextDirectionInText);
             return RegexLiteralToken;
         }
@@ -61,7 +61,7 @@ internal sealed partial class Lexer
             if ("imsx".Contains(text[i], StringComparison.Ordinal) && text.IndexOf(text[i], flags, i - flags) < 0)
                 continue;
             Report(
-                DiagnosticCatalog.InvalidRegexFlag,
+                DiagnosticCatalog.InvalidRegex,
                 i,
                 1,
                 text[i] == 'g' ? MessageId.RegexGlobalFlag : MessageId.InvalidRegexFlag,

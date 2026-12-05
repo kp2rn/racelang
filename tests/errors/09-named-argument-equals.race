@@ -1,4 +1,4 @@
-// expect: named-argument-equals
+// expect: invalid-call:NamedArgumentEquals
 // A Python habit: `=` for a named argument.
 private fn area(width: float, height: float is 1.0): float
     return width * height

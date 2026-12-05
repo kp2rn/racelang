@@ -245,8 +245,8 @@ public sealed class LayoutTests
     // A block that is not indented is read as a block all the same; a line with a comma is left to the bracket, and its
     // error to the parser.
     [Theory]
-    [InlineData("f(lambda x =>\nreturn x\n)\n", "expected-block")]
-    [InlineData("f(\n    lambda x =>\n    x)\n", "expected-block")]
+    [InlineData("f(lambda x =>\nreturn x\n)\n", "invalid-block")]
+    [InlineData("f(\n    lambda x =>\n    x)\n", "invalid-block")]
     [InlineData("f(\n    lambda x =>\n    x,\n)\n", "")]
     public void The_block_of_a_lambda_is_deeper_than_the_line_of_its_arrow(string source, string codes)
     {
@@ -280,19 +280,16 @@ public sealed class LayoutTests
     [InlineData("f(lambda x =>\n    return x, // why\n\n    // and how\n1)\n")]
     public void A_comma_at_the_end_of_a_block_is_read_after_it(string source)
     {
-        Assert.Equal(["comma-in-lambda-block"], Codes(source));
+        Assert.Equal(["invalid-lambda"], Codes(source));
         Assert.Equal(Kinds("f(lambda x =>\n    return x\n, 1)\n"), Kinds(source));
     }
 
     [Theory]
     [InlineData("f(lambda x =>\n    return g(x,\n1)\n)\n", "")]
     [InlineData("f(lambda x =>\n    return x,\n    1)\n", "")]
-    [InlineData("f(lambda x =>\n    if x\n        return 1,\n)\n", "comma-in-lambda-block")]
-    [InlineData(
-        "f(lambda x =>\n    g(lambda y =>\n        return y,\n    ),\n)\n",
-        "comma-in-lambda-block comma-in-lambda-block"
-    )]
-    [InlineData("f(lambda x =>\n    return x,", "comma-in-lambda-block unclosed-bracket")]
+    [InlineData("f(lambda x =>\n    if x\n        return 1,\n)\n", "invalid-lambda")]
+    [InlineData("f(lambda x =>\n    g(lambda y =>\n        return y,\n    ),\n)\n", "invalid-lambda invalid-lambda")]
+    [InlineData("f(lambda x =>\n    return x,", "invalid-lambda unclosed-bracket")]
     public void Only_a_comma_before_the_end_of_its_block_is_reported(string source, string codes) =>
         Assert.Equal(codes, string.Join(' ', Codes(source)));
 
@@ -313,11 +310,11 @@ public sealed class LayoutTests
         );
 
     [Theory]
-    [InlineData("if x\n\tpass\n", "tab-indentation")]
-    [InlineData("if x\n    \tpass\n", "tab-indentation")]
-    [InlineData("if x\n    a\n  b\n", "misaligned-dedent")]
-    [InlineData("r is xs\n|> sorted()\n", "continuation-indentation")]
-    [InlineData("if x\n    r is xs\n    |> sorted()\n", "continuation-indentation")]
+    [InlineData("if x\n\tpass\n", "invalid-indentation")]
+    [InlineData("if x\n    \tpass\n", "invalid-indentation")]
+    [InlineData("if x\n    a\n  b\n", "invalid-indentation")]
+    [InlineData("r is xs\n|> sorted()\n", "invalid-indentation")]
+    [InlineData("if x\n    r is xs\n    |> sorted()\n", "invalid-indentation")]
     [InlineData("print(f(1)\nx is 2\n", "unclosed-bracket")]
     [InlineData("print(f(1)\nmut x is 2\n", "unclosed-bracket")]
     [InlineData("xs = [1, 2\n", "unclosed-bracket")]

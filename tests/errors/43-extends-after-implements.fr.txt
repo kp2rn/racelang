@@ -1,5 +1,5 @@
-erreur[unexpected-token] : `extends` vient avant `implements` : `class Dog extends Animal implements Pet`.
- --> 43-extends-after-implements.race:3:34  4102
+erreur[invalid-inheritance] : `extends` vient avant `implements` : `class Dog extends Animal implements Pet`.
+ --> 43-extends-after-implements.race:3:34  3024
   |
 3 | private class Dog implements Pet extends Animal
   |                                  ^^^^^^^

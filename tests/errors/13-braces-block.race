@@ -1,4 +1,4 @@
-// expect: braces-block
+// expect: invalid-block:BracesBlock
 // A C-family habit: a block in braces.
 private fn main() {
     print("Hello")

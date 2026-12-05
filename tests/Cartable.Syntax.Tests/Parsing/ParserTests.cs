@@ -171,12 +171,12 @@ public sealed class ParserTests
     // A copy word before a value that cannot be copied is the one error of a sign there, never a keyword-as-name error
     // followed by the rest of the line. A word before `-`, `/` or `not in` is a name, read before the operator.
     [Theory]
-    [InlineData("private fn f()\n    return @ try load()\n", "expected-expression")]
-    [InlineData("private fn f()\n    f(@ try load())\n", "expected-expression")]
-    [InlineData("private fn f()\n    f(@ lambda y => y)\n", "expected-expression")]
-    [InlineData("private fn f()\n    x is @ not done\n", "expected-expression")]
-    [InlineData("private fn f()\n    x is @ fail e\n", "expected-expression")]
-    [InlineData("private fn f()\n    x is @ match y\n", "expected-expression")]
+    [InlineData("private fn f()\n    return @ try load()\n", "unexpected-token")]
+    [InlineData("private fn f()\n    f(@ try load())\n", "unexpected-token")]
+    [InlineData("private fn f()\n    f(@ lambda y => y)\n", "unexpected-token")]
+    [InlineData("private fn f()\n    x is @ not done\n", "unexpected-token")]
+    [InlineData("private fn f()\n    x is @ fail e\n", "unexpected-token")]
+    [InlineData("private fn f()\n    x is @ match y\n", "unexpected-token")]
     [InlineData("private fn f()\n    x is @ not in xs\n", "reserved-word")]
     [InlineData("private fn f()\n    x is @ if a else b\n", "reserved-word")]
     [InlineData("private fn f()\n    x is @ - 1\n", "reserved-word")]
@@ -278,15 +278,15 @@ public sealed class ParserTests
     public void An_err_pattern_without_a_name_is_one_error(string arm)
     {
         var tree = Parse($"private fn f()\n    match r\n        {arm} pass\n");
-        Assert.Equal(["error-needs-name"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+        Assert.Equal(["invalid-pattern"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
     }
 
     // The Python habit stays one error, and a typed pattern is not read where a pattern declares names.
     [Theory]
-    [InlineData("if animal is d:\n        pass", "header-colon")]
-    [InlineData("for x: int in xs\n        pass", "expected-token")]
-    [InlineData("if r is err: OutOfStock\n        pass", "error-needs-name")]
-    [InlineData("if r is err _ // note\n        pass", "error-needs-name")]
+    [InlineData("if animal is d:\n        pass", "invalid-block")]
+    [InlineData("for x: int in xs\n        pass", "unexpected-token")]
+    [InlineData("if r is err: OutOfStock\n        pass", "invalid-pattern")]
+    [InlineData("if r is err _ // note\n        pass", "invalid-pattern")]
     [InlineData("if a is d: pass", "unexpected-token")]
     [InlineData("while a is d: break", "unexpected-token")]
     public void A_colon_after_a_pattern_keeps_its_meaning_where_it_is_no_type(string body, string slug)
@@ -315,7 +315,7 @@ public sealed class ParserTests
     {
         var tree = Parse($"private const X is {source}\n");
         var diagnostic = Assert.Single(tree.Diagnostics);
-        Assert.Equal("comparison-chain-direction", diagnostic.Slug);
+        Assert.Equal("invalid-operator", diagnostic.Slug);
         Assert.Contains(fix, diagnostic.GetMessage());
     }
 
@@ -346,14 +346,14 @@ public sealed class ParserTests
 
     // Each habit gives one error, which shows the declaration to write.
     [Theory]
-    [InlineData("total: float = 0.0", "declare-with-is", "write `total: float is ...`")]
-    [InlineData("mut total = 0", "declare-with-is", "write `mut total is ...`")]
-    [InlineData("let mut count = 0", "let-and-var", "write `mut count is ...`.")]
-    [InlineData("var step = 2", "let-and-var", "write `step is ...`, or `mut step is ...`")]
-    [InlineData("def greet(name):\n    pass", "python-def", "write `fn greet()`")]
-    [InlineData("ratio is float(done) / 2.0", "convert-with-as", "write `done as float`")]
-    [InlineData("low is u8(crc & 0xFF)", "convert-with-as", "write `(crc & 0xFF) as u8`")]
-    [InlineData("ratio is float(\n    done,\n)", "convert-with-as", "write `done as float`")]
+    [InlineData("total: float = 0.0", "invalid-declaration", "write `total: float is ...`")]
+    [InlineData("mut total = 0", "invalid-declaration", "write `mut total is ...`")]
+    [InlineData("let mut count = 0", "invalid-declaration", "write `mut count is ...`.")]
+    [InlineData("var step = 2", "invalid-declaration", "write `step is ...`, or `mut step is ...`")]
+    [InlineData("def greet(name):\n    pass", "invalid-function", "write `fn greet()`")]
+    [InlineData("ratio is float(done) / 2.0", "invalid-call", "write `done as float`")]
+    [InlineData("low is u8(crc & 0xFF)", "invalid-call", "write `(crc & 0xFF) as u8`")]
+    [InlineData("ratio is float(\n    done,\n)", "invalid-call", "write `done as float`")]
     public void Declaration_habits_of_other_languages(string source, string code, string fix)
     {
         var diagnostic = Assert.Single(Parse($"private fn f()\n    {source.Replace("\n", "\n    ")}\n").Diagnostics);
@@ -392,7 +392,7 @@ public sealed class ParserTests
     {
         var tree = Parse($"private fn f()\n    {source.Replace("\n", "\n    ")}\n    after is 1\n");
         var diagnostic = Assert.Single(tree.Diagnostics);
-        Assert.Equal("throw", diagnostic.Slug);
+        Assert.Equal("invalid-error-handling", diagnostic.Slug);
         Assert.Contains(fix, diagnostic.GetMessage());
         var statements = Assert.IsType<FunctionDeclarationSyntax>(Assert.Single(tree.Root.Declarations)).Body!.Statements;
         Assert.Contains("(Fail ", Show(statements[0].Green));
@@ -418,7 +418,7 @@ public sealed class ParserTests
     public void A_try_block_is_one_error(string source)
     {
         var tree = Parse($"private fn f()\n    {source.Replace("\n", "\n    ")}\n    after is 1\n");
-        Assert.Equal("try-catch", Assert.Single(tree.Diagnostics).Slug);
+        Assert.Equal("invalid-error-handling", Assert.Single(tree.Diagnostics).Slug);
         var statements = Assert.IsType<FunctionDeclarationSyntax>(Assert.Single(tree.Root.Declarations)).Body!.Statements;
         Assert.Equal(
             [SyntaxKind.IncompleteStatement, SyntaxKind.VariableStatement],
@@ -450,12 +450,12 @@ public sealed class ParserTests
 
     // The result follows `:` and the parentheses are always written; each old form gives one error.
     [Theory]
-    [InlineData("private fn total() -> int\n    return 3\n", "result-arrow")]
-    [InlineData("private fn total() -> int ! E\n    return 3\n", "result-arrow")]
-    [InlineData("private const F: fn(int) -> bool is 0\n", "result-arrow")]
-    [InlineData("private fn main\n    pass\n", "function-parentheses")]
-    [InlineData("private fn main ! E\n    pass\n", "function-parentheses")]
-    [InlineData("private fn main():\n    pass\n", "header-colon")]
+    [InlineData("private fn total() -> int\n    return 3\n", "invalid-function")]
+    [InlineData("private fn total() -> int ! E\n    return 3\n", "invalid-function")]
+    [InlineData("private const F: fn(int) -> bool is 0\n", "invalid-function")]
+    [InlineData("private fn main\n    pass\n", "invalid-function")]
+    [InlineData("private fn main ! E\n    pass\n", "invalid-function")]
+    [InlineData("private fn main():\n    pass\n", "invalid-block")]
     public void Old_function_forms_give_one_error_and_a_whole_tree(string source, string code)
     {
         var tree = Parse(source);
@@ -536,9 +536,9 @@ public sealed class ParserTests
 
     // `static init:` is one header colon, not a field.
     [Theory]
-    [InlineData("public class D\n    static init:\n        pass\n", "header-colon")]
-    [InlineData("public class D\n    public static init:\n        pass\n", "header-colon")]
-    [InlineData("public class D\n    static init(size: int)\n        pass\n", "unexpected-token")]
+    [InlineData("public class D\n    static init:\n        pass\n", "invalid-block")]
+    [InlineData("public class D\n    public static init:\n        pass\n", "invalid-block")]
+    [InlineData("public class D\n    static init(size: int)\n        pass\n", "invalid-member")]
     public void A_mistaken_static_init_gives_one_error(string source, string slug)
     {
         var tree = Parse(source);
@@ -558,31 +558,31 @@ public sealed class ParserTests
     [Theory]
     [InlineData(
         "private class Dog(Animal)\n    pass\n",
-        "inheritance",
+        "invalid-inheritance",
         "Race inherits with `extends`: `class Dog extends Animal`."
     )]
-    [InlineData("private class Dog : zoo.Animal\n    pass\n", "inheritance", "`class Dog extends zoo.Animal`.")]
-    [InlineData("private interface Pet : Named, Fed\n    pass\n", "inheritance", "`interface Pet extends Named`.")]
-    [InlineData("private struct Point: Shape\n    pass\n", "inheritance", "`struct Point implements Shape`.")]
-    [InlineData("private record Point(Shape)\n    pass\n", "inheritance", "`record Point implements Shape`.")]
-    [InlineData("private enum Color : Shape\n    Red\n", "inheritance", "`enum Color implements Shape`.")]
-    [InlineData("private class Dog : Animal implements Pet\n    pass\n", "inheritance", "`class Dog extends Animal`.")]
-    [InlineData("private class Dog:\n    pass\n", "header-colon", "")]
+    [InlineData("private class Dog : zoo.Animal\n    pass\n", "invalid-inheritance", "`class Dog extends zoo.Animal`.")]
+    [InlineData("private interface Pet : Named, Fed\n    pass\n", "invalid-inheritance", "`interface Pet extends Named`.")]
+    [InlineData("private struct Point: Shape\n    pass\n", "invalid-inheritance", "`struct Point implements Shape`.")]
+    [InlineData("private record Point(Shape)\n    pass\n", "invalid-inheritance", "`record Point implements Shape`.")]
+    [InlineData("private enum Color : Shape\n    Red\n", "invalid-inheritance", "`enum Color implements Shape`.")]
+    [InlineData("private class Dog : Animal implements Pet\n    pass\n", "invalid-inheritance", "`class Dog extends Animal`.")]
+    [InlineData("private class Dog:\n    pass\n", "invalid-block", "")]
     [InlineData("private class Dog: pass\n", "unexpected-token", "")]
-    [InlineData("private class Dog implements Pet extends Animal\n    pass\n", "unexpected-token", "")]
-    [InlineData("private class Dog extends\n    pass\n", "expected-token", "")]
-    [InlineData("private class extends Animal\n    pass\n", "expected-token", "")]
-    [InlineData("private class implements Pet\n    pass\n", "expected-token", "")]
+    [InlineData("private class Dog implements Pet extends Animal\n    pass\n", "invalid-inheritance", "")]
+    [InlineData("private class Dog extends\n    pass\n", "unexpected-token", "")]
+    [InlineData("private class extends Animal\n    pass\n", "unexpected-token", "")]
+    [InlineData("private class implements Pet\n    pass\n", "unexpected-token", "")]
     [InlineData("extend(xs)\n", "code-outside-function", "")]
-    [InlineData("public extend fn f()\n    pass\n", "expected-declaration", "found `extend`")]
-    [InlineData("private fn f()\n    protected x: int\n", "expected-expression", "")]
-    [InlineData("private fn f()\n    readonly x is 3\n", "expected-expression", "")]
-    [InlineData("private fn f()\n    y is x is self.z\n", "expected-pattern", "")]
-    [InlineData("private fn f()\n    y is g(override x)\n", "expected-expression", "")]
+    [InlineData("public extend fn f()\n    pass\n", "unexpected-token", "found `extend`")]
+    [InlineData("private fn f()\n    protected x: int\n", "unexpected-token", "")]
+    [InlineData("private fn f()\n    readonly x is 3\n", "unexpected-token", "")]
+    [InlineData("private fn f()\n    y is x is self.z\n", "invalid-pattern", "")]
+    [InlineData("private fn f()\n    y is g(override x)\n", "unexpected-token", "")]
     [InlineData("extend is 3\n", "code-outside-function", "")]
     [InlineData("base.speak()\n", "code-outside-function", "")]
-    [InlineData("private class C\n    public: virtual fn f()\n        pass\n", "expected-declaration", "")]
-    [InlineData("private class C\n    private fn area(): float\n", "expected-block", "")]
+    [InlineData("private class C\n    public: virtual fn f()\n        pass\n", "unexpected-token", "")]
+    [InlineData("private class C\n    private fn area(): float\n", "invalid-block", "")]
     [InlineData("private class C\n    private x: int is f(1\n    protected fn g()\n        pass\n", "unclosed-bracket", "")]
     public void Inheritance_mistakes_are_one_error(string source, string slug, string message)
     {
@@ -710,15 +710,15 @@ public sealed class ParserTests
 
     // The habit of another language is the error, whatever the name; the keyword waits for the next reading.
     [Theory]
-    [InlineData("let-and-var", "private fn f()\n    let @ = 3\n")]
-    [InlineData("let-and-var", "private fn f()\n    var @ = 3\n")]
-    [InlineData("let-and-var", "private fn f()\n    let @: int = 3\n")]
-    [InlineData("let-and-var", "private fn f()\n    let mut @ = 3\n")]
-    [InlineData("python-def", "def @(x):\n    pass\n\n")]
-    [InlineData("python-def", "private fn f()\n    def @(x):\n        pass\n")]
-    [InlineData("python-import", "from models import @\n")]
-    [InlineData("python-lambda", "private fn f()\n    g(lambda @: x.y)\n")]
-    [InlineData("lambda-keyword", "private fn f()\n    g(@ => 3)\n")]
+    [InlineData("invalid-declaration", "private fn f()\n    let @ = 3\n")]
+    [InlineData("invalid-declaration", "private fn f()\n    var @ = 3\n")]
+    [InlineData("invalid-declaration", "private fn f()\n    let @: int = 3\n")]
+    [InlineData("invalid-declaration", "private fn f()\n    let mut @ = 3\n")]
+    [InlineData("invalid-function", "def @(x):\n    pass\n\n")]
+    [InlineData("invalid-function", "private fn f()\n    def @(x):\n        pass\n")]
+    [InlineData("invalid-import", "from models import @\n")]
+    [InlineData("invalid-lambda", "private fn f()\n    g(lambda @: x.y)\n")]
+    [InlineData("invalid-lambda", "private fn f()\n    g(@ => 3)\n")]
     public void A_habit_stays_one_error_with_a_keyword_for_a_name(string slug, string source)
     {
         foreach (
@@ -762,7 +762,7 @@ public sealed class ParserTests
         Assert.Equal(2, block.Block!.Statements.Count);
         // Outside brackets, a `=>` at the end of its line still waits for an expression.
         Assert.Equal(
-            ["expected-expression", "unexpected-indentation"],
+            ["unexpected-token", "invalid-indentation"],
             Parse("private fn f()\n    g is lambda x =>\n        return x\n").Diagnostics.Select(d => d.Slug)
         );
     }
@@ -868,18 +868,18 @@ public sealed class ParserTests
     // A constructor of another language, or a line that starts with a modifier and declares nothing: one error, which
     // gives the Race form when it is known, and the next member is still read.
     [Theory]
-    [InlineData("public Dog(name: text)\n        self.name = name\n", "expected-declaration", "`public init(...)`")]
-    [InlineData("Dog(name: text)\n        let a = 1\n", "expected-declaration", "`public init(...)`")]
-    [InlineData("public Dog\n        pass\n", "expected-declaration", "`public init(...)`")]
-    [InlineData("public Dog(name: text) : base(name)\n        pass\n", "expected-declaration", "`public init(...)`")]
-    [InlineData("def __init__(self, name):\n        self.name = name\n", "python-def", "`public init(...)`")]
-    [InlineData("public def __init__(self):\n        pass\n", "python-def", "`public init(...)`")]
-    [InlineData("def speak(self):\n        pass\n", "python-def", "`fn speak()`")]
-    [InlineData("init\n        pass\n", "expected-declaration", "`public init(...)`")]
-    [InlineData("public init\n        pass\n", "expected-declaration", "`public init(...)`")]
-    [InlineData("public override speak(): text\n        return name\n", "expected-declaration", "found `speak`")]
-    [InlineData("public var y: int is 3\n", "expected-declaration", "found `var`")]
-    [InlineData("public get x: int\n        return 1\n", "expected-declaration", "found `get`")]
+    [InlineData("public Dog(name: text)\n        self.name = name\n", "invalid-member", "`public init(...)`")]
+    [InlineData("Dog(name: text)\n        let a = 1\n", "invalid-member", "`public init(...)`")]
+    [InlineData("public Dog\n        pass\n", "invalid-member", "`public init(...)`")]
+    [InlineData("public Dog(name: text) : base(name)\n        pass\n", "invalid-member", "`public init(...)`")]
+    [InlineData("def __init__(self, name):\n        self.name = name\n", "invalid-member", "`public init(...)`")]
+    [InlineData("public def __init__(self):\n        pass\n", "invalid-member", "`public init(...)`")]
+    [InlineData("def speak(self):\n        pass\n", "invalid-function", "`fn speak()`")]
+    [InlineData("init\n        pass\n", "invalid-member", "`public init(...)`")]
+    [InlineData("public init\n        pass\n", "invalid-member", "`public init(...)`")]
+    [InlineData("public override speak(): text\n        return name\n", "unexpected-token", "found `speak`")]
+    [InlineData("public var y: int is 3\n", "unexpected-token", "found `var`")]
+    [InlineData("public get x: int\n        return 1\n", "unexpected-token", "found `get`")]
     public void Constructor_and_member_habits_are_one_error(string member, string slug, string message)
     {
         foreach (var keyword in (string[])["class", "struct", "record"])
@@ -899,28 +899,28 @@ public sealed class ParserTests
     public void A_line_under_a_variant_of_an_enum_is_an_unexpected_indentation(string source)
     {
         var tree = Parse(source);
-        Assert.Equal(["unexpected-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+        Assert.Equal(["invalid-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
         Assert.Contains("(EnumVariant Blue", Show(tree.Root.Green));
         Assert.Contains("(EnumVariant Green", Show(tree.Root.Green));
     }
 
     // A pattern that goes on before its `=>` is one error (`err as e` has two mistakes), and the next arm is read.
     [Theory]
-    [InlineData("Circle c => print(c)", "expected-arrow", "`c: Circle =>`")]
-    [InlineData("Circle c if c.x > 1 => print(c)", "expected-arrow", "`c: Circle =>`")]
-    [InlineData("error e => print(e)", "expected-arrow", "Expected `=>`")]
-    [InlineData("err OutOfStock e => print(e)", "expected-arrow", "Expected `=>`")]
-    [InlineData("err e is X => print(e)", "expected-arrow", "Expected `=>`")]
-    [InlineData("err as e => print(e)", "error-needs-name expected-arrow", "")]
-    [InlineData("d: Dog else return => print(d)", "expected-arrow", "Expected `=>`")]
-    [InlineData("d: Dog ! E => print(d)", "expected-arrow", "Expected `=>`")]
-    [InlineData("self.y => 1", "expected-pattern", "found `self`")]
-    [InlineData("virtual(a) => 1", "expected-pattern", "found `virtual`")]
-    [InlineData("lambda a => 1", "expected-pattern", "found `lambda`")]
-    [InlineData("0 \"zero\"", "expected-arrow", "Expected `=>`")]
-    [InlineData("case Circle(r):\n            let a = 1", "expected-pattern", "without `case`")]
-    [InlineData("case 0 | 1 if x: return 1", "expected-pattern", "without `case`")]
-    [InlineData("case _ => 1", "expected-pattern", "without `case`")]
+    [InlineData("Circle c => print(c)", "invalid-pattern", "`c: Circle =>`")]
+    [InlineData("Circle c if c.x > 1 => print(c)", "invalid-pattern", "`c: Circle =>`")]
+    [InlineData("error e => print(e)", "invalid-pattern", "Expected `=>`")]
+    [InlineData("err OutOfStock e => print(e)", "invalid-pattern", "Expected `=>`")]
+    [InlineData("err e is X => print(e)", "invalid-pattern", "Expected `=>`")]
+    [InlineData("err as e => print(e)", "invalid-pattern invalid-pattern", "")]
+    [InlineData("d: Dog else return => print(d)", "invalid-pattern", "Expected `=>`")]
+    [InlineData("d: Dog ! E => print(d)", "invalid-pattern", "Expected `=>`")]
+    [InlineData("self.y => 1", "invalid-pattern", "found `self`")]
+    [InlineData("virtual(a) => 1", "invalid-pattern", "found `virtual`")]
+    [InlineData("lambda a => 1", "invalid-pattern", "found `lambda`")]
+    [InlineData("0 \"zero\"", "invalid-pattern", "Expected `=>`")]
+    [InlineData("case Circle(r):\n            let a = 1", "invalid-pattern", "without `case`")]
+    [InlineData("case 0 | 1 if x: return 1", "invalid-pattern", "without `case`")]
+    [InlineData("case _ => 1", "invalid-pattern", "without `case`")]
     [InlineData("case => 1", "", "")]
     [InlineData("case if x => 1", "", "")]
     public void A_bad_arm_is_one_error(string arm, string slugs, string message)
@@ -935,21 +935,21 @@ public sealed class ParserTests
 
     // A tuple has two elements or more, in an expression, a pattern and a type; its last comma is free.
     [Theory]
-    [InlineData("x is (1,)", "expected-expression")]
-    [InlineData("x is (\n        1,\n    )", "expected-expression")]
+    [InlineData("x is (1,)", "unexpected-token")]
+    [InlineData("x is (\n        1,\n    )", "unexpected-token")]
     [InlineData("x is (1, 2,)", "")]
     [InlineData("x is (1)", "")]
     [InlineData("x is (1,", "unclosed-bracket")]
-    [InlineData("(a,) is x", "expected-pattern")]
+    [InlineData("(a,) is x", "invalid-pattern")]
     [InlineData("(a, b,) is x", "")]
-    [InlineData("for (a,) in xs\n        pass", "expected-pattern")]
-    [InlineData("x is y is (a,)", "expected-pattern")]
+    [InlineData("for (a,) in xs\n        pass", "invalid-pattern")]
+    [InlineData("x is y is (a,)", "invalid-pattern")]
     [InlineData("x is y is (a, (b, _),)", "")]
-    [InlineData("x: (int,) is y", "expected-type")]
+    [InlineData("x: (int,) is y", "unexpected-token")]
     [InlineData("x: (int, text,) is y", "")]
     [InlineData("x is y as (int,", "unclosed-bracket")]
-    [InlineData("x is (,)", "expected-expression")]
-    [InlineData("x is y is (,)", "expected-pattern")]
+    [InlineData("x is (,)", "unexpected-token")]
+    [InlineData("x is y is (,)", "invalid-pattern")]
     public void A_tuple_has_two_elements(string statement, string slug)
     {
         var tree = Parse($"private fn f()\n    {statement}\nprivate const Y is 2\n");
@@ -963,17 +963,17 @@ public sealed class ParserTests
     [InlineData("g([a copyof b], 1)", "missing-comma")]
     [InlineData("g(a original b)", "missing-comma")]
     [InlineData("g(a not b)", "missing-comma")]
-    [InlineData("g(lambda x => {\n        return x\n    })", "braces-block")]
-    [InlineData("g(lambda x => {\n        const Y is {\"a\": x}\n        return Y\n    }, 1)", "braces-block")]
-    [InlineData("g(lambda x => { return x })", "braces-block")]
-    [InlineData("z is lambda x => { return x }", "braces-block")]
+    [InlineData("g(lambda x => {\n        return x\n    })", "invalid-block")]
+    [InlineData("g(lambda x => {\n        const Y is {\"a\": x}\n        return Y\n    }, 1)", "invalid-block")]
+    [InlineData("g(lambda x => { return x })", "invalid-block")]
+    [InlineData("z is lambda x => { return x }", "invalid-block")]
     [InlineData("g(lambda x => {\"a\": x})", "")]
     [InlineData("g(lambda x => {x: 1})", "")]
-    [InlineData("x else return match y\n        1 => 2\n        _ => 3", "expected-expression")]
-    [InlineData("z is x else return match y\n        1 => 2\n        _\n            pass", "expected-expression")]
-    [InlineData("z is x else match y\n        1 => 2", "expected-expression")]
-    [InlineData("while match y\n        pass", "expected-expression")]
-    [InlineData("if x else match y\n        pass", "expected-expression")]
+    [InlineData("x else return match y\n        1 => 2\n        _ => 3", "unexpected-token")]
+    [InlineData("z is x else return match y\n        1 => 2\n        _\n            pass", "unexpected-token")]
+    [InlineData("z is x else match y\n        1 => 2", "unexpected-token")]
+    [InlineData("while match y\n        pass", "unexpected-token")]
+    [InlineData("if x else match y\n        pass", "unexpected-token")]
     public void One_mistake_is_one_error(string statement, string slug)
     {
         var tree = Parse($"private fn f()\n    {statement}\n    last is 2\nprivate const Y is 2\n");
@@ -984,25 +984,25 @@ public sealed class ParserTests
 
     // A broken file still gives a whole tree, and the declarations after the error are read.
     [Theory]
-    [InlineData("private const X is 1 +\nprivate const Y is 2\n", "expected-expression")]
+    [InlineData("private const X is 1 +\nprivate const Y is 2\n", "unexpected-token")]
     [InlineData("private const X is 1 2\nprivate const Y is 2\n", "unexpected-token")]
     [InlineData("print(1)\nprivate const Y is 2\n", "code-outside-function")]
-    [InlineData("1 + 2\nprivate const Y is 2\n", "expected-declaration")]
-    [InlineData("private fn f()\nprivate const Y is 2\n", "expected-block")]
+    [InlineData("1 + 2\nprivate const Y is 2\n", "unexpected-token")]
+    [InlineData("private fn f()\nprivate const Y is 2\n", "invalid-block")]
     [InlineData("private const X is f(1\nprivate const Y is 2\n", "unclosed-bracket")]
     [InlineData("private const X is f(lambda x =>\n    return x\nprivate const Y is 2\n", "unclosed-bracket")]
     [InlineData("private const X is f(\n    lambda x =>\n        return x\n    1\n)\nprivate const Y is 2\n", "missing-comma")]
-    [InlineData("private const X is f(lambda x =>\n    return x,\n1)\nprivate const Y is 2\n", "comma-in-lambda-block")]
+    [InlineData("private const X is f(lambda x =>\n    return x,\n1)\nprivate const Y is 2\n", "invalid-lambda")]
     [InlineData("private const X is f(lambda x => x lambda y => y)\nprivate const Y is 2\n", "missing-comma")]
-    [InlineData("private const X is f(lambda x =>\n    , 1)\nprivate const Y is 2\n", "expected-block")]
-    [InlineData("private const X is f(lambda x =>\nreturn x\n)\nprivate const Y is 2\n", "expected-block")]
-    [InlineData("private const X is f(lambda x =>\n)\nprivate const Y is 2\n", "expected-block")]
-    [InlineData("private const X is f(\n    lambda x =>\n    x,\n    1,\n)\nprivate const Y is 2\n", "expected-block")]
+    [InlineData("private const X is f(lambda x =>\n    , 1)\nprivate const Y is 2\n", "invalid-block")]
+    [InlineData("private const X is f(lambda x =>\nreturn x\n)\nprivate const Y is 2\n", "invalid-block")]
+    [InlineData("private const X is f(lambda x =>\n)\nprivate const Y is 2\n", "invalid-block")]
+    [InlineData("private const X is f(\n    lambda x =>\n    x,\n    1,\n)\nprivate const Y is 2\n", "invalid-block")]
     [InlineData("private const X is 1 2 + f(lambda x =>\n    return x\n)\nprivate const Y is 2\n", "unexpected-token")]
     [InlineData("private const spawn is 1\nprivate const Y is 2\n", "reserved-word")]
-    [InlineData("private const X = 1\nprivate const Y is 2\n", "expected-token")]
-    [InlineData("private fn f(n: int = 1)\n    pass\nprivate const Y is 2\n", "expected-token")]
-    [InlineData("private const X is 2 if big\nprivate const Y is 2\n", "conditional-without-else")]
+    [InlineData("private const X = 1\nprivate const Y is 2\n", "unexpected-token")]
+    [InlineData("private fn f(n: int = 1)\n    pass\nprivate const Y is 2\n", "unexpected-token")]
+    [InlineData("private const X is 2 if big\nprivate const Y is 2\n", "invalid-if")]
     public void Errors_leave_the_rest_of_the_file_readable(string source, string code)
     {
         var tree = Parse(source);
@@ -1014,7 +1014,7 @@ public sealed class ParserTests
     public void Unexpected_indentation_keeps_the_indented_lines()
     {
         var tree = Parse("private fn f()\n    pass\n        pass\n    pass\n");
-        Assert.Equal(["unexpected-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+        Assert.Equal(["invalid-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
         var function = (FunctionDeclarationSyntax)tree.Root.Declarations[0];
         Assert.Equal(3, function.Body!.Statements.Count);
     }
@@ -1041,30 +1041,30 @@ public sealed class ParserTests
 
     // One error each, a whole tree with the accessor in it, and the member after the mistake still read.
     [Theory]
-    [InlineData("set\n    pass\n", "unexpected-token")]
-    [InlineData("get\n", "expected-block")]
-    [InlineData("get()\n    return 1\n", "unexpected-token")]
-    [InlineData("get:\n    return 1\n", "header-colon")]
-    [InlineData("get => 1\n", "unexpected-token")]
-    [InlineData("get { return 1 }\n", "braces-block")]
-    [InlineData("get\n    return 1\nset(value):\n    pass\n", "header-colon")]
-    [InlineData("get\n    return 1\nset(value: int)\n    pass\n", "unexpected-token")]
-    [InlineData("get\n    return 1\nset(a, b)\n    pass\n", "unexpected-token")]
-    [InlineData("set(value)\n    pass\n", "set-without-get")]
-    [InlineData("get\nset(value)\n    pass\n", "expected-block")]
-    [InlineData("get(): int\n    return 1\n", "unexpected-token")]
+    [InlineData("set\n    pass\n", "invalid-member")]
+    [InlineData("get\n", "invalid-member")]
+    [InlineData("get()\n    return 1\n", "invalid-member")]
+    [InlineData("get:\n    return 1\n", "invalid-block")]
+    [InlineData("get => 1\n", "invalid-member")]
+    [InlineData("get { return 1 }\n", "invalid-block")]
+    [InlineData("get\n    return 1\nset(value):\n    pass\n", "invalid-block")]
+    [InlineData("get\n    return 1\nset(value: int)\n    pass\n", "invalid-member")]
+    [InlineData("get\n    return 1\nset(a, b)\n    pass\n", "invalid-member")]
+    [InlineData("set(value)\n    pass\n", "invalid-member")]
+    [InlineData("get\nset(value)\n    pass\n", "invalid-member")]
+    [InlineData("get(): int\n    return 1\n", "invalid-member")]
     [InlineData("get -> int\n    return 1\n", "unexpected-token")]
     [InlineData("get ! E\n    return 1\n", "unexpected-token")]
-    [InlineData("get => match y\n    1 => 2\n    _ => 3\n", "unexpected-token")]
-    [InlineData("get =>\n    return 1\n", "unexpected-token")]
+    [InlineData("get => match y\n    1 => 2\n    _ => 3\n", "invalid-member")]
+    [InlineData("get =>\n    return 1\n", "invalid-member")]
     [InlineData("get: return 1\n", "unexpected-token")]
     [InlineData("get\n    return 1\nset value\n    pass\n", "unexpected-token")]
     [InlineData("get, set\n", "unexpected-token")]
     [InlineData("get: int\n    return 1\n", "unexpected-token")]
     [InlineData("set: int\n    pass\n", "unexpected-token")]
     [InlineData("set(value)\n    pass\nget: int\n    return 1\n", "unexpected-token")]
-    [InlineData("get\n    return 1\nset => 1\n", "unexpected-token")]
-    [InlineData("get\n    return 1\npass\n    pass\n", "unexpected-token")]
+    [InlineData("get\n    return 1\nset => 1\n", "invalid-member")]
+    [InlineData("get\n    return 1\npass\n    pass\n", "invalid-member")]
     [InlineData("get\n    return 1\nset(\n    value\n)\n    pass\n", "")]
     [InlineData("get\n    return 1\nset(value,)\n    pass\n", "")]
     public void Accessor_mistakes_give_one_error(string accessors, string code)
@@ -1086,7 +1086,7 @@ public sealed class ParserTests
     public void A_field_line_under_a_field_is_no_accessor(string line)
     {
         var tree = Parse("public class C\n    public x: int\n        " + line + "\n    public y: int\n");
-        Assert.Equal(["unexpected-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+        Assert.Equal(["invalid-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
         Assert.DoesNotContain("AccessorDeclaration", Show(tree.Root.Green));
         Assert.Contains("(FieldDeclaration public y", Show(tree.Root.Green));
     }
@@ -1096,7 +1096,7 @@ public sealed class ParserTests
     public void An_error_in_a_set_body_does_not_hide_set_without_get()
     {
         var tree = Parse("public class C\n    public x: int\n        set(value)\n            let a = 1\n");
-        Assert.Equal(["let-and-var", "set-without-get"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug).Order());
+        Assert.Equal(["invalid-declaration", "invalid-member"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug).Order());
     }
 
     [Theory]
@@ -1106,7 +1106,7 @@ public sealed class ParserTests
     {
         var tree = Parse($"public class C\n    {field}\n        set(value)\n            pass\n");
         var diagnostic = Assert.Single(tree.Diagnostics);
-        Assert.Equal("set-without-get", diagnostic.Slug);
+        Assert.Equal("invalid-member", diagnostic.Slug);
         Assert.Equal(3, diagnostic.Span.Length);
     }
 
@@ -1116,7 +1116,7 @@ public sealed class ParserTests
     public void A_get_without_a_block_is_an_error_in_an_interface_and_an_abstract_class_too(string head, string field)
     {
         var tree = Parse(head + "\n    " + field + "\n        get\n    " + field.Replace("x", "y") + "\n");
-        Assert.Equal(["expected-block"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+        Assert.Equal(["invalid-member"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
         Assert.Contains("y", Show(tree.Root.Green).Split("(FieldDeclaration").Last());
     }
 
@@ -1124,7 +1124,7 @@ public sealed class ParserTests
     public void An_indented_block_that_is_no_accessor_keeps_its_error()
     {
         var tree = Parse("public class C\n    public x: int\n        pass\n");
-        Assert.Equal(["unexpected-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
+        Assert.Equal(["invalid-indentation"], tree.Diagnostics.Select(diagnostic => diagnostic.Slug));
     }
 
     [Theory]

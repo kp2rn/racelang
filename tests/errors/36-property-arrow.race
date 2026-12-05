@@ -1,4 +1,4 @@
-// expect: property-arrow
+// expect: invalid-declaration:PropertyArrow
 // A property written with `=>`: `is` gives a member its value.
 private record Order
     public price: int

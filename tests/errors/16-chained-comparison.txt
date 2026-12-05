@@ -1,5 +1,5 @@
-error[comparison-chain-direction]: A chain of comparisons goes one way: write `low < x and x > high`.
- --> 16-chained-comparison.race:4:20  4205
+error[invalid-operator]: A chain of comparisons goes one way: write `low < x and x > high`.
+ --> 16-chained-comparison.race:4:20  3019
   |
 4 |     return low < x > high
   |                    ^

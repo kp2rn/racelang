@@ -54,7 +54,7 @@ internal sealed partial class Parser
                     ParseReturnClause(ParseType)
                 );
             default:
-                Report(DiagnosticCatalog.ExpectedType, CurrentSpan, MessageId.ExpectedType, Describe("found", Current));
+                Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.ExpectedType, Describe("found", Current));
                 return MissingType();
         }
     }

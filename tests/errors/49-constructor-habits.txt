@@ -1,35 +1,35 @@
-error[expected-declaration]: A constructor is an `init`: write `public init(...)`.
- --> 49-constructor-habits.race:4:12  4301
+error[invalid-member]: A constructor is an `init`: write `public init(...)`.
+ --> 49-constructor-habits.race:4:12  3025
   |
 4 |     public Dog(name: text)
   |            ^^^
 
-error[python-def]: A constructor is an `init`: write `public init(...)`.
- --> 49-constructor-habits.race:8:5  4503
+error[invalid-member]: A constructor is an `init`: write `public init(...)`.
+ --> 49-constructor-habits.race:8:5  3025
   |
 8 |     def __init__(self, name):
   |     ^^^
 
-error[expected-declaration]: A constructor is an `init`: write `public init(...)`.
-  --> 49-constructor-habits.race:12:12  4301
+error[invalid-member]: A constructor is an `init`: write `public init(...)`.
+  --> 49-constructor-habits.race:12:12  3025
    |
 12 |     public init
    |            ^^^^
 
-error[expected-declaration]: Expected a declaration, found `speak`. A file holds `use` lines, then declarations such as `fn main()`, `const LIMIT is 10` or `struct Point`.
-  --> 49-constructor-habits.race:16:21  4301
+error[unexpected-token]: Expected a declaration, found `speak`. A file holds `use` lines, then declarations such as `fn main()`, `const LIMIT is 10` or `struct Point`.
+  --> 49-constructor-habits.race:16:21  3011
    |
 16 |     public override speak(): text
    |                     ^^^^^
 
-error[expected-declaration]: Expected a declaration, found `var`. A file holds `use` lines, then declarations such as `fn main()`, `const LIMIT is 10` or `struct Point`.
-  --> 49-constructor-habits.race:19:12  4301
+error[unexpected-token]: Expected a declaration, found `var`. A file holds `use` lines, then declarations such as `fn main()`, `const LIMIT is 10` or `struct Point`.
+  --> 49-constructor-habits.race:19:12  3011
    |
 19 |     public var size: int is 3
    |            ^^^
 
-error[unexpected-indentation]: This line is indented, but the line above does not start a block: remove the indentation.
-  --> 49-constructor-habits.race:23:9  3503
+error[invalid-indentation]: This line is indented, but the line above does not start a block: remove the indentation.
+  --> 49-constructor-habits.race:23:9  3007
    |
 23 |         Green
    |         ^^^^^

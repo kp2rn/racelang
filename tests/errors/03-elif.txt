@@ -1,5 +1,5 @@
-error[elif]: Race writes `else if`, not `elif`.
- --> 03-elif.race:6:5  4507
+error[invalid-if]: Race writes `else if`, not `elif`.
+ --> 03-elif.race:6:5  3020
   |
 6 |     elif n == 0
   |     ^^^^

@@ -1,11 +1,11 @@
-erreur[import-colon] : Race importe avec `.` uniquement : `use std.fs`, `use std.time.{now, Instant}`.
- --> 33-import-colon.race:3:8  4307
+erreur[invalid-import] : Race importe avec `.` uniquement : `use std.fs`, `use std.time.{now, Instant}`.
+ --> 33-import-colon.race:3:8  3023
   |
 3 | use std:fs
   |        ^
 
-erreur[import-colon] : Race importe avec `.` uniquement : `use std.fs`, `use std.time.{now, Instant}`.
- --> 33-import-colon.race:4:13  4307
+erreur[invalid-import] : Race importe avec `.` uniquement : `use std.fs`, `use std.time.{now, Instant}`.
+ --> 33-import-colon.race:4:13  3023
   |
 4 | use std.time:{now, Instant}
   |             ^
