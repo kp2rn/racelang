@@ -1,0 +1,5 @@
+// A chain of comparisons in one direction, and `not in`.
+private fn main()
+    if 0<=x<10 and a  not  in xs
+        pass
+    inside is low<=value<=high
