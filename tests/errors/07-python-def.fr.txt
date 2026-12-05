@@ -1,4 +1,4 @@
-erreur[python-def] : Les fonctions se déclarent avec `fn` et leur visibilité : écrivez `private fn greet()`.
+erreur[python-def] : Les fonctions se déclarent avec `fn` : écrivez `fn greet()`.
  --> 07-python-def.race:3:1  4503
   |
 3 | def greet(name):

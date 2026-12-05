@@ -158,10 +158,6 @@
     <value>This `{open}` is never closed: add `{close}` at the end of the expression.</value>
     <comment>unclosed-bracket: open, close</comment>
   </data>
-  <data name="MissingVisibility" xml:space="preserve">
-    <value>Every declaration starts with its visibility, which has no default: write `private {head}` to keep it to itself, or `internal` or `public` to share it.</value>
-    <comment>missing-visibility: head</comment>
-  </data>
   <data name="Inheritance" xml:space="preserve">
     <value>{keyword, select, class {Race inherits with `extends`: `class {name} extends {parent}`.} interface {Race inherits with `extends`: `interface {name} extends {parent}`.} other {Only a class or an interface inherits: other types share behavior through interfaces, as in `{keyword} {name} implements {parent}`.}}</value>
     <comment>inheritance: keyword (class, interface, struct, record, enum), name, parent</comment>
@@ -175,15 +171,15 @@
     <comment>python-import: module, name</comment>
   </data>
   <data name="PythonDef" xml:space="preserve">
-    <value>Functions are declared with `fn` and their visibility: write `private fn {name}()`.</value>
+    <value>Functions are declared with `fn`: write `fn {name}()`.</value>
     <comment>python-def: name</comment>
   </data>
   <data name="CodeOutsideFunction" xml:space="preserve">
-    <value>Statements belong inside a function: move this line into `private fn main()`, which runs when the program starts.</value>
+    <value>Statements belong inside a function: move this line into `fn main()`, which runs when the program starts.</value>
     <comment>code-outside-function</comment>
   </data>
   <data name="ExpectedDeclaration" xml:space="preserve">
-    <value>Expected a declaration, found {found}. A file holds `use` lines, then declarations such as `private fn main()`, `private const LIMIT is 10` or `private struct Point`.</value>
+    <value>Expected a declaration, found {found}. A file holds `use` lines, then declarations such as `fn main()`, `const LIMIT is 10` or `struct Point`.</value>
     <comment>expected-declaration: found</comment>
   </data>
   <data name="WriteInit" xml:space="preserve">

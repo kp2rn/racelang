@@ -16,13 +16,13 @@ error[expected-declaration]: A constructor is an `init`: write `public init(...)
 12 |     public init
    |            ^^^^
 
-error[expected-declaration]: Expected a declaration, found `speak`. A file holds `use` lines, then declarations such as `private fn main()`, `private const LIMIT is 10` or `private struct Point`.
+error[expected-declaration]: Expected a declaration, found `speak`. A file holds `use` lines, then declarations such as `fn main()`, `const LIMIT is 10` or `struct Point`.
   --> 49-constructor-habits.race:16:21  4301
    |
 16 |     public override speak(): text
    |                     ^^^^^
 
-error[expected-declaration]: Expected a declaration, found `var`. A file holds `use` lines, then declarations such as `private fn main()`, `private const LIMIT is 10` or `private struct Point`.
+error[expected-declaration]: Expected a declaration, found `var`. A file holds `use` lines, then declarations such as `fn main()`, `const LIMIT is 10` or `struct Point`.
   --> 49-constructor-habits.race:19:12  4301
    |
 19 |     public var size: int is 3

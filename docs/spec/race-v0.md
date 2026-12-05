@@ -6,8 +6,6 @@ For people who write Race and for those who build its compiler: what Race v0 is,
 Status: frozen until five outside users have given feedback. Until that feedback, these features are deferred: the
 parser still reads them, and the compiler will neither analyze them nor emit Rust for them.
 
-- Mandatory visibility (4.2): in the validated core, `fn main()` has no visibility word and an item with no visibility
-  word is private; the parser still reads `private`.
 - Class inheritance (10.8): `extends` on a class, `abstract`, `virtual`, `override`, `sealed`, `protected` and `base`.
 - `static` and `partial` (10.8), `internal` (4.2), `record` (10.3), and in a type, `readonly`, `lazy`, `const`, `get`,
   `set` and properties computed from an `is` value (10.1).
@@ -322,11 +320,11 @@ order. Statements exist only inside functions.
 |------|------|
 | Module name | `module Shop.Inventory` |
 | Import | `use std.fs`, `use std.time.{now, Instant}`, `use python pandas as pd` |
-| Constant | `visibility const NAME[: Type] is expression` |
-| Type alias | `visibility type Name[<T>] is Type` |
-| Function | `visibility fn name[<T>](params) [: Type] [! ErrorType]` + block |
-| Type | `visibility struct`, `record`, `class`, `enum` or `interface` + members (section 10) |
-| Extension | `visibility extend Type` + members (10.9) |
+| Constant | `[visibility] const NAME[: Type] is expression` |
+| Type alias | `[visibility] type Name[<T>] is Type` |
+| Function | `[visibility] fn name[<T>](params) [: Type] [! ErrorType]` + block |
+| Type | `[visibility] struct`, `record`, `class`, `enum` or `interface` + members (section 10) |
+| Extension | `[visibility] extend Type` + members (10.9) |
 
 ### 4.1 Modules and imports
 
@@ -354,7 +352,8 @@ as the `.`.
 
 ### 4.2 Visibility
 
-Every item and every member states its visibility first. There is no default.
+An item or a member may state its visibility first. Without one, it is `private`, so that leaving the word out never
+shares anything; writing `private` says the same.
 
 | Keyword | On a module item | On a member of a type |
 |---------|------------------|-----------------------|
@@ -1174,7 +1173,7 @@ private class Pid
         return kp * error + integral
 ```
 
-An `init` builds the value. It states its visibility like every member, may fail (`! E`, as a function
+An `init` builds the value. Like every member, it may state its visibility; it may fail (`! E`, as a function
 does) and has no result type: `Type(...)` calls it, and a type without one is built from its fields. In a subclass,
 `base.init(...)` is its first statement. A `readonly` field is assigned only in an `init`, with `self.name = value`. In
 an `init` only, a parameter may take a field's name: the bare name is the parameter and `self.name` the field.
@@ -1323,7 +1322,7 @@ public extend text
   type, such as `int[]` or `Map<text, int>`.
 - Inside, the members of the type are reached by their bare name and `self` is the value. An extension stores no
   field, and may list interfaces: `extend int[] implements Summed`.
-- Its members are visible where its module is imported. The extension and each member state their visibility.
+- Its members are visible where its module is imported. The extension and each member may state their visibility.
 - `extend` is a name elsewhere: `xs.extend(ys)`, `public extend: int`, `extend is 3`.
 
 ## 11. Errors

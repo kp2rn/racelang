@@ -1,35 +1,29 @@
-error[missing-visibility]: Every declaration starts with its visibility, which has no default: write `private init()` to keep it to itself, or `internal` or `public` to share it.
- --> 44-init-mistakes.race:4:5  4302
-  |
-4 |     init(name: text)
-  |     ^^^^
-
 error[unexpected-token]: `static init` runs once and takes no parentheses: write `static init`.
- --> 44-init-mistakes.race:7:16  4102
+ --> 44-init-mistakes.race:4:16  4102
   |
-7 |     static init()
+4 |     static init()
   |                ^
 
 error[unexpected-token]: `init` builds its own type and has no result: remove it, as in `public init(name: text)`.
-  --> 44-init-mistakes.race:10:28  4102
-   |
-10 |     public init(name: text): Dog
-   |                            ^
+ --> 44-init-mistakes.race:7:28  4102
+  |
+7 |     public init(name: text): Dog
+  |                            ^
 
 error[expected-block]: Expected an indented block after this line: indent the lines that belong to it by 4 spaces (write `pass` for an empty block).
-  --> 44-init-mistakes.race:13:29  3504
+  --> 44-init-mistakes.race:10:29  3504
    |
-13 |     public init(breed: text)
+10 |     public init(breed: text)
    |                             ^
 
 error[header-colon]: A block needs no `:` at the end of its first line: remove it, the indentation starts the block.
-  --> 44-init-mistakes.race:17:16  450C
+  --> 44-init-mistakes.race:14:16  450C
    |
-17 |     static init:
+14 |     static init:
    |                ^
 
 error[unexpected-token]: `static init` runs once and takes no parentheses: write `static init`.
-  --> 44-init-mistakes.race:20:16  4102
+  --> 44-init-mistakes.race:17:16  4102
    |
-20 |     static init(size: int)
+17 |     static init(size: int)
    |                ^

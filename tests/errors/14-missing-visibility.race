@@ -1,8 +1,0 @@
-// expect: missing-visibility missing-visibility
-// Every declaration states its visibility: there is no default (spec 4.2).
-struct Point
-    public x: float
-    y: float
-
-private fn main()
-    print(Point(1.0, 2.0))

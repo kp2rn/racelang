@@ -350,7 +350,7 @@ public sealed class ParserTests
     [InlineData("mut total = 0", "declare-with-is", "write `mut total is ...`")]
     [InlineData("let mut count = 0", "let-and-var", "write `mut count is ...`.")]
     [InlineData("var step = 2", "let-and-var", "write `step is ...`, or `mut step is ...`")]
-    [InlineData("def greet(name):\n    pass", "python-def", "write `private fn greet()`")]
+    [InlineData("def greet(name):\n    pass", "python-def", "write `fn greet()`")]
     [InlineData("ratio is float(done) / 2.0", "convert-with-as", "write `done as float`")]
     [InlineData("low is u8(crc & 0xFF)", "convert-with-as", "write `(crc & 0xFF) as u8`")]
     [InlineData("ratio is float(\n    done,\n)", "convert-with-as", "write `done as float`")]
@@ -516,17 +516,25 @@ public sealed class ParserTests
         Assert.Contains(part, Show(tree.Root.Green));
     }
 
-    // A field named `init` keeps the suggestion of a field, and `static init:` is one header colon, not a field.
+    // Spec 4.2: a declaration without a visibility is private, an item, a member, a constructor or a field named `init`.
     [Theory]
-    [InlineData("public class D\n    init: int\n", "write `private init: ...`")]
-    [InlineData("public class D\n    readonly init: int\n", "write `private readonly init: ...`")]
-    public void A_field_named_init_without_visibility_suggests_a_field(string source, string fix)
+    [InlineData("fn main()\n    pass\n", "(FunctionDeclaration fn main")]
+    [InlineData("const LIMIT is 10\n", "(ConstDeclaration const LIMIT")]
+    [InlineData("struct Point\n    x: float\n", "(FieldDeclaration x")]
+    [InlineData("extend text\n    pass\n", "(ExtendDeclaration extend")]
+    [InlineData("extend int[]\n    pass\n", "(ExtendDeclaration extend")]
+    [InlineData("public class D\n    init(x: int)\n        pass\n", "(InitDeclaration init")]
+    [InlineData("public class D\n    init: int\n", "(FieldDeclaration init")]
+    [InlineData("public class D\n    readonly init: int\n", "(FieldDeclaration readonly init")]
+    [InlineData("public class D\n    abstract fn area(): float\n", "(FunctionDeclaration abstract fn area")]
+    public void A_declaration_without_visibility_reads(string source, string part)
     {
         var tree = Parse(source);
-        Assert.Equal("missing-visibility", Assert.Single(tree.Diagnostics).Descriptor.Slug);
-        Assert.Contains(fix, tree.Diagnostics[0].GetMessage());
+        Assert.Empty(tree.Diagnostics);
+        Assert.Contains(part, Show(tree.Root.Green));
     }
 
+    // `static init:` is one header colon, not a field.
     [Theory]
     [InlineData("public class D\n    static init:\n        pass\n", "header-colon")]
     [InlineData("public class D\n    public static init:\n        pass\n", "header-colon")]
@@ -544,14 +552,6 @@ public sealed class ParserTests
         var tree = Parse("public enum E\n    A\n    init(x: int)\n");
         Assert.DoesNotContain("InitDeclaration", Show(tree.Root.Green));
         Assert.Equal("code-outside-function", Assert.Single(tree.Diagnostics).Descriptor.Slug);
-    }
-
-    [Fact]
-    public void An_init_without_modifiers_gives_one_missing_visibility()
-    {
-        var tree = Parse("public class D\n    init(x: int)\n        pass\n");
-        Assert.Contains("InitDeclaration", Show(tree.Root.Green));
-        Assert.Equal("missing-visibility", Assert.Single(tree.Diagnostics).Descriptor.Slug);
     }
 
     // One error, which names the type and its parent as the user wrote them; a colon alone is still the Python habit.
@@ -573,8 +573,6 @@ public sealed class ParserTests
     [InlineData("private class Dog extends\n    pass\n", "expected-token", "")]
     [InlineData("private class extends Animal\n    pass\n", "expected-token", "")]
     [InlineData("private class implements Pet\n    pass\n", "expected-token", "")]
-    [InlineData("extend text\n    pass\n", "missing-visibility", "`private extend text`")]
-    [InlineData("extend int[]\n    pass\n", "missing-visibility", "`private extend int`")]
     [InlineData("extend(xs)\n", "code-outside-function", "")]
     [InlineData("public extend fn f()\n    pass\n", "expected-declaration", "found `extend`")]
     [InlineData("private fn f()\n    protected x: int\n", "expected-expression", "")]
@@ -585,7 +583,6 @@ public sealed class ParserTests
     [InlineData("base.speak()\n", "code-outside-function", "")]
     [InlineData("private class C\n    public: virtual fn f()\n        pass\n", "expected-declaration", "")]
     [InlineData("private class C\n    private fn area(): float\n", "expected-block", "")]
-    [InlineData("private class C\n    abstract fn area(): float\n", "missing-visibility", "`private abstract fn area()`")]
     [InlineData("private class C\n    private x: int is f(1\n    protected fn g()\n        pass\n", "unclosed-bracket", "")]
     public void Inheritance_mistakes_are_one_error(string source, string slug, string message)
     {
@@ -877,7 +874,7 @@ public sealed class ParserTests
     [InlineData("public Dog(name: text) : base(name)\n        pass\n", "expected-declaration", "`public init(...)`")]
     [InlineData("def __init__(self, name):\n        self.name = name\n", "python-def", "`public init(...)`")]
     [InlineData("public def __init__(self):\n        pass\n", "python-def", "`public init(...)`")]
-    [InlineData("def speak(self):\n        pass\n", "python-def", "`private fn speak()`")]
+    [InlineData("def speak(self):\n        pass\n", "python-def", "`fn speak()`")]
     [InlineData("init\n        pass\n", "expected-declaration", "`public init(...)`")]
     [InlineData("public init\n        pass\n", "expected-declaration", "`public init(...)`")]
     [InlineData("public override speak(): text\n        return name\n", "expected-declaration", "found `speak`")]

@@ -331,12 +331,8 @@
     <value>Un fichier contient des lignes `module` et `use`, puis des déclarations : fonctions, types, constantes. Les instructions vont dans une fonction.</value>
     <comment>the explanation of expected-declaration: what happened, why, how to fix it</comment>
   </data>
-  <data name="missing-visibility" xml:space="preserve">
-    <value>Chaque déclaration dit qui peut l'utiliser, `private`, `internal` ou `public`, ou `protected` pour un membre d'une classe, parce que Race n'a pas de visibilité par défaut : le choix est fait, jamais supposé.</value>
-    <comment>the explanation of missing-visibility: what happened, why, how to fix it</comment>
-  </data>
   <data name="code-outside-function" xml:space="preserve">
-    <value>Les instructions s'exécutent dans une fonction. Un programme commence par `private fn main()`, qui contient les instructions à exécuter.</value>
+    <value>Les instructions s'exécutent dans une fonction. Un programme commence par `fn main()`, qui contient les instructions à exécuter.</value>
     <comment>the explanation of code-outside-function: what happened, why, how to fix it</comment>
   </data>
   <data name="expected-type" xml:space="preserve">
@@ -372,7 +368,7 @@
     <comment>the explanation of let-and-var: what happened, why, how to fix it</comment>
   </data>
   <data name="python-def" xml:space="preserve">
-    <value>Race déclare une fonction avec `fn`, sa visibilité et le type de chaque paramètre, sans `:` en fin de ligne.</value>
+    <value>Race déclare une fonction avec `fn` et le type de chaque paramètre, sans `:` en fin de ligne.</value>
     <comment>the explanation of python-def: what happened, why, how to fix it</comment>
   </data>
   <data name="python-import" xml:space="preserve">

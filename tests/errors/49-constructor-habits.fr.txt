@@ -16,13 +16,13 @@ erreur[expected-declaration] : Un constructeur est un `init` : écrivez `public 
 12 |     public init
    |            ^^^^
 
-erreur[expected-declaration] : Une déclaration est attendue, trouvé : `speak`. Un fichier contient des lignes `use`, puis des déclarations comme `private fn main()`, `private const LIMIT is 10` ou `private struct Point`.
+erreur[expected-declaration] : Une déclaration est attendue, trouvé : `speak`. Un fichier contient des lignes `use`, puis des déclarations comme `fn main()`, `const LIMIT is 10` ou `struct Point`.
   --> 49-constructor-habits.race:16:21  4301
    |
 16 |     public override speak(): text
    |                     ^^^^^
 
-erreur[expected-declaration] : Une déclaration est attendue, trouvé : `var`. Un fichier contient des lignes `use`, puis des déclarations comme `private fn main()`, `private const LIMIT is 10` ou `private struct Point`.
+erreur[expected-declaration] : Une déclaration est attendue, trouvé : `var`. Un fichier contient des lignes `use`, puis des déclarations comme `fn main()`, `const LIMIT is 10` ou `struct Point`.
   --> 49-constructor-habits.race:19:12  4301
    |
 19 |     public var size: int is 3

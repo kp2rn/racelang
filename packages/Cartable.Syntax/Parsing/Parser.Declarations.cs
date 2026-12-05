@@ -118,11 +118,10 @@ internal sealed partial class Parser
         Peek(1) == ColonToken
         && (CurrentKind == IdentifierToken || AtKeywordName() && StartsType(Peek(2)) && !IsModifier(Peek(2)));
 
-    // Items and members share one rule: P2 checks which declarations are valid where. A local declaration (`const`
-    // in a function) has no visibility.
-    GreenNode ParseMember(bool local = false)
+    // Items and members share one rule: P2 checks which declarations are valid where. Spec 4.2: a declaration without
+    // a visibility is private.
+    GreenNode ParseMember()
     {
-        var declarationStart = CurrentSpan;
         var modifiers = new List<GreenElement>();
         while (IsModifier(CurrentKind) && !AtField())
             modifiers.Add(Eat());
@@ -154,20 +153,6 @@ internal sealed partial class Parser
         var declaration = field || extend || init || StartsDeclaration(CurrentKind);
         if (declaration)
             strayCodeReported = false;
-        // Spec 4.2: every item and member states its visibility, except interface members and enum variants.
-        if (
-            declaration
-            && !local
-            && !inInterface
-            && !(init && modifiers.Any(modifier => modifier.Kind == StaticKeyword))
-            && !modifiers.Any(modifier => IsVisibility(modifier.Kind))
-        )
-            Report(
-                DiagnosticCatalog.MissingVisibility,
-                declarationStart,
-                MessageId.MissingVisibility,
-                ("head", Head(modifiers))
-            );
 
         if (field)
             return ParseField(list);
@@ -376,20 +361,6 @@ internal sealed partial class Parser
             Report(DiagnosticCatalog.PythonDef, CurrentSpan, MessageId.WriteInit);
         else
             Report(DiagnosticCatalog.PythonDef, CurrentSpan, MessageId.PythonDef, ("name", TokenAt(index + 1).Text));
-    }
-
-    // The start of a declaration, to show it with its visibility: `fn main()`, `extend text`, `debug: ...`.
-    string Head(List<GreenElement> modifiers)
-    {
-        var words = modifiers.Select(modifier => ((GreenToken)modifier).Text).Append(Current.Text);
-        if (Peek(1) == IdentifierToken || SyntaxFacts.IsPredefinedType(Peek(1)))
-            words = words.Append(TokenAt(index + 1).Text);
-        return string.Join(" ", words)
-            + (
-                CurrentKind == FnKeyword || IsInit && Peek(1) == OpenParenToken ? "()"
-                : Peek(1) == ColonToken ? ": ..."
-                : ""
-            );
     }
 
     GreenNode ParseFunction(GreenNode? modifiers, bool isAbstract)

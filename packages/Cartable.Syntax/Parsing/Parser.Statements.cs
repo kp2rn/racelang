@@ -89,7 +89,7 @@ internal sealed partial class Parser
             or InterfaceKeyword
             or TypeKeyword:
             case var kind when IsModifier(kind) && (IsModifier(Peek(1)) || StartsDeclaration(Peek(1))):
-                return GreenFactory.DeclarationStatement(ParseMember(local: true));
+                return GreenFactory.DeclarationStatement(ParseMember());
             default:
                 return ParseExpressionStatement();
         }

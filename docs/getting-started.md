@@ -23,13 +23,13 @@ Make a new, empty folder outside the clone, and run the commands of this page in
 indented by two spaces as a quick draft would be:
 
 ```text
-private fn main()
+fn main()
   names is ["Ada","Linus"]
   for name in names
       print("Hello, {name}!")
 ```
 
-A program starts at `main`, which states its visibility like every function. `is` gives a name its value, a block is
+A program starts at `main`. `is` gives a name its value, a block is
 the indented lines under its header, and every text in quotes can hold `{expressions}`. The
 [specification](spec/race-v0.md) describes the whole language, and the [golden examples](../examples/) show it in
 whole programs.
@@ -55,7 +55,7 @@ ok: 1 file formatted (0.11s)
 ```
 
 ```race
-private fn main()
+fn main()
     names is ["Ada", "Linus"]
     for name in names
         print("Hello, {name}!")
@@ -70,7 +70,7 @@ A file with errors is left unchanged, and each error says what is wrong and how 
 another language would:
 
 ```text
-private fn main()
+fn main()
     mut total: float = 0.0
     print(total)
 ```
