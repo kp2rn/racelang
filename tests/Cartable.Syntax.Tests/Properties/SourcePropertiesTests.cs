@@ -131,7 +131,29 @@ public sealed class SourcePropertiesTests
         Assert.Equal(formatted, Formatter.Format(again));
         Assert.Equal(Significant(tree), Significant(again));
         Assert.Equal(Comments(tree), Comments(again));
+        foreach (var options in (FormatOptions[])[FormatOptions.Default, Narrow])
+            CheckWidth(Formatter.Format(tree, options)!, options);
         return true;
+    }
+
+    // Narrow enough that most lines of a source break, with another indentation.
+    static readonly FormatOptions Narrow = new() { MaxLineLength = 40, IndentSize = 2 };
+
+    // A text formatted within a width formats to itself, and a finding names each of its lines that is wider. Format has
+    // already checked that it reads as its source.
+    static void CheckWidth(FormattedText formatted, FormatOptions options)
+    {
+        Assert.Equal(formatted.Text, Formatter.Format(SyntaxTree.Parse(formatted.Text), options)!.Text);
+        var named = formatted
+            .Findings.Where(finding => finding.Rule == StyleRule.LineTooLong)
+            .Select(finding => formatted.Text[..finding.Span.Start].Count(c => c == '\n'))
+            .ToHashSet();
+        var lines = formatted.Text.Split('\n');
+        for (var i = 0; i < lines.Length; i++)
+            Assert.True(
+                DisplayWidth.Of(lines[i]) <= options.MaxLineLength || named.Contains(i),
+                $"Line {i + 1} is wider than {options.MaxLineLength} columns, and no finding names it:\n{formatted.Text}"
+            );
     }
 
     // The comments, doc comments aside: the formatter aligns their tags.

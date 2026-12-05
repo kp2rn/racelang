@@ -5,11 +5,14 @@ namespace Cartable.Syntax.Tests;
 public sealed class FormatterTests
 {
     // Every test also checks that formatting is stable: the canonical form formats to itself.
-    static string Format(string source)
+    static string Format(string source, FormatOptions? options = null) => FormatWithFindings(source, options).Text;
+
+    static FormattedText FormatWithFindings(string source, FormatOptions? options = null)
     {
-        var formatted = Formatter.Format(SyntaxTree.Parse(source));
+        options ??= FormatOptions.Default;
+        var formatted = Formatter.Format(SyntaxTree.Parse(source), options);
         Assert.NotNull(formatted);
-        Assert.Equal(formatted, Formatter.Format(SyntaxTree.Parse(formatted)));
+        Assert.Equal(formatted.Text, Formatter.Format(SyntaxTree.Parse(formatted.Text), options)?.Text);
         return formatted;
     }
 
@@ -208,14 +211,16 @@ public sealed class FormatterTests
     public void A_hole_that_starts_with_a_map_stays_a_hole(string line, string expected) =>
         Assert.Equal($"private fn f()\n    {expected}\n", Format($"private fn f()\n    {line}\n"));
 
-    // A chain is a tree as deep as it is long, and generated code writes chains of thousands of links.
+    // A chain is a tree as deep as it is long, and generated code writes chains of thousands of links. Without a limit
+    // its line stays; with one, a chain of calls goes one call per line, and a sum, which no rule breaks, stays.
     [Theory]
     [InlineData(" + 1")]
     [InlineData(".b()")]
     public void A_long_chain_is_formatted(string link)
     {
         var source = $"private const X is a{string.Concat(Enumerable.Repeat(link, 20_000))}\n";
-        Assert.Equal(source, Format(source));
+        Assert.Equal(source, Format(source, new() { MaxLineLength = null }));
+        Assert.Equal(link == ".b()" ? source.Replace(".b()", "\n    .b()", StringComparison.Ordinal) : source, Format(source));
     }
 
     // Format checks its text against its source: spaces, a last comma, the order of modifiers and CRLF in a text may

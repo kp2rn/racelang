@@ -7,10 +7,18 @@ namespace Cartable.Syntax;
 public sealed partial class Formatter
 {
     // The text that Format gives: checked against its source, unless it is the source itself.
-    internal static string Checked(SyntaxTree source, string text) =>
-        text == source.Text || SameCode(source, SyntaxTree.Parse(text))
-            ? text
+    internal static string Checked(SyntaxTree source, string text) => CheckedTree(source, text).Text;
+
+    // The tree of that text, which the findings are measured on.
+    static SyntaxTree CheckedTree(SyntaxTree source, string text)
+    {
+        if (text == source.Text)
+            return source;
+        var formatted = SyntaxTree.Parse(text);
+        return SameCode(source, formatted)
+            ? formatted
             : throw new InvalidOperationException("the formatted text does not read as its source");
+    }
 
     // The formatted text has no error, the same tokens and the same comments. What the formatter may change is left out:
     // spaces and line breaks, the comma after the last element of a list, the order of modifiers, and CRLF in a
