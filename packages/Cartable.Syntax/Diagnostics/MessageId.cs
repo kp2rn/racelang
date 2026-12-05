@@ -7,7 +7,7 @@ namespace Cartable.Syntax;
 /// </summary>
 public enum MessageId
 {
-    /// <summary><c>non-ascii-name</c></summary>
+    /// <summary><c>invalid-name</c></summary>
     NonAsciiName,
 
     /// <summary><c>invalid-number</c>: digits of another base, or a `_` that is not between two digits.</summary>
@@ -223,16 +223,16 @@ public enum MessageId
     /// <summary><c>invalid-block</c></summary>
     ExpectedBlock,
 
-    /// <summary><c>invalid-indentation</c></summary>
+    /// <summary><c>invalid-block</c></summary>
     UnexpectedIndentation,
 
     /// <summary><c>unexpected-token</c></summary>
     ExpectedToken,
 
-    /// <summary><c>reserved-word</c></summary>
+    /// <summary><c>invalid-name</c></summary>
     ReservedWord,
 
-    /// <summary><c>reserved-word</c></summary>
+    /// <summary><c>invalid-name</c></summary>
     KeywordName,
 
     /// <summary><c>unexpected-token</c></summary>

@@ -20,11 +20,11 @@
   </resheader>
   <data name="NonAsciiName" xml:space="preserve">
     <value>`{word}` has a letter outside ASCII</value>
-    <comment>non-ascii-name, what is wrong: word, the name as written</comment>
+    <comment>invalid-name, what is wrong: word, the name as written</comment>
   </data>
   <data name="NonAsciiName_note" xml:space="preserve">
     <value>a name uses only a-z, A-Z, digits and `_`; any letter is fine in text and comments</value>
-    <comment>non-ascii-name, why</comment>
+    <comment>invalid-name, why</comment>
   </data>
   <data name="InvalidNumber" xml:space="preserve">
     <value>`{number}` is not a number</value>
@@ -656,11 +656,11 @@
   </data>
   <data name="UnexpectedIndentation" xml:space="preserve">
     <value>this line is indented, but the line above opens no block</value>
-    <comment>invalid-indentation, what is wrong: no hole</comment>
+    <comment>invalid-block, what is wrong: no hole</comment>
   </data>
   <data name="UnexpectedIndentation_help" xml:space="preserve">
     <value>remove the indentation</value>
-    <comment>invalid-indentation, what to write</comment>
+    <comment>invalid-block, what to write</comment>
   </data>
   <data name="ExpectedToken" xml:space="preserve">
     <value>expected {expected}, found {found}</value>
@@ -668,19 +668,19 @@
   </data>
   <data name="ReservedWord" xml:space="preserve">
     <value>`{word}` is kept for a later version of Race</value>
-    <comment>reserved-word, what is wrong: word, as written</comment>
+    <comment>invalid-name, what is wrong: word, as written</comment>
   </data>
   <data name="ReservedWord_help" xml:space="preserve">
     <value>choose another name</value>
-    <comment>reserved-word, what to write</comment>
+    <comment>invalid-name, what to write</comment>
   </data>
   <data name="KeywordName" xml:space="preserve">
     <value>`{word}` is a keyword of Race, not a name</value>
-    <comment>reserved-word, what is wrong: word, as written</comment>
+    <comment>invalid-name, what is wrong: word, as written</comment>
   </data>
   <data name="KeywordName_help" xml:space="preserve">
     <value>choose another name</value>
-    <comment>reserved-word, what to write</comment>
+    <comment>invalid-name, what to write</comment>
   </data>
   <data name="LineShouldEnd" xml:space="preserve">
     <value>expected the end of the line, found {found}</value>

@@ -20,11 +20,11 @@
   </resheader>
   <data name="NonAsciiName" xml:space="preserve">
     <value>`{word}` contient une lettre hors ASCII</value>
-    <comment>non-ascii-name, what is wrong: word, the name as written</comment>
+    <comment>invalid-name, what is wrong: word, the name as written</comment>
   </data>
   <data name="NonAsciiName_note" xml:space="preserve">
     <value>un nom n'utilise que a-z, A-Z, les chiffres et `_` ; toute lettre est permise dans le texte et les commentaires</value>
-    <comment>non-ascii-name, why</comment>
+    <comment>invalid-name, why</comment>
   </data>
   <data name="InvalidNumber" xml:space="preserve">
     <value>`{number}` n'est pas un nombre</value>
@@ -656,11 +656,11 @@
   </data>
   <data name="UnexpectedIndentation" xml:space="preserve">
     <value>cette ligne est indentée, mais la ligne du dessus n'ouvre pas de bloc</value>
-    <comment>invalid-indentation, what is wrong: no hole</comment>
+    <comment>invalid-block, what is wrong: no hole</comment>
   </data>
   <data name="UnexpectedIndentation_help" xml:space="preserve">
     <value>supprimez l'indentation</value>
-    <comment>invalid-indentation, what to write</comment>
+    <comment>invalid-block, what to write</comment>
   </data>
   <data name="ExpectedToken" xml:space="preserve">
     <value>il faut {expected} ici, pas {found}</value>
@@ -668,19 +668,19 @@
   </data>
   <data name="ReservedWord" xml:space="preserve">
     <value>`{word}` est gardé pour une version future de Race</value>
-    <comment>reserved-word, what is wrong: word, as written</comment>
+    <comment>invalid-name, what is wrong: word, as written</comment>
   </data>
   <data name="ReservedWord_help" xml:space="preserve">
     <value>choisissez un autre nom</value>
-    <comment>reserved-word, what to write</comment>
+    <comment>invalid-name, what to write</comment>
   </data>
   <data name="KeywordName" xml:space="preserve">
     <value>`{word}` est un mot-clé de Race, pas un nom</value>
-    <comment>reserved-word, what is wrong: word, as written</comment>
+    <comment>invalid-name, what is wrong: word, as written</comment>
   </data>
   <data name="KeywordName_help" xml:space="preserve">
     <value>choisissez un autre nom</value>
-    <comment>reserved-word, what to write</comment>
+    <comment>invalid-name, what to write</comment>
   </data>
   <data name="LineShouldEnd" xml:space="preserve">
     <value>il faut la fin de la ligne ici, pas {found}</value>

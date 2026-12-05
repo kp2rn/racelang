@@ -1,5 +1,5 @@
 erreur[code-outside-function] : cette instruction est hors de toute fonction
- --> 06-code-outside-function.race:3:1  3014
+ --> 06-code-outside-function.race:3:1  3013
   |
 3 | print("Starting")
   | ^^^^^

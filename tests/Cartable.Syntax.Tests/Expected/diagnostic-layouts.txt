@@ -1,6 +1,6 @@
 === CRLF line endings
 error[invalid-declaration]: Race declares a name with `is`, not `=`
- --> main.race:2:12  3015
+ --> main.race:2:12  3014
   |
 2 |     x: int = 1
   |            ^

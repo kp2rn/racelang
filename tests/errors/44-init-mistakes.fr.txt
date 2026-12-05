@@ -1,5 +1,5 @@
 erreur[invalid-member] : `static init` n'a pas de parenthèses
- --> 44-init-mistakes.race:4:16  3025
+ --> 44-init-mistakes.race:4:16  3024
   |
 4 |     static init()
   |                ^
@@ -8,7 +8,7 @@ erreur[invalid-member] : `static init` n'a pas de parenthèses
   = note : la même erreur à la ligne 17
 
 erreur[invalid-member] : un `init` n'a pas de type de résultat
- --> 44-init-mistakes.race:7:28  3025
+ --> 44-init-mistakes.race:7:28  3024
   |
 7 |     public init(name: text): Dog
   |                            ^

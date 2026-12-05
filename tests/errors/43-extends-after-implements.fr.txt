@@ -1,5 +1,5 @@
 erreur[invalid-inheritance] : `extends` vient avant `implements`
- --> 43-extends-after-implements.race:3:34  3024
+ --> 43-extends-after-implements.race:3:34  3023
   |
 3 | private class Dog implements Pet extends Animal
   |                                  ^^^^^^^

@@ -32,7 +32,7 @@ public sealed record DiagnosticDescriptor(
         typeof(DiagnosticDescriptor).Assembly
     );
 
-    /// <summary>The character of the category, then the number in three digits: <c>3015</c>, <c>F001</c>.</summary>
+    /// <summary>The character of the category, then the number in three digits: <c>3014</c>, <c>F001</c>.</summary>
     public string Code => Category.Code + Number.ToString("D3", CultureInfo.InvariantCulture);
 
     /// <summary>

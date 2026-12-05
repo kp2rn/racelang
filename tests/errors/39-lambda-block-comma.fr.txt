@@ -1,5 +1,5 @@
 erreur[invalid-lambda] : cette virgule termine une ligne du bloc d'une lambda
- --> 39-lambda-block-comma.race:6:21  3017
+ --> 39-lambda-block-comma.race:6:21  3016
   |
 6 |             return x,
   |                     ^

@@ -1,7 +1,7 @@
 $ cartable explain invalid-declaration
 exit 0
 --- stdout
-invalid-declaration  3015
+invalid-declaration  3014
 error
 
 Race declares a name with `is`: `total is 0`, `mut count: int is 0` for a name whose value changes, `const LIMIT is 10`, a field `total: int is price * quantity`, a default `port: int is 80`. No word comes before a variable, neither `let` nor `var`, and a type follows the name, after `:`. `=` only changes the value of a name declared with `mut`, so a declaration and a change never look alike.

@@ -1,7 +1,7 @@
 $ cartable explain invalid-declaration
 exit 0
 --- stdout
-invalid-declaration  3015
+invalid-declaration  3014
 éŕŕöŕ·
 
 Ràçé déçlàŕéš à ñàmé wîth `is`: `total is 0`, `mut count: int is 0` föŕ à ñàmé whöšé vàlüé çhàñgéš, `const LIMIT is 10`, à fîéld `total: int is price * quantity`, à défàült `port: int is 80`. Ñö wöŕd çöméš béföŕé à vàŕîàblé, ñéîthéŕ `let` ñöŕ `var`, àñd à týpé föllöwš thé ñàmé, àftéŕ `:`. `=` öñlý çhàñgéš thé vàlüé öf à ñàmé déçlàŕéd wîth `mut`, šö à déçlàŕàtîöñ àñd à çhàñgé ñévéŕ löök àlîké.···································································································································

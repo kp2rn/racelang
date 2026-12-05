@@ -1,54 +1,54 @@
-error[reserved-word]: `base` is a keyword of Race, not a name
- --> 42-keyword-name.race:4:12  3012
+error[invalid-name]: `base` is a keyword of Race, not a name
+ --> 42-keyword-name.race:4:12  3001
   |
 4 |     public base: int
   |            ^^^^
   = help: choose another name
 
-error[reserved-word]: `override` is a keyword of Race, not a name
- --> 42-keyword-name.race:6:16  3012
+error[invalid-name]: `override` is a keyword of Race, not a name
+ --> 42-keyword-name.race:6:16  3001
   |
 6 | private fn add(override: int)
   |                ^^^^^^^^
   = help: choose another name
 
-error[reserved-word]: `partial` is a keyword of Race, not a name
- --> 42-keyword-name.race:7:5  3012
+error[invalid-name]: `partial` is a keyword of Race, not a name
+ --> 42-keyword-name.race:7:5  3001
   |
 7 |     partial is 3
   |     ^^^^^^^
   = help: choose another name
 
-error[reserved-word]: `sealed` is a keyword of Race, not a name
- --> 42-keyword-name.race:8:5  3012
+error[invalid-name]: `sealed` is a keyword of Race, not a name
+ --> 42-keyword-name.race:8:5  3001
   |
 8 |     sealed: int is 4
   |     ^^^^^^
   = help: choose another name
 
-error[reserved-word]: `class` is a keyword of Race, not a name
- --> 42-keyword-name.race:9:5  3012
+error[invalid-name]: `class` is a keyword of Race, not a name
+ --> 42-keyword-name.race:9:5  3001
   |
 9 |     class is 5
   |     ^^^^^
   = help: choose another name
 
-error[reserved-word]: `virtual` is a keyword of Race, not a name
-  --> 42-keyword-name.race:10:9  3012
+error[invalid-name]: `virtual` is a keyword of Race, not a name
+  --> 42-keyword-name.race:10:9  3001
    |
 10 |     mut virtual is 6
    |         ^^^^^^^
    = help: choose another name
 
-error[reserved-word]: `abstract` is a keyword of Race, not a name
-  --> 42-keyword-name.race:11:9  3012
+error[invalid-name]: `abstract` is a keyword of Race, not a name
+  --> 42-keyword-name.race:11:9  3001
    |
 11 |     for abstract in xs
    |         ^^^^^^^^
    = help: choose another name
 
-error[reserved-word]: `protected` is a keyword of Race, not a name
-  --> 42-keyword-name.race:12:15  3012
+error[invalid-name]: `protected` is a keyword of Race, not a name
+  --> 42-keyword-name.race:12:15  3001
    |
 12 |         print(protected)
    |               ^^^^^^^^^

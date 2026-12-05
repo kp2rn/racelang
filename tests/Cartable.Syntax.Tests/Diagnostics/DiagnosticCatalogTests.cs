@@ -70,7 +70,8 @@ public sealed partial class DiagnosticCatalogTests
                 .Select(entry => entry.Slug)
         );
 
-    // The wrong example gives its code, as the body of a function or else as a file, and the right one no error there.
+    // The wrong example gives its code and no other, as the body of a function or else as a file, and the right one no
+    // error there.
     [Theory]
     [MemberData(nameof(ExampleSlugs))]
     public void The_wrong_example_gives_its_code_and_the_right_one_none(string slug)
@@ -80,9 +81,10 @@ public sealed partial class DiagnosticCatalogTests
         var form = entry.Wrong is null
             ? forms.First(wrap => SyntaxTree.Parse(wrap(entry.Right!)).Diagnostics.IsEmpty)
             : forms.FirstOrDefault(wrap =>
-                SyntaxTree.Parse(wrap(entry.Wrong)).Diagnostics.Any(diagnostic => diagnostic.Descriptor == entry)
+                SyntaxTree.Parse(wrap(entry.Wrong)).Diagnostics is { IsEmpty: false } found
+                && found.All(diagnostic => diagnostic.Descriptor == entry)
             );
-        Assert.True(form is not null, $"{slug}: its wrong example does not give it");
+        Assert.True(form is not null, $"{slug}: its wrong example does not give it alone");
         if (entry.Right is not null)
             Assert.Empty(SyntaxTree.Parse(form(entry.Right)).Diagnostics.Select(diagnostic => diagnostic.Code));
     }

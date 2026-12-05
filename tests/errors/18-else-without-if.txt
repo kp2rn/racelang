@@ -1,5 +1,5 @@
 error[invalid-if]: this `else` has no `if` just above it
- --> 18-else-without-if.race:6:5  3020
+ --> 18-else-without-if.race:6:5  3019
   |
 6 |     else
   |     ^^^^

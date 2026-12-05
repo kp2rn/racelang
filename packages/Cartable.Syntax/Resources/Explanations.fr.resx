@@ -86,9 +86,9 @@
     <value>Toute source Race est du texte UTF-8. Ce fichier a des octets qui ne sont pas de l'UTF-8 : cartable le laisse tel quel plutôt que de les remplacer. Enregistrez le fichier en UTF-8 dans votre éditeur.</value>
     <comment>the explanation of file-not-utf8: the rule, why, and how to write what was meant</comment>
   </data>
-  <data name="non-ascii-name" xml:space="preserve">
-    <value>Un nom en Race n'utilise que des lettres ASCII, des chiffres et `_` : chacun peut le taper, deux noms différents ne se ressemblent jamais, et le Rust et le Python qu'il atteint l'acceptent tel quel. Toutes les lettres sont permises dans le texte et les commentaires.</value>
-    <comment>the explanation of non-ascii-name: the rule, why, and how to write what was meant</comment>
+  <data name="invalid-name" xml:space="preserve">
+    <value>Un nom n'utilise que les lettres ASCII, les chiffres et `_`, et commence par une lettre ou `_` : tout le monde peut le taper, deux noms différents ne se ressemblent jamais, et le code Rust ou Python qui le reçoit l'accepte tel quel ; toute lettre est permise dans le texte et les commentaires. Un mot du langage n'est pas un nom : un mot-clé comme `class` ou `self`, un type de base comme `int` ou `text`, ou un mot réservé aux versions futures de Race, `async`, `await`, `spawn` et `unsafe`, pour qu'un programme écrit aujourd'hui fonctionne encore avec elles. `python`, `init`, `get`, `set`, `extend`, `some`, `ok`, `err` et `range` ne sont des mots-clés qu'à leur place, comme `python` juste après `use`, et des noms partout ailleurs.</value>
+    <comment>the explanation of invalid-name: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-number" xml:space="preserve">
     <value>Un nombre a les chiffres de sa base, avec `_` seulement entre deux chiffres pour les grouper : `1_000_000`, `0xFF`, `0b1010`, `0o755`. Un nombre à virgule a des chiffres des deux côtés de son point, pour que `1.` ne se lise jamais comme le début d'un appel de méthode : `1.0`. Un nombre n'a pas de suffixe de type : son type vient du contexte, ou d'une conversion comme `10 as u8`.</value>
@@ -111,11 +111,11 @@
     <comment>the explanation of text-direction: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-indentation" xml:space="preserve">
-    <value>Race lit les blocs à leur indentation : des espaces seulement, 4 par niveau. Une ligne n'est plus indentée d'un niveau que pour ouvrir le bloc de la ligne du dessus, comme un `if` ou un `fn` ; une ligne qui termine un bloc revient au niveau d'un bloc qui l'entoure ; et une ligne qui commence par `.`, `|&gt;`, `||&gt;` ou `|*&gt;` continue la ligne du dessus, plus indentée qu'elle. `cartable fmt` garde l'indentation juste dès que le fichier se lit.</value>
+    <value>Race délimite les blocs par l'indentation, en espaces seulement. Une ligne qui termine un bloc revient à l'indentation d'un bloc qui l'entoure, jamais entre deux niveaux, et une ligne qui commence par `.`, `|&gt;`, `||&gt;` ou `|*&gt;` prolonge la ligne du dessus, plus indentée qu'elle. Dès que le fichier peut être lu, `cartable fmt` corrige l'indentation, à 4 espaces par niveau.</value>
     <comment>the explanation of invalid-indentation: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-block" xml:space="preserve">
-    <value>Un bloc est fait des lignes indentées sous son en-tête : un `if`, un `for`, un `fn`, un `match`, ou une ligne entre crochets qui finit par le `=&gt;` d'une lambda. L'en-tête n'a ni `:` à sa fin ni accolades, et le bloc commence à la ligne suivante, jamais après l'en-tête sur sa ligne. Un bloc vide contient `pass`.</value>
+    <value>Un bloc est fait des lignes indentées sous son en-tête, plus profondément que lui : un `if`, un `for`, un `fn`, un `match`, ou une ligne entre parenthèses ou crochets qui finit par le `=&gt;` d'une lambda. L'en-tête n'a ni `:` à sa fin ni accolades, le bloc commence à la ligne suivante, jamais après l'en-tête sur sa ligne, et un bloc vide contient `pass`. Une ligne n'est plus indentée que celle du dessus que pour ouvrir un bloc.</value>
     <comment>the explanation of invalid-block: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="unclosed-bracket" xml:space="preserve">
@@ -129,10 +129,6 @@
   <data name="unexpected-token" xml:space="preserve">
     <value>Le code ici ne correspond à aucune forme que Race connaît : le message nomme ce qui était attendu et ce qui a été trouvé. La plupart des erreurs ont la leur, qui dit comment les corriger ; celle-ci vient souvent d'un mot qui manque juste avant, sur cette ligne ou sur celle du dessus.</value>
     <comment>the explanation of unexpected-token: the rule, why, and how to write what was meant</comment>
-  </data>
-  <data name="reserved-word" xml:space="preserve">
-    <value>Un mot du langage ne peut pas être un nom : un mot-clé comme `class` ou `override`, ou un mot gardé pour des versions futures de Race, `async`, `await`, `spawn` ou `unsafe`, pour qu'un programme écrit aujourd'hui fonctionne encore alors. Choisissez un autre nom.</value>
-    <comment>the explanation of reserved-word: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="nesting-too-deep" xml:space="preserve">
     <value>Blocs, expressions, types et motifs s'imbriquent sur 128 niveaux au plus, comptés ensemble. Un bloc compte un niveau, et une expression, un type ou un motif un de plus que ce qui le contient : un bloc, des parenthèses, crochets ou accolades, un emplacement de texte, un type avec arguments, ou un opérateur qui s'imbrique sur sa droite, comme `not`, un signe, `**` et `else`. Ainsi une constante tient 127 parenthèses l'une dans l'autre, et une instruction dans une fonction 126. Au-delà, Cartable saute la construction et signale la première : aucun programme n'en a besoin, et elle ferait déborder la pile du compilateur. Nommez-en une partie, avec une variable, une fonction ou un alias de type.</value>

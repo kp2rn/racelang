@@ -172,7 +172,7 @@ additive        = multiplicative { ( "+" | "-" ) multiplicative } ;
 multiplicative  = cast { ( "*" | "/" | "%" ) cast } ;
 cast            = unary { "as" type } ;                         (* n as float, byte as u16: race-v0.md 5.4 *)
 unary           = ( "-" | "~" | "copyof" | "cloneof" | "original" ) unary | power ;
-(* A copyof, cloneof or original with no value after it is a name: the error reserved-word. A "-" or *)
+(* A copyof, cloneof or original with no value after it is a name: the error invalid-name. A "-" or  *)
 (* a REGEX is no value there (race-v0.md, 12.4): write `copyof (-x)` and `cloneof (/re/)`.           *)
 power           = postfix [ "**" unary ] ;                      (* right-associative; -x ** 2 is -(x ** 2) *)
 

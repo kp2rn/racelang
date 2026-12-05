@@ -15,7 +15,7 @@ Every diagnostic of the compiler and of the command line is an entry of one cata
 rule of Race that one paragraph explains; a habit of another language is a message of the rule it breaks, never an
 entry of its own, so that `def` and `function` lead to the same explanation. Its slug names what is wrong in Race's
 terms, never the fix nor another language: `invalid-<construct>` for a construct written in a form Race refuses, such as
-`invalid-declaration`, and the problem itself otherwise, such as `unclosed-bracket`. Its code, such as `3015`, is the
+`invalid-declaration`, and the problem itself otherwise, such as `unclosed-bracket`. Its code, such as `3014`, is the
 digit of its category, its family, then a number given in order within it. The output shows
 `error[invalid-declaration]`, and `cartable explain` and the [reference](../diagnostics.md) take either. A slug is never
 translated. From the first release on, a slug and a code are never renamed nor given to another diagnostic, and an

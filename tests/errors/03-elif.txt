@@ -1,5 +1,5 @@
 error[invalid-if]: Race writes `else if`, not `elif`
- --> 03-elif.race:6:5  3020
+ --> 03-elif.race:6:5  3019
   |
 6 |     elif n == 0
   |     ^^^^

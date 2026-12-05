@@ -3,7 +3,7 @@
 <!-- Written by tests/Cartable.Syntax.Tests/Diagnostics/DiagnosticReferenceTests.cs from DiagnosticCatalog and Resources/Explanations.resx: change those, then run `just update-expected`. -->
 
 Every error and warning of Cartable is an entry of this page: a rule of Race, with a name such as `invalid-declaration`,
-which the output shows, `error[invalid-declaration]`, and a code such as `3015`: the digit of its category, then a
+which the output shows, `error[invalid-declaration]`, and a code such as `3014`: the digit of its category, then a
 number. `cartable explain` takes either and shows the explanation in your language; links to this page use the name. A
 category without entries keeps its digit for the work that will fill it.
 
@@ -11,7 +11,7 @@ category without entries keeps its digit for the work that will fill it.
 |---|---|---|
 | `1` | The command line | 2 |
 | `2` | Files and projects | 2 |
-| `3` | Syntax | 25 |
+| `3` | Syntax | 24 |
 | `4` | RaceDoc | 0 |
 | `5` | Names, scopes, modules and visibility | 0 |
 | `6` | Types and inference | 0 |
@@ -83,12 +83,16 @@ them. Save the file as UTF-8 in your editor.
 
 ## 3 Syntax
 
-### `non-ascii-name`
+### `invalid-name`
 
 Code: `3001`. Severity: error.
 
-A name in Race uses only ASCII letters, digits and `_`: everyone can type it, two different names never look alike, and
-the Rust and Python it reaches accept it as it is. Any letter is fine inside text and comments.
+A name uses only ASCII letters, digits and `_`, and starts with a letter or `_`: everyone can type it, two different
+names never look alike, and the Rust or Python code that receives it accepts it as it is; any letter is fine in text and
+comments. A word of the language is not a name: a keyword such as `class` or `self`, a built-in type such as `int` or
+`text`, or a word reserved for later versions of Race, `async`, `await`, `spawn` and `unsafe`, so that a program written
+today still works with them. `python`, `init`, `get`, `set`, `extend`, `some`, `ok`, `err` and `range` are keywords only
+in their own place, such as `python` right after `use`, and names everywhere else.
 
 Wrong:
 
@@ -136,13 +140,13 @@ from every line.
 Wrong:
 
 ```race
-print("Hello)
+greeting is "Hello
 ```
 
 Right:
 
 ```race
-print("Hello")
+greeting is "Hello"
 ```
 
 ### `invalid-regex`
@@ -204,32 +208,35 @@ mark is "\u{202E}"
 
 Code: `3007`. Severity: error.
 
-Race reads blocks from indentation: spaces only, 4 per level. A line is indented one level deeper only to start the
-block of the line above, such as an `if` or a `fn`; a line that ends a block goes back to the level of a block around
-it; and a line that starts with `.`, `|>`, `||>` or `|*>` continues the line above, indented deeper than it. `cartable
-fmt` keeps the indentation right once the file reads.
+Race reads blocks from indentation, in spaces only. A line that ends a block goes back to the indentation of a block
+around it, never between two levels, and a line that starts with `.`, `|>`, `||>` or `|*>` continues the line above,
+indented deeper than it. As soon as the file can be read, `cartable fmt` corrects the indentation, to 4 spaces per
+level.
 
 Wrong:
 
 ```race
-total is 1
-    print(total)
+if ready
+    start()
+  stop()
 ```
 
 Right:
 
 ```race
-total is 1
-print(total)
+if ready
+    start()
+stop()
 ```
 
 ### `invalid-block`
 
 Code: `3008`. Severity: error.
 
-A block is the lines indented under its header: an `if`, a `for`, a `fn`, a `match`, or a line inside brackets that ends
-with the `=>` of a lambda. The header needs no `:` at its end and no braces, and the block starts on the next line,
-never after the header on its line. An empty block holds `pass`.
+A block is the lines indented under its header, deeper than it: an `if`, a `for`, a `fn`, a `match`, or a line inside
+brackets that ends with the `=>` of a lambda. The header needs no `:` at its end and no braces, the block starts on the
+next line, never after the header on its line, and an empty block holds `pass`. A line is indented deeper than the one
+above it only to start a block.
 
 Wrong:
 
@@ -302,28 +309,9 @@ Right:
 total is 1 + 2
 ```
 
-### `reserved-word`
-
-Code: `3012`. Severity: error.
-
-A word of the language cannot be a name: a keyword such as `class` or `override`, or a word kept for later versions of
-Race, `async`, `await`, `spawn` or `unsafe`, so that a program written today keeps working then. Choose another name.
-
-Wrong:
-
-```race
-spawn is 1
-```
-
-Right:
-
-```race
-spawned is 1
-```
-
 ### `nesting-too-deep`
 
-Code: `3013`. Severity: error.
+Code: `3012`. Severity: error.
 
 Blocks, expressions, types and patterns nest at most 128 levels deep, counted together. A block counts one level, and an
 expression, a type or a pattern one more than what holds it: a block, brackets, a text hole, a type with arguments, or
@@ -334,7 +322,7 @@ or a type alias.
 
 ### `code-outside-function`
 
-Code: `3014`. Severity: error.
+Code: `3013`. Severity: error.
 
 Statements run inside a function. A program starts with `fn main()`, which holds the statements to run.
 
@@ -353,7 +341,7 @@ fn main()
 
 ### `invalid-declaration`
 
-Code: `3015`. Severity: error.
+Code: `3014`. Severity: error.
 
 Race declares a name with `is`: `total is 0`, `mut count: int is 0` for a name whose value changes, `const LIMIT is 10`,
 a field `total: int is price * quantity`, a default `port: int is 80`. No word comes before a variable, neither `let`
@@ -374,7 +362,7 @@ total: float is 0.0
 
 ### `invalid-function`
 
-Code: `3016`. Severity: error.
+Code: `3015`. Severity: error.
 
 A function is declared with `fn`, its parameters in parentheses, even when it has none, each with its type after its
 name, then its result type after `:`: `fn total(items: Item[]): int`. A method reaches its object through `self`, which
@@ -396,7 +384,7 @@ fn greet(name: text)
 
 ### `invalid-lambda`
 
-Code: `3017`. Severity: error.
+Code: `3016`. Severity: error.
 
 A lambda starts with `lambda`, then its parameters, each a name with an optional type, then `=>` and its value: `lambda
 x => x * 2`, `lambda a, b => a + b`, `lambda item: Item => item.sku`. The parameters have no parentheses, no default and
@@ -417,7 +405,7 @@ xs |> map(lambda x => x * 2)
 
 ### `invalid-call`
 
-Code: `3018`. Severity: error.
+Code: `3017`. Severity: error.
 
 A call names its function and its arguments in parentheses: `connect(host, port: 9000)`, a named argument with `:`, as a
 field is. A type is built by calling it, `Dog("Rex")`, and a value is converted with `as`, `n as float`, never by
@@ -437,7 +425,7 @@ connect(port: 9000)
 
 ### `invalid-operator`
 
-Code: `3019`. Severity: error.
+Code: `3018`. Severity: error.
 
 Race writes logic in words, `and`, `or`, `not`, and comparison and arithmetic in symbols. It compares with `==` and
 `!=`, and `=` only changes a variable, in a statement of its own. Comparisons chain in one direction only, `0 <= x <
@@ -459,7 +447,7 @@ if a and b
 
 ### `invalid-if`
 
-Code: `3020`. Severity: error.
+Code: `3019`. Severity: error.
 
 An `if` starts a statement with its block; `else if` and `else` continue it, lined up with it, and there is no `elif`.
 `a if condition else b` is a value, so it always has its `else`: what is declared always has a value.
@@ -484,7 +472,7 @@ else if x > 0
 
 ### `invalid-pattern`
 
-Code: `3021`. Severity: error.
+Code: `3020`. Severity: error.
 
 A `match` arm is a pattern, then `=>` and what to do on the same line, or a block below it. A pattern is a value such as
 `0` or `"GET"`, a name, `_`, a variant such as `Done(id)`, `some v`, `ok`, `err e`, or a type test `name: Type`, the
@@ -506,7 +494,7 @@ match code
 
 ### `invalid-error-handling`
 
-Code: `3022`. Severity: error.
+Code: `3021`. Severity: error.
 
 Race has no exceptions. A function that can fail says so in its signature, `fn find(sku: text): Product ! NotFound`, and
 leaves with an error through `fail`. The caller handles the result: `match` with `ok` and `err e =>`, `else` to replace
@@ -526,7 +514,7 @@ fail NotFound(sku)
 
 ### `invalid-import`
 
-Code: `3023`. Severity: error.
+Code: `3022`. Severity: error.
 
 Race imports with `use` and `.` only: `use std.fs`, `use std.time.{now, Instant}`, `use python pandas as pd` for a
 Python package. The last segment is what is imported, a module, a type or a function, and no import takes every name of
@@ -546,7 +534,7 @@ use python pandas as pd
 
 ### `invalid-inheritance`
 
-Code: `3024`. Severity: error.
+Code: `3023`. Severity: error.
 
 A class gets the members of one parent class with `extends`, and an interface those of other interfaces; `extends` comes
 before `implements`: `class Dog extends Animal implements Pet`. A struct, a record or an enum has no parent: it shares
@@ -568,7 +556,7 @@ class Circle extends Shape
 
 ### `invalid-member`
 
-Code: `3025`. Severity: error.
+Code: `3024`. Severity: error.
 
 A member of a type is a field, `name: Type`, with its value after `is` if any; a method, `fn`; or a constructor,
 `init(parameters)` with its block, which has no result, or `static init`, which has no parentheses. A property computed

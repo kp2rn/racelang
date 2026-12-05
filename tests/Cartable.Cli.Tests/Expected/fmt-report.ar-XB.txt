@@ -7,7 +7,7 @@ Run <FSI>cartable fmt<PDI> to format it.
 Run <FSI>cartable explain invalid-declaration<PDI> to learn why.
 --- stderr
 <FSI>error[<FSI>invalid-declaration<PDI>]<PDI>: <FSI>Race declares a name with `is`, not `=`<PDI>
- --> <folder>/broken.race:2:16  3015
+ --> <folder>/broken.race:2:16  3014
   |
 2 |     total: int = 0
   |                ^
@@ -23,7 +23,7 @@ exit 1
 Run <FSI>cartable explain invalid-declaration<PDI> to learn why.
 --- stderr
 <FSI>error[<FSI>invalid-declaration<PDI>]<PDI>: <FSI>Race declares a name with `is`, not `=`<PDI>
- --> <folder>/broken.race:2:16  3015
+ --> <folder>/broken.race:2:16  3014
   |
 2 |     total: int = 0
   |                ^
@@ -38,7 +38,7 @@ exit 1
 Run <FSI>cartable explain invalid-declaration<PDI> to learn why.
 --- stderr
 <FSI>error[<FSI>invalid-declaration<PDI>]<PDI>: <FSI>Race declares a name with `is`, not `=`<PDI>
- --> <folder>/broken.race:2:16  3015
+ --> <folder>/broken.race:2:16  3014
   |
 2 |     total: int = 0
   |                ^

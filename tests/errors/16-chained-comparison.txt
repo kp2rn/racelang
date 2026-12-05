@@ -1,5 +1,5 @@
 error[invalid-operator]: this chain of comparisons changes direction
- --> 16-chained-comparison.race:4:20  3019
+ --> 16-chained-comparison.race:4:20  3018
   |
 4 |     return low < x > high
   |                    ^

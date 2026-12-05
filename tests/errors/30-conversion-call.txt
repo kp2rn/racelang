@@ -1,5 +1,5 @@
 error[invalid-call]: Race converts with `as`, not by calling `float`
- --> 30-conversion-call.race:5:14  3018
+ --> 30-conversion-call.race:5:14  3017
   |
 5 |     ratio is float(done) / 4.0
   |              ^^^^^^^^^^^

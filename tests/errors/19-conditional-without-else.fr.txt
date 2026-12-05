@@ -1,5 +1,5 @@
 erreur[invalid-if] : cette valeur conditionnelle n'a pas de `else`
- --> 19-conditional-without-else.race:5:28  3020
+ --> 19-conditional-without-else.race:5:28  3019
   |
 5 |     label is "big" if n > 2
   |                            ^

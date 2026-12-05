@@ -7,7 +7,7 @@ Rüñ cartable fmt tö föŕmàt ît.······
 Rüñ cartable explain invalid-declaration tö léàŕñ whý.······
 --- stderr
 éŕŕöŕ[invalid-declaration]··: Ràçé déçlàŕéš à ñàmé wîth `is`, ñöt `=`··············
- --> <folder>/broken.race:2:16  3015
+ --> <folder>/broken.race:2:16  3014
   |
 2 |     total: int = 0
   |                ^
@@ -23,7 +23,7 @@ exit 1
 Rüñ cartable explain invalid-declaration tö léàŕñ whý.······
 --- stderr
 éŕŕöŕ[invalid-declaration]··: Ràçé déçlàŕéš à ñàmé wîth `is`, ñöt `=`··············
- --> <folder>/broken.race:2:16  3015
+ --> <folder>/broken.race:2:16  3014
   |
 2 |     total: int = 0
   |                ^
@@ -38,7 +38,7 @@ exit 1
 Rüñ cartable explain invalid-declaration tö léàŕñ whý.······
 --- stderr
 éŕŕöŕ[invalid-declaration]··: Ràçé déçlàŕéš à ñàmé wîth `is`, ñöt `=`··············
- --> <folder>/broken.race:2:16  3015
+ --> <folder>/broken.race:2:16  3014
   |
 2 |     total: int = 0
   |                ^

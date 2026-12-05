@@ -1,5 +1,5 @@
 erreur[invalid-function] : Race déclare une fonction avec `fn`, pas `def`
- --> 07-python-def.race:3:1  3016
+ --> 07-python-def.race:3:1  3015
   |
 3 | def greet(name):
   | ^^^

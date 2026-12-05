@@ -78,7 +78,7 @@ fn main()
 ```text
 $ cartable fmt .
 error[invalid-declaration]: Race declares a name with `is`, not `=`
- --> total.race:2:22  3015
+ --> total.race:2:22  3014
   |
 2 |     mut total: float = 0.0
   |                      ^
@@ -89,7 +89,7 @@ error: 1 file with errors left unchanged, 1 already formatted (0.15s)
 Run cartable explain invalid-declaration to learn why.
 ```
 
-`invalid-declaration` is the name of the error, and `3015` its code. `cartable explain` takes either and shows why the
+`invalid-declaration` is the name of the error, and `3014` its code. `cartable explain` takes either and shows why the
 rule exists, with a wrong and a right example; [diagnostics.md](diagnostics.md) lists every error.
 
 ```sh

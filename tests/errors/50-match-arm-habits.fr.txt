@@ -1,12 +1,12 @@
 erreur[invalid-pattern] : Race écrit le nom avant son type dans un motif
- --> 50-match-arm-habits.race:5:15  3021
+ --> 50-match-arm-habits.race:5:15  3020
   |
 5 |         Circle c => c.radius
   |               ^
   = aide : écrivez `c: Circle =>`
 
 erreur[invalid-pattern] : cette branche n'a pas de `=>` après son motif
- --> 50-match-arm-habits.race:6:20  3021
+ --> 50-match-arm-habits.race:6:20  3020
   |
 6 |         err Failure e => 0.0
   |                    ^
@@ -14,14 +14,14 @@ erreur[invalid-pattern] : cette branche n'a pas de `=>` après son motif
   = note : la même erreur à la ligne 7
 
 erreur[invalid-pattern] : Race écrit une branche sans `case`
- --> 50-match-arm-habits.race:8:9  3021
+ --> 50-match-arm-habits.race:8:9  3020
   |
 8 |         case Triangle(h):
   |         ^^^^
   = aide : écrivez d'abord le motif, comme dans `0 => "zero"`
 
 erreur[invalid-pattern] : il faut un motif ici, pas `)`
-  --> 50-match-arm-habits.race:10:12  3021
+  --> 50-match-arm-habits.race:10:12  3020
    |
 10 |         (h,) => h
    |            ^

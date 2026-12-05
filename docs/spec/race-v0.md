@@ -116,7 +116,7 @@ The names of the built-in types (5.1) are reserved too (19): `int`, `float`, `de
 
 Reserved for later phases, not usable as identifiers today: `async`, `await`, `spawn`, `unsafe`.
 
-None of these words is a name: where one clearly stands for a name, as in `base is 3`, the error is `reserved-word`.
+None of these words is a name: where one clearly stands for a name, as in `base is 3`, the error is `invalid-name`.
 
 Contextual keywords keep their meaning only in one position and stay valid identifiers elsewhere:
 
@@ -1486,11 +1486,11 @@ keep(cloneof items)
 - The words are prefix operators of level 16 (7.1): `cloneof a + b` is `(cloneof a) + b`. A word may stand before a
   name, a literal, a text, `(`, `[`, `{`, `~`, a built-in type, `self`, `base`, another of the three words, or `async`,
   `await`, `spawn` and `unsafe`. Before `-` it is a name (`original - 1` subtracts from a name, so it is the error
-  `reserved-word`): write `copyof (-x)`. Before a regular expression it is a name too, since `/` divides after it:
+  `invalid-name`): write `copyof (-x)`. Before a regular expression it is a name too, since `/` divides after it:
   write `cloneof (/re/)`. Before `try`, `fail`, `lambda`, `match` or `not` it is one `unexpected-token`, as a sign
   is: parenthesize the larger expression.
 - A word that stands where a name goes, as in `original is 3`, or where no value follows, as in `print(original)`, is
-  the error `reserved-word`.
+  the error `invalid-name`.
 - `.copy()` does not exist: `cloneof` takes its role.
 
 ## 13. Concurrency

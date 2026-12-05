@@ -1,5 +1,5 @@
 erreur[invalid-pattern] : cette branche n'a pas de `=>` après son motif
- --> 20-match-arm-without-arrow.race:5:10  3021
+ --> 20-match-arm-without-arrow.race:5:10  3020
   |
 5 |         0 "zero"
   |          ^

@@ -1,5 +1,5 @@
 erreur[invalid-pattern] : ce `err` ne nomme pas son erreur
- --> 40-error-needs-name.race:6:9  3021
+ --> 40-error-needs-name.race:6:9  3020
   |
 6 |         err => print("failed")
   |         ^^^

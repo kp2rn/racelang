@@ -1,5 +1,5 @@
 error[invalid-member]: `static init` takes no parentheses
- --> 44-init-mistakes.race:4:16  3025
+ --> 44-init-mistakes.race:4:16  3024
   |
 4 |     static init()
   |                ^
@@ -8,7 +8,7 @@ error[invalid-member]: `static init` takes no parentheses
   = note: the same error on line 17
 
 error[invalid-member]: an `init` has no result type
- --> 44-init-mistakes.race:7:28  3025
+ --> 44-init-mistakes.race:7:28  3024
   |
 7 |     public init(name: text): Dog
   |                            ^

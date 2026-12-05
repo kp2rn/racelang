@@ -1,5 +1,5 @@
 error[invalid-member]: a constructor is an `init`
- --> 49-constructor-habits.race:4:12  3025
+ --> 49-constructor-habits.race:4:12  3024
   |
 4 |     public Dog(name: text)
   |            ^^^
@@ -20,8 +20,8 @@ error[unexpected-token]: expected a declaration, found `var`
    |            ^^^
    = note: a file holds `use` lines, then declarations such as `fn main()`, `const LIMIT is 10` or `struct Point`
 
-error[invalid-indentation]: this line is indented, but the line above opens no block
-  --> 49-constructor-habits.race:23:9  3007
+error[invalid-block]: this line is indented, but the line above opens no block
+  --> 49-constructor-habits.race:23:9  3008
    |
 23 |         Green
    |         ^^^^^

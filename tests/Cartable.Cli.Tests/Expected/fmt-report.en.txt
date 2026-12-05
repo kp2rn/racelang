@@ -7,7 +7,7 @@ Run cartable fmt to format it.
 Run cartable explain invalid-declaration to learn why.
 --- stderr
 error[invalid-declaration]: Race declares a name with `is`, not `=`
- --> <folder>/broken.race:2:16  3015
+ --> <folder>/broken.race:2:16  3014
   |
 2 |     total: int = 0
   |                ^
@@ -23,7 +23,7 @@ error: 1 file with errors left unchanged, 1 file formatted, 1 already formatted 
 Run cartable explain invalid-declaration to learn why.
 --- stderr
 error[invalid-declaration]: Race declares a name with `is`, not `=`
- --> <folder>/broken.race:2:16  3015
+ --> <folder>/broken.race:2:16  3014
   |
 2 |     total: int = 0
   |                ^
@@ -38,7 +38,7 @@ error: 1 file with errors left unchanged, 2 already formatted (<time>)
 Run cartable explain invalid-declaration to learn why.
 --- stderr
 error[invalid-declaration]: Race declares a name with `is`, not `=`
- --> <folder>/broken.race:2:16  3015
+ --> <folder>/broken.race:2:16  3014
   |
 2 |     total: int = 0
   |                ^

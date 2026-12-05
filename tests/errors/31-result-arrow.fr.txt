@@ -1,5 +1,5 @@
 erreur[invalid-function] : Race écrit le type du résultat après `:`, pas `->`
- --> 31-result-arrow.race:3:20  3016
+ --> 31-result-arrow.race:3:20  3015
   |
 3 | private fn total() -> int
   |                    ^^

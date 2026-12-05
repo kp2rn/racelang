@@ -1,12 +1,12 @@
 error[invalid-member]: this `set` block does not name its value
- --> 46-accessor-mistakes.race:7:9  3025
+ --> 46-accessor-mistakes.race:7:9  3024
   |
 7 |         set
   |         ^^^
   = help: write `set(value)`
 
 error[invalid-member]: `get` takes an indented block, not `=>`
-  --> 46-accessor-mistakes.race:11:13  3025
+  --> 46-accessor-mistakes.race:11:13  3024
    |
 11 |         get => 1
    |             ^^
@@ -21,7 +21,7 @@ error[invalid-block]: Race marks blocks by indentation, not braces
    = help: remove the braces and indent the lines of the block by 4 spaces
 
 error[invalid-member]: `get` takes no parentheses
-  --> 46-accessor-mistakes.race:17:12  3025
+  --> 46-accessor-mistakes.race:17:12  3024
    |
 17 |         get()
    |            ^
@@ -36,7 +36,7 @@ error[invalid-block]: Race opens a block with indentation, not `:`
    = note: the same error on line 27
 
 error[invalid-member]: `set` names its value with one name and no type
-  --> 46-accessor-mistakes.race:33:12  3025
+  --> 46-accessor-mistakes.race:33:12  3024
    |
 33 |         set(value: int)
    |            ^
@@ -50,7 +50,7 @@ error[unexpected-token]: expected the end of the line, found `->`
    |             ^^
 
 error[invalid-member]: this `get` has no block
-  --> 46-accessor-mistakes.race:52:9  3025
+  --> 46-accessor-mistakes.race:52:9  3024
    |
 52 |         get
    |         ^^^
