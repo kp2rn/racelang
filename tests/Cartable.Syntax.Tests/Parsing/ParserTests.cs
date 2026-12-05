@@ -427,6 +427,7 @@ public sealed class ParserTests
         "invalid-function",
         "write `fn Main(...)`"
     )]
+    [InlineData("public static void Main(args: text[])\n{\n    print(1)\n}\n", "invalid-function", "write `fn Main(...)`")]
     [InlineData("use std::collections::HashMap\n", "invalid-import", "write `use std.collections.HashMap`")]
     [InlineData("private fn f()\n    int count = 0\n", "invalid-declaration", "write `count: int is 0`")]
     [InlineData("private fn f()\n    string s = \"a\"\n", "invalid-declaration", "write `s: text is \"a\"`")]
