@@ -28,17 +28,18 @@ restore:
 ci: restore format-check lint test
 
 [group("checks")]
-[doc("Check the formatting of C#, of the expected Rust, of race-std and of the scripts of eng/ (fails if a file needs formatting).")]
+[doc("Check the formatting of C#, of the expected Rust, of race-std, of the Rust of the benchmark and of the scripts of eng/ (fails if a file needs formatting).")]
 format-check:
     dotnet csharpier check .
     cargo fmt --all --check --manifest-path examples/Cargo.toml
+    cargo fmt --all --check --manifest-path benchmarks/programs/Cargo.toml
     {{ tool }} ruff format --check eng
 
 [group("checks")]
 [doc("Lint the scripts of eng/ (ruff, mypy), the spelling (typos), the Markdown (rumdl) and the workflows (actionlint, zizmor).")]
 lint:
     {{ tool }} ruff check eng
-    {{ tool }} mypy --config-file eng/pyproject.toml eng/commit-message.py eng/smoke.py eng/compare-benchmarks.py
+    {{ tool }} mypy --config-file eng/pyproject.toml eng/commit-message.py eng/smoke.py eng/compare-benchmarks.py eng/bench.py
     {{ tool }} typos
     {{ tool }} rumdl check .
     {{ tool }} actionlint
@@ -70,6 +71,7 @@ test-scripts:
     uv run --quiet eng/commit-message.py --test
     uv run --quiet eng/smoke.py --test
     uv run --quiet eng/compare-benchmarks.py --test
+    uv run --quiet eng/bench.py --test
 
 [group("checks")]
 [doc("The .NET tests with code coverage, as Cobertura files in TestResults/: the paths no test reaches.")]
@@ -98,10 +100,11 @@ pre-commit: lint
 pre-push: test-syntax test-cli
 
 [group("formatting")]
-[doc("Format C#, the expected Rust of the golden examples, race-std and the scripts of eng/.")]
+[doc("Format C#, the expected Rust of the golden examples, race-std, the Rust of the benchmark and the scripts of eng/.")]
 format:
     dotnet csharpier format .
     cargo fmt --all --manifest-path examples/Cargo.toml
+    cargo fmt --all --manifest-path benchmarks/programs/Cargo.toml
     {{ tool }} ruff format eng
 
 [group("formatting")]
