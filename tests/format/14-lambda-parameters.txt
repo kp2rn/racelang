@@ -1,0 +1,5 @@
+// Lambda parameters with types, and several of them.
+private fn main()
+    sums is pairs |> map(lambda a, b => a + b)
+    doubled is xs |> map(lambda x: int => x * 2)
+    kept is ys |> filter(lambda key: text, value: int => value > 0)

@@ -1,0 +1,10 @@
+// A doc comment on an `init`: its tags line up, and a blank line sets it apart from the field above.
+public class Account
+    public balance: float
+
+    /// Opens an account.
+    ///
+    /// @param balance  The first deposit.
+    /// @fails Closed  If the bank is closed.
+    public init(balance: float) ! BankError
+        self.balance = balance
