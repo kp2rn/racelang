@@ -67,6 +67,7 @@ public sealed partial class Formatter
         );
         if (comment is not null)
         {
+            commentAt = output.Length;
             var space = token.TrailingTrivia.TakeWhile(trivia => trivia != comment).LastOrDefault();
             output.Append(space is { Kind: WhitespaceTrivia } ? space.Text.Replace('\t', ' ') : " ");
             output.Append(comment.Text.TrimEnd());

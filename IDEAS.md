@@ -38,7 +38,6 @@ What the reviews of syntax v1 found and left: in one table, so that it outlives 
 
 | What | Where | Phase |
 |------|-------|-------|
-| `value // why` in a multi-line `set` list puts the comma alone on the next line | `Formatter`, `set` | any time |
 | A `\|\|>` inside a `lock` block may hang, with no warning | spec 13.3, 13.4 | P2 |
 | An `atomic` integer wraps on overflow, where the spec says that overflow stops the program | spec 7.2 (overflow), 13.5, 17 rule 28 | P3 |
 | Spec 7.9 lets a lambda change the variables around it, while 5.2 makes a function parameter an `impl Fn` (`impl FnMut` works) | spec 5.2 (`fn(A, B): R`), 7.9 | P2 |
