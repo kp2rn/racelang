@@ -12,8 +12,9 @@ error[invalid-lambda]: a lambda starts with `lambda`
   |                                              ^
   = help: write `lambda a, b => a + b`
 
-error[unexpected-token]: expected a name, found `(`
- --> 34-lambda-keyword.race:6:53  3011
+error[invalid-lambda]: a lambda takes its parameters without parentheses
+ --> 34-lambda-keyword.race:6:53  3016
   |
 6 |     print([1, 2, 3] |> zip([4, 5, 6]) |> map(lambda (a, b) => a + b))
   |                                                     ^
+  = help: write `lambda a, b => a + b`

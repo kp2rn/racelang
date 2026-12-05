@@ -5,13 +5,19 @@ error[invalid-pattern]: Race writes the name before its type in a pattern
   |               ^
   = help: write `c: Circle =>`
 
-error[invalid-pattern]: this arm has no `=>` after its pattern
+error[invalid-pattern]: Race writes the name before its type in a pattern
  --> 50-match-arm-habits.race:6:20  3020
   |
 6 |         err Failure e => 0.0
   |                    ^
+  = help: write `err e: Failure =>`
+
+error[invalid-pattern]: this arm has no `=>` after its pattern
+ --> 50-match-arm-habits.race:7:18  3020
+  |
+7 |         s: Square else return => s.side
+  |                  ^
   = help: write `=>` after the pattern, as in `0 => "zero"`
-  = note: the same error on line 7
 
 error[invalid-pattern]: Race writes an arm without `case`
  --> 50-match-arm-habits.race:8:9  3020

@@ -330,19 +330,26 @@ internal sealed partial class Parser
         if (CurrentKind != FatArrowToken && FatArrowFollows())
         {
             var span = new TextSpan(PreviousEnd(), 0);
-            // A C# habit: `Circle c =>`.
+            // A C# habit: `Circle c =>`, and `err Failure e =>`.
+            var named =
+                pattern.Kind == NamePattern ? pattern
+                : pattern.Kind == WrappedPattern
+                && pattern.GetSlot(0) is GreenToken { Text: "err" }
+                && pattern.GetSlot(1) is GreenNode { Kind: NamePattern } inner
+                    ? inner
+                : null;
             if (
                 guard is null
                 && CurrentKind == IdentifierToken
-                && pattern.Kind == NamePattern
-                && Text(pattern) is [var first, ..] type
+                && named is not null
+                && Text(named) is [var first, ..] type
                 && char.IsUpper(first)
             )
                 Report(
                     DiagnosticCatalog.InvalidPattern,
                     span,
                     MessageId.PatternNameFirst,
-                    ("name", Current.Text),
+                    ("name", named == pattern ? Current.Text : $"err {Current.Text}"),
                     ("type", type)
                 );
             else if (pattern.FullWidth > 0)

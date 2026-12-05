@@ -6,19 +6,19 @@ error[invalid-member]: a constructor is an `init`
   = help: write `public init(...)`
   = note: the same error on 2 other lines: 8, 12
 
-error[unexpected-token]: expected a declaration, found `speak`
-  --> 49-constructor-habits.race:16:21  3011
+error[invalid-function]: Race declares a method with `fn`
+  --> 49-constructor-habits.race:16:21  3015
    |
 16 |     public override speak(): text
    |                     ^^^^^
-   = note: a file holds `use` lines, then declarations such as `fn main()`, `const LIMIT is 10` or `struct Point`
+   = help: write `fn` before `speak`
 
-error[unexpected-token]: expected a declaration, found `var`
-  --> 49-constructor-habits.race:19:12  3011
+error[invalid-declaration]: Race declares a field without `var`
+  --> 49-constructor-habits.race:19:12  3014
    |
 19 |     public var size: int is 3
    |            ^^^
-   = note: a file holds `use` lines, then declarations such as `fn main()`, `const LIMIT is 10` or `struct Point`
+   = help: remove `var`
 
 error[invalid-block]: this line is indented, but the line above opens no block
   --> 49-constructor-habits.race:23:9  3008

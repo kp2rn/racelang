@@ -206,7 +206,7 @@ internal sealed partial class Parser
                 var keyword = Eat();
                 var name = ExpectName();
                 var generics = ParseGenericParameters();
-                SkipOtherInheritance(keyword, name);
+                SkipOtherInheritance(keyword, name, generics);
                 var extends =
                     CurrentKind == ExtendsKeyword
                         ? GreenFactory.ExtendsClause(Eat(), ParseSeparatedNamedTypes(CommaToken))
@@ -216,7 +216,7 @@ internal sealed partial class Parser
                 if (CurrentKind == ExtendsKeyword && extends is null)
                 {
                     var (span, from) = (CurrentSpan, index);
-                    while (CurrentKind is not (NewLineToken or EndOfFileToken))
+                    while (CurrentKind is not (NewLineToken or EndOfFileToken or OpenBraceToken))
                         Skip();
                     var head = keyword.Text + " " + name.Text + (generics is null ? "" : Text(generics));
                     Report(
@@ -313,24 +313,18 @@ internal sealed partial class Parser
 
     // `class Dog(Animal)` of Python and `class Dog : Animal` of C#: reported once, then skipped. A colon with nothing
     // after it is the Python habit of a block header.
-    void SkipOtherInheritance(GreenToken keyword, GreenToken name)
+    void SkipOtherInheritance(GreenToken keyword, GreenToken name, GreenNode? generics)
     {
         var colon = CurrentKind == ColonToken && Peek(1) == IdentifierToken;
         if (!colon && CurrentKind != OpenParenToken)
             return;
-        var last = index + 1;
-        while (TokenAt(last + 1).Kind == DotToken && TokenAt(last + 2).Kind == IdentifierToken)
-            last += 2;
         Report(
             DiagnosticCatalog.InvalidInheritance,
             CurrentSpan,
             MessageId.Inheritance,
             MessageArgument.Key("keyword", keyword.Text),
-            ("name", name.Text),
-            (
-                "parent",
-                Peek(1) == IdentifierToken ? string.Concat(tokens[(index + 1)..(last + 1)].Select(t => t.Text)) : "Shape"
-            )
+            ("name", name.Text + (generics is null ? "" : Text(generics))),
+            ("parent", Parent(colon))
         );
         if (!colon)
         {
@@ -341,16 +335,41 @@ internal sealed partial class Parser
             Skip();
     }
 
+    // The parent named after `(` or `:`, with its type arguments, `zoo.Animal<T>`: `...` when it is no single type.
+    string Parent(bool colon)
+    {
+        var (from, depth, at) = (index + 1, 0, index + 1);
+        for (; TokenAt(at).Kind is IdentifierToken or DotToken or LessThanToken or GreaterThanToken or CommaToken; at++)
+        {
+            depth += TokenAt(at).Kind switch
+            {
+                LessThanToken => 1,
+                GreaterThanToken => -1,
+                _ => 0,
+            };
+            if (depth < 0 || depth == 0 && TokenAt(at).Kind == CommaToken)
+                break;
+        }
+        var ends = colon
+            ? TokenAt(at).Kind is NewLineToken or ImplementsKeyword or OpenBraceToken or CommaToken
+            : TokenAt(at).Kind == CloseParenToken;
+        return at > from && depth == 0 && TokenAt(from).Kind == IdentifierToken && ends ? Source(from, at) : "...";
+    }
+
     GreenNode? ParseImplementsIfAny() =>
         CurrentKind == ImplementsKeyword ? GreenFactory.ImplementsClause(Eat(), ParseSeparatedNamedTypes(CommaToken)) : null;
 
     // The members of a type, which starts with `keyword`, or of an extension.
     GreenNode ParseTypeBody(SyntaxKind keyword)
     {
-        var outer = (inInterface, inConstructed);
-        (inInterface, inConstructed) = (keyword == InterfaceKeyword, keyword is ClassKeyword or StructKeyword or RecordKeyword);
+        var outer = (inInterface, inConstructed, inType);
+        (inInterface, inConstructed, inType) = (
+            keyword == InterfaceKeyword,
+            keyword is ClassKeyword or StructKeyword or RecordKeyword,
+            true
+        );
         var body = ParseMemberBlock();
-        (inInterface, inConstructed) = outer;
+        (inInterface, inConstructed, inType) = outer;
         return body;
     }
 
@@ -358,24 +377,30 @@ internal sealed partial class Parser
     // After a modifier, it was meant as a declaration, not as code.
     void ReportMisplacedLine(bool hasModifiers)
     {
-        if (Current is { Kind: IdentifierToken, Text: "import" or "from" })
-        {
-            var module = TokenAt(index + 1).Text;
-            if (Current.Text == "from" && AtName(3))
-                Report(
-                    DiagnosticCatalog.InvalidImport,
-                    CurrentSpan,
-                    MessageId.PythonFromImport,
-                    ("module", module),
-                    ("name", TokenAt(index + 3).Text)
-                );
-            else
-                Report(DiagnosticCatalog.InvalidImport, CurrentSpan, MessageId.PythonImport, ("module", module));
-        }
-        else if (Current is { Kind: IdentifierToken, Text: "def" } && AtName(1) && Peek(2) == OpenParenToken)
+        var where = MessageArgument.Key("where", inType ? "type" : "file");
+        var word = Current is { Kind: IdentifierToken, Text: var text } ? text : "";
+        if (word is "import" or "from" or "using")
+            ReportImport();
+        else if (word is "def" or "function" && AtName(1) && Peek(2) == OpenParenToken)
             ReportPythonDef();
+        // `export function f()` of JavaScript, `pub fn f()` of Rust.
+        else if (word is "export" or "pub" && Peek(1) != OpenParenToken)
+            Report(
+                DiagnosticCatalog.InvalidDeclaration,
+                CurrentSpan,
+                MessageId.ShareWord,
+                ("word", TokenAt(index + 1) is { Kind: IdentifierToken, Text: "default" } ? "export default" : word)
+            );
+        else if (word == "impl" && Peek(1) != OpenParenToken)
+            ReportImpl();
+        // `var size: int is 3` of Kotlin and Swift, `let` of Swift, in a type.
+        else if (inType && word is "var" or "let" or "val" && AtName(1) && Peek(2) == ColonToken)
+            Report(DiagnosticCatalog.InvalidDeclaration, CurrentSpan, MessageId.FieldWord, ("word", word));
         else if (AtOtherConstructor())
             Report(DiagnosticCatalog.InvalidMember, CurrentSpan, MessageId.WriteInit);
+        // `public override speak(): text` of C#, Java and Kotlin: a method without `fn`.
+        else if (hasModifiers && CurrentKind == IdentifierToken && Peek(1) == OpenParenToken)
+            Report(DiagnosticCatalog.InvalidFunction, CurrentSpan, MessageId.MethodWithoutFn, ("name", word));
         else if (
             !hasModifiers
             && (
@@ -397,11 +422,87 @@ internal sealed partial class Parser
         )
         {
             if (!strayCodeReported)
-                Report(DiagnosticCatalog.CodeOutsideFunction, CurrentSpan, MessageId.CodeOutsideFunction);
+                Report(DiagnosticCatalog.CodeOutsideFunction, CurrentSpan, MessageId.CodeOutsideFunction, where);
             strayCodeReported = true;
         }
         else
-            Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.ExpectedDeclaration, Describe("found", Current));
+            Report(
+                DiagnosticCatalog.UnexpectedToken,
+                CurrentSpan,
+                MessageId.ExpectedDeclaration,
+                Describe("found", Current),
+                where
+            );
+    }
+
+    // `import math`, `import numpy as np` and `from collections import Counter, deque` of Python give the `use python`
+    // line to write. Another form, such as `import { readFileSync } from "fs"` of JavaScript or `using System;` of C#,
+    // gives the rule alone: no Python package stands behind it.
+    void ReportImport()
+    {
+        var (word, span) = (Current.Text, CurrentSpan);
+        if (
+            word == "import"
+            && DottedNameEnd(index + 1) is { } end
+            && Aliased(end) is var last
+            && TokenAt(last).Kind == NewLineToken
+        )
+        {
+            Report(DiagnosticCatalog.InvalidImport, span, MessageId.PythonImport, ("module", Source(index + 1, last)));
+            return;
+        }
+        if (
+            word == "from"
+            && DottedNameEnd(index + 1) is { } module
+            && TokenAt(module) is { Kind: IdentifierToken, Text: "import" }
+        )
+        {
+            var names = new List<string>();
+            var at = module + 1;
+            while (TokenAt(at).Kind == IdentifierToken)
+            {
+                var after = Aliased(at + 1);
+                names.Add(Source(at, after));
+                at = TokenAt(after).Kind == CommaToken ? after + 1 : after;
+                if (TokenAt(after).Kind != CommaToken)
+                    break;
+            }
+            if (names.Count > 0 && TokenAt(at).Kind == NewLineToken)
+            {
+                Report(
+                    DiagnosticCatalog.InvalidImport,
+                    span,
+                    MessageId.PythonFromImport,
+                    ("module", Source(index + 1, module)),
+                    ("name", names.Count == 1 ? names[0] : $"{{{string.Join(", ", names)}}}")
+                );
+                return;
+            }
+        }
+        Report(DiagnosticCatalog.InvalidImport, span, MessageId.OtherImport);
+    }
+
+    // The end of the dotted name that starts at a token, `numpy.linalg`, or null when no name starts there.
+    int? DottedNameEnd(int at)
+    {
+        if (TokenAt(at).Kind != IdentifierToken)
+            return null;
+        for (at++; TokenAt(at).Kind == DotToken && TokenAt(at + 1).Kind == IdentifierToken; at += 2) { }
+        return at;
+    }
+
+    // After a name, the end of its `as alias` if it has one.
+    int Aliased(int at) => TokenAt(at).Kind == AsKeyword && TokenAt(at + 1).Kind == IdentifierToken ? at + 2 : at;
+
+    // `impl Point` and `impl Display for Point` of Rust: the extension to write.
+    void ReportImpl()
+    {
+        var head =
+            Peek(1) == IdentifierToken && Peek(2) is NewLineToken or OpenBraceToken ? TokenAt(index + 1).Text
+            : Peek(1) == IdentifierToken && Peek(2) == ForKeyword && Peek(3) == IdentifierToken
+                ? $"{TokenAt(index + 3).Text} implements {TokenAt(index + 1).Text}"
+            : "...";
+        Report(DiagnosticCatalog.InvalidDeclaration, CurrentSpan, MessageId.ImplBlock, ("head", head));
     }
 
     // A Python habit: `def greet(name):`, at the top of a file or inside a function. `__init__` is no Race name.
@@ -560,7 +661,12 @@ internal sealed partial class Parser
             return accessor;
         });
         if (!hasGet && setBlock is { } span && !broken)
-            Report(DiagnosticCatalog.InvalidMember, span, MessageId.SetWithoutGet);
+            Report(
+                DiagnosticCatalog.InvalidMember,
+                span,
+                MessageId.SetWithoutGet,
+                MessageArgument.Key("where", inInterface ? "interface" : "type")
+            );
         return GreenFactory.AccessorBlock(indent, accessors, dedent);
     }
 
@@ -613,6 +719,12 @@ internal sealed partial class Parser
         {
             if (diagnostics.Count == errors && CurrentKind == FatArrowToken)
                 Report(DiagnosticCatalog.InvalidMember, CurrentSpan, MessageId.AccessorArrow, ("keyword", keyword.Text));
+            // `get -> int`, a type written after the keyword: the property has it.
+            else if (
+                diagnostics.Count == errors
+                && (CurrentKind == ArrowToken || CurrentKind == ColonToken && StartsType(Peek(1)))
+            )
+                Report(DiagnosticCatalog.InvalidMember, CurrentSpan, MessageId.AccessorType, ("keyword", keyword.Text));
             else if (diagnostics.Count == errors)
                 Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.LineShouldEnd, Describe("found", Current));
             return GreenFactory.AccessorDeclaration(List(modifiers), keyword, value, null, SkipLineAndBlock());
@@ -665,6 +777,9 @@ internal sealed partial class Parser
 
     GreenNode ParseParameter()
     {
+        // A Python habit: `self` first among the parameters of a method, which Race gives without a declaration.
+        if (CurrentKind == SelfKeyword)
+            Report(DiagnosticCatalog.InvalidFunction, CurrentSpan, MessageId.SelfParameter);
         var (name, type) = (ExpectName(), ParseTypeAnnotationIfAny());
         return GreenFactory.Parameter(name, type, ParseDefaultValue(name.Text + (type is null ? "" : Text(type))));
     }

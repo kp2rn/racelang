@@ -40,6 +40,9 @@ internal sealed partial class Parser
     // Statements at the top of a file are reported once per run of lines, not once per line.
     bool strayCodeReported;
 
+    // Inside the body of a type or of an extension, rather than at the top of a file.
+    bool inType;
+
     // Constructs inside one another, at most MaxDepth (spec 1): a block counts one level, and an expression, a type or a
     // pattern one more than what holds it, as brackets, a text hole or an operator that nests on its right. Deeper,
     // each construct is skipped and the first one reported, so that no file overflows the stack of the parser or of a
@@ -318,7 +321,8 @@ internal sealed partial class Parser
     // A name. A keyword in its place is reported, then read as the name, so that it is one error.
     GreenToken ExpectName()
     {
-        if (!AtKeywordName())
+        // Where only a name can stand, `lambda` is one too: `x.lambda(1)`.
+        if (!AtKeywordName() && CurrentKind != LambdaKeyword)
             return Expect(IdentifierToken);
         var message = CurrentKind >= AsyncKeyword ? MessageId.ReservedWord : MessageId.KeywordName;
         Report(DiagnosticCatalog.InvalidName, CurrentSpan, message, ("word", Current.Text));
@@ -341,9 +345,9 @@ internal sealed partial class Parser
                 or OrKeyword
                 or XorKeyword
                 or NotKeyword
-                or LambdaKeyword
                 or TryKeyword
             )
+        && !(Peek(offset) == LambdaKeyword && Peek(offset + 1) is IdentifierToken or OpenParenToken or FatArrowToken)
         && !(Peek(offset) is ExtendsKeyword or ImplementsKeyword && Peek(offset + 1) == IdentifierToken);
 
     // A name, or a keyword in its place, which ExpectName reports.

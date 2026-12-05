@@ -363,6 +363,50 @@ public sealed class ParserTests
         Assert.Contains(fix, DiagnosticFormatter.Format(diagnostic, text, "main.race", CultureInfo.GetCultureInfo("en")));
     }
 
+    // A habit of another language gets the Race to write, or the rule alone when nothing in Race stands for it: never
+    // code Race refuses, such as `use python` for a JavaScript module or `private set` in an interface.
+    [Theory]
+    [InlineData("import { readFileSync } from \"fs\"\n", "invalid-import", "a Python package comes with `use python`")]
+    [InlineData("import numpy as np\n", "invalid-import", "write `use python numpy as np`")]
+    [InlineData(
+        "from collections import Counter, deque\n",
+        "invalid-import",
+        "write `use python collections.{Counter, deque}`"
+    )]
+    [InlineData("using System;\n", "invalid-import", "a Python package comes with `use python`")]
+    [InlineData("export function f()\n    pass\n", "invalid-declaration", "write `public` in place of `export`")]
+    [InlineData("pub fn f()\n    pass\n", "invalid-declaration", "write `public` in place of `pub`")]
+    [InlineData("impl Point {\n}\n", "invalid-declaration", "write `extend Point`")]
+    [InlineData("impl Display for Point\n    pass\n", "invalid-declaration", "write `extend Point implements Display`")]
+    [InlineData("function f(x)\n    pass\n", "invalid-function", "write `fn f(...)`")]
+    [InlineData("#[derive(Debug)]\n", "unexpected-character", "Race has no attributes")]
+    [InlineData("public class Pet\n    public fn bump(self)\n        pass\n", "invalid-function", "remove `self`")]
+    [InlineData("public class Box<T>(Base<T>)\n    pass\n", "invalid-inheritance", "write `class Box<T> extends Base<T>`")]
+    [InlineData("public class A(base)\n    pass\n", "invalid-inheritance", "write `class A extends ...`")]
+    [InlineData("public class A\n    print(1)\n", "code-outside-function", "move it into a method of this type")]
+    [InlineData("public class A\n    public lambda: int\n", "invalid-name", "`lambda` is a keyword of Race")]
+    [InlineData("private fn f()\n    x.lambda(1)\n", "invalid-name", "`lambda` is a keyword of Race")]
+    [InlineData("private fn f()\n    n is int(\"4\")\n", "invalid-call", "write `int.parse(\"4\")`")]
+    [InlineData("private fn f()\n    xs is List<int>()\n", "invalid-call", "Race writes type arguments in a type")]
+    [InlineData("private fn f()\n    print(7 // 2)\n    y is 2\n", "unclosed-bracket", "`//` starts a comment")]
+    [InlineData("private fn f()\n    print(map(lambda (a, b) => a + b))\n", "invalid-lambda", "write `lambda a, b => a + b`")]
+    [InlineData("private fn f()\n    print(map(lambda => 1))\n", "invalid-lambda", "this lambda has no parameter")]
+    [InlineData("private fn f()\n    print(map(lambda x, => x))\n", "invalid-lambda", "remove the `,`")]
+    [InlineData("private fn f()\n    print(map(lambda x is 1 => x))\n", "invalid-lambda", "remove `is 1`")]
+    [InlineData(
+        "public interface Named\n    name: text\n        set(value)\n            pass\n",
+        "invalid-member",
+        "add a `get` block"
+    )]
+    public void A_habit_gets_the_Race_to_write(string source, string slug, string message)
+    {
+        var diagnostic = Assert.Single(Parse(source).Diagnostics);
+        Assert.Equal(slug, diagnostic.Slug);
+        Assert.Contains(message, Said(diagnostic));
+        Assert.DoesNotContain("private set", Said(diagnostic));
+        Assert.DoesNotContain("use python {", Said(diagnostic));
+    }
+
     // `=` in place of `is` breaks the rule of declarations wherever a name gets its value, and the help quotes the
     // user's code only when it reads as Race: a help never shows code Race refuses.
     [Theory]
@@ -940,8 +984,8 @@ public sealed class ParserTests
     [InlineData("def speak(self):\n        pass\n", "invalid-function", "`fn speak(...)`")]
     [InlineData("init\n        pass\n", "invalid-member", "`public init(...)`")]
     [InlineData("public init\n        pass\n", "invalid-member", "`public init(...)`")]
-    [InlineData("public override speak(): text\n        return name\n", "unexpected-token", "found `speak`")]
-    [InlineData("public var y: int is 3\n", "unexpected-token", "found `var`")]
+    [InlineData("public override speak(): text\n        return name\n", "invalid-function", "write `fn` before `speak`")]
+    [InlineData("public var y: int is 3\n", "invalid-declaration", "Race declares a field without `var`")]
     [InlineData("public get x: int\n        return 1\n", "unexpected-token", "found `get`")]
     public void Constructor_and_member_habits_are_one_error(string member, string slug, string message)
     {
@@ -972,7 +1016,7 @@ public sealed class ParserTests
     [InlineData("Circle c => print(c)", "invalid-pattern", "`c: Circle =>`")]
     [InlineData("Circle c if c.x > 1 => print(c)", "invalid-pattern", "`c: Circle =>`")]
     [InlineData("error e => print(e)", "invalid-pattern", "no `=>` after its pattern")]
-    [InlineData("err OutOfStock e => print(e)", "invalid-pattern", "no `=>` after its pattern")]
+    [InlineData("err OutOfStock e => print(e)", "invalid-pattern", "write `err e: OutOfStock =>`")]
     [InlineData("err e is X => print(e)", "invalid-pattern", "no `=>` after its pattern")]
     [InlineData("err as e => print(e)", "invalid-pattern", "")]
     [InlineData("d: Dog else return => print(d)", "invalid-pattern", "no `=>` after its pattern")]
@@ -1116,16 +1160,16 @@ public sealed class ParserTests
     [InlineData("set(value)\n    pass\n", "invalid-member")]
     [InlineData("get\nset(value)\n    pass\n", "invalid-member")]
     [InlineData("get(): int\n    return 1\n", "invalid-member")]
-    [InlineData("get -> int\n    return 1\n", "unexpected-token")]
+    [InlineData("get -> int\n    return 1\n", "invalid-member")]
     [InlineData("get ! E\n    return 1\n", "unexpected-token")]
     [InlineData("get => match y\n    1 => 2\n    _ => 3\n", "invalid-member")]
     [InlineData("get =>\n    return 1\n", "invalid-member")]
     [InlineData("get: return 1\n", "unexpected-token")]
     [InlineData("get\n    return 1\nset value\n    pass\n", "unexpected-token")]
     [InlineData("get, set\n", "unexpected-token")]
-    [InlineData("get: int\n    return 1\n", "unexpected-token")]
-    [InlineData("set: int\n    pass\n", "unexpected-token")]
-    [InlineData("set(value)\n    pass\nget: int\n    return 1\n", "unexpected-token")]
+    [InlineData("get: int\n    return 1\n", "invalid-member")]
+    [InlineData("set: int\n    pass\n", "invalid-member")]
+    [InlineData("set(value)\n    pass\nget: int\n    return 1\n", "invalid-member")]
     [InlineData("get\n    return 1\nset => 1\n", "invalid-member")]
     [InlineData("get\n    return 1\npass\n    pass\n", "invalid-member")]
     [InlineData("get\n    return 1\nset(\n    value\n)\n    pass\n", "")]

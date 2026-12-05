@@ -1,4 +1,4 @@
-// expect: invalid-member:WriteInit invalid-member:WriteInit invalid-member:WriteInit unexpected-token:ExpectedDeclaration unexpected-token:ExpectedDeclaration invalid-block:UnexpectedIndentation
+// expect: invalid-member:WriteInit invalid-member:WriteInit invalid-member:WriteInit invalid-function:MethodWithoutFn invalid-declaration:FieldWord invalid-block:UnexpectedIndentation
 // Constructors of C#, Java and Python, and a modifier before what declares nothing.
 public class Dog
     public Dog(name: text)

@@ -149,6 +149,7 @@ internal sealed partial class Parser
         SyntaxKind? previous = null;
         var reported = false;
         var middle = "";
+        var first = CurrentSpan;
         while (CurrentKind == NotKeyword && Peek(1) == InKeyword || AtComparison())
         {
             var span = CurrentSpan;
@@ -162,6 +163,21 @@ internal sealed partial class Parser
             )
             {
                 reported = true;
+                // `List<int>()`, `Map<text, int>()`: a type with its arguments, which Race writes in a type only.
+                if (
+                    before == LessThanToken
+                    && op.Kind == GreaterThanToken
+                    && left is { Kind: BinaryExpression } chain
+                    && chain.GetSlot(BinaryExpressionSyntax.LeftSlot) is GreenNode { Kind: NameExpression } type
+                    && Text(type) is [var letter, ..]
+                    && char.IsUpper(letter)
+                )
+                {
+                    Report(DiagnosticCatalog.InvalidCall, first, MessageId.TypeArguments);
+                    previous = op.Kind;
+                    left = GreenFactory.BinaryExpression(left, not, op, right);
+                    continue;
+                }
                 Report(
                     DiagnosticCatalog.InvalidOperator,
                     span,
@@ -402,6 +418,18 @@ internal sealed partial class Parser
         )
             return;
         var quoted = Quoted(value, errors, whole: true);
+        // `int("4")`: text is read, not converted, and reading can fail.
+        if (value.Kind == TextExpression && type.Kind is IntKeyword or FloatKeyword or DecimalKeyword)
+        {
+            Report(
+                DiagnosticCatalog.InvalidCall,
+                new TextSpan(start, PreviousEnd() - start),
+                MessageId.ParseText,
+                ("type", type.Text),
+                ("value", quoted)
+            );
+            return;
+        }
         var shown =
             quoted == "..."
             || value.Kind
@@ -570,12 +598,21 @@ internal sealed partial class Parser
             Fill(reported, ("parameter", name), ("body", Quoted(body, errors)));
             return GreenFactory.LambdaExpression(keyword, List([parameter])!, Missing(FatArrowToken), body, null);
         }
-        // `lambda (a, b) => e`: the parentheses are reported once, then skipped.
+        // `lambda (a, b) => e`: the parentheses are reported once, with the lambda as Race writes it, then skipped.
         var parenthesized =
             CurrentKind == OpenParenToken && ClosingBracket(index) is { } close && TokenAt(close + 1).Kind == FatArrowToken;
-        if (parenthesized)
-            ReportOldLambdaParameters();
-        return ParseLambdaBody(keyword, ParseLambdaParameters(parenthesized));
+        var parentheses = parenthesized
+            ? ReportFirst(DiagnosticCatalog.InvalidLambda, CurrentSpan, MessageId.LambdaParentheses)
+            : -1;
+        var before = diagnostics.Count;
+        var parameters = ParseLambdaParameters(parenthesized);
+        var lambda = ParseLambdaBody(keyword, parameters);
+        Fill(
+            parentheses,
+            ("parameters", Quoted(parameters, before)),
+            ("body", lambda.GetSlot(LambdaExpressionSyntax.BodySlot) is GreenNode value ? Quoted(value, before) : "...")
+        );
+        return lambda;
     }
 
     // `x => e` and `(a, b) => e`, the lambdas of earlier Race: read as `lambda x => e`, then reported once, with it.
@@ -625,23 +662,39 @@ internal sealed partial class Parser
         if (parenthesized)
             Skip();
         var parameters = new List<GreenElement>();
-        do
+        if (CurrentKind == FatArrowToken)
         {
-            parameters.Add(GreenFactory.Parameter(ExpectName(), ParseTypeAnnotationIfAny(), null));
-            if (CurrentKind != CommaToken)
-                break;
-            parameters.Add(Eat());
-        } while (true);
+            Report(DiagnosticCatalog.InvalidLambda, CurrentSpan, MessageId.LambdaWithoutParameter);
+            parameters.Add(GreenFactory.Parameter(Missing(IdentifierToken), null, null));
+        }
+        else
+            do
+            {
+                parameters.Add(GreenFactory.Parameter(ExpectName(), ParseTypeAnnotationIfAny(), null));
+                if (CurrentKind != CommaToken)
+                    break;
+                // A comma after the last parameter is reported, then skipped.
+                if (Peek(1) is FatArrowToken or CloseParenToken)
+                {
+                    Report(DiagnosticCatalog.InvalidLambda, CurrentSpan, MessageId.LambdaTrailingComma);
+                    Skip();
+                    break;
+                }
+                parameters.Add(Eat());
+            } while (true);
         // `lambda x is 1 => x`: what stands before the `=>` is reported once and skipped.
         if (CurrentKind is not (FatArrowToken or CloseParenToken) && FatArrowFollows())
         {
-            Report(
-                DiagnosticCatalog.UnexpectedToken,
-                CurrentSpan,
-                MessageId.ExpectedToken,
-                Describe("expected", FatArrowToken),
-                Describe("found", Current)
-            );
+            if (CurrentKind == IsKeyword)
+                Report(DiagnosticCatalog.InvalidLambda, CurrentSpan, MessageId.LambdaDefault, ("default", Default()));
+            else
+                Report(
+                    DiagnosticCatalog.UnexpectedToken,
+                    CurrentSpan,
+                    MessageId.ExpectedToken,
+                    Describe("expected", FatArrowToken),
+                    Describe("found", Current)
+                );
             while (CurrentKind != FatArrowToken)
                 Skip();
         }
@@ -650,14 +703,14 @@ internal sealed partial class Parser
         return List(parameters)!;
     }
 
-    void ReportOldLambdaParameters() =>
-        Report(
-            DiagnosticCatalog.UnexpectedToken,
-            CurrentSpan,
-            MessageId.ExpectedToken,
-            Describe("expected", IdentifierToken),
-            Describe("found", Current)
-        );
+    // `is 1`, from the current token to the `=>` of the lambda.
+    string Default()
+    {
+        var end = index;
+        while (TokenAt(end).Kind is not (FatArrowToken or NewLineToken or EndOfFileToken))
+            end++;
+        return Source(index, end);
+    }
 
     // A `=>` before the end of the line or of the bracket that holds the lambda: tells `lambda w: w.length` from a typed
     // parameter, `lambda item: Item => item.sku`.

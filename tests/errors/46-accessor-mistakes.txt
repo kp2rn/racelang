@@ -43,11 +43,12 @@ error[invalid-member]: `set` names its value with one name and no type
    = help: write `set(value)`
    = note: the same error on line 39
 
-error[unexpected-token]: expected the end of the line, found `->`
-  --> 46-accessor-mistakes.race:43:13  3011
+error[invalid-member]: `get` takes no type: its property has one
+  --> 46-accessor-mistakes.race:43:13  3024
    |
 43 |         get -> int
    |             ^^
+   = help: write `get`
 
 error[invalid-member]: this `get` has no block
   --> 46-accessor-mistakes.race:52:9  3024
