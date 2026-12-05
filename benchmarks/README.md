@@ -32,8 +32,8 @@ The sources are built at set-up, the same on every run (`Inputs.cs`), all in can
   brackets nested as deep as the parser takes (`DeepNesting`), one doc comment of many tags (`DocTags`), many one-line
   constants (`ManyDeclarations`), a function with an error on each line (`ErrorPerLine`).
 
-`StartupBenchmarks` runs the binary that `just publish <rid>` leaves in `artifacts/<rid>/`: publish it before, and
-again after a change, or the benchmark measures an old binary, or fails and says so when there is none.
+`StartupBenchmarks` runs the binary that `just publish <rid>` leaves in `artifacts/<rid>/`: publish it first, and
+again after each change, as the benchmark measures the binary it finds, and fails, saying why, when there is none.
 
 ## Running them
 
@@ -56,7 +56,7 @@ skips by running every benchmark in the process of the command, less isolated.
 With `--runtimes nativeaot10.0`, BenchmarkDotNet compiles that copy with Native AOT first, which takes minutes and
 needs the C++ tools that `just publish` needs ([AGENTS.md](../AGENTS.md#traps)). On Windows, the linker cannot open a
 path of more than 260 characters, and the copy lies deep in `bin/`: from a clone at a long path, give it a drive of
-its own, `subst W: <clone>`, and run from `W:\`.
+its own, `subst W: <clone>`, run from `W:\`, then remove the drive, `subst W: /D`.
 
 ## Comparing two versions
 

@@ -4,7 +4,9 @@ using Cartable.Cli.Output;
 
 namespace Cartable.Benchmarks;
 
-/// <summary><c>cartable explain</c> run in the process: the command line, the entry of the catalog and its explanation.</summary>
+/// <summary>
+/// <c>cartable explain</c> run in the process: the command line, the entry of the catalog and its explanation.
+/// </summary>
 public class ExplainBenchmarks
 {
     readonly Terminal terminal = Terminal.ForWriters(TextWriter.Null, TextWriter.Null);
