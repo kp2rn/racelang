@@ -225,8 +225,10 @@ def machine(pythons: Mapping[str, Path]) -> str:
     pythons_text = []
     for name, python in pythons.items():
         script = (
-            "import importlib.metadata as m, importlib.util as u, sys; print(sys.version.split(' (')[0], "
-            "*(f'{p} {m.version(p)}' for p in ('numba', 'numpy', 'pandas') if u.find_spec(p)), sep=', ')"
+            "import importlib.metadata as m, importlib.util as u, sys; v = sys.version.split(' (')[0]; "
+            "p = getattr(sys, 'pypy_version_info', None); "
+            "print(f'PyPy {p.major}.{p.minor}.{p.micro} (Python {v})' if p else f'CPython {v}', "
+            "*(f'{n} {m.version(n)}' for n in ('numba', 'numpy', 'pandas') if u.find_spec(n)), sep=', ')"
         )
         pythons_text.append(f"{name}: {capture(str(python), '-c', script)}")
     return "\n".join(
