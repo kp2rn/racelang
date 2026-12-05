@@ -39,11 +39,11 @@ parameters, a block nested too deep.
 
 A Race file is indented with spaces, ends its lines with LF, is UTF-8, and ends with one line break and no spaces at
 the end of a line. `indent_style`, `end_of_line`, `charset`, `insert_final_newline` and `trim_trailing_whitespace`
-may only say so: `space`, `lf`, `utf-8`, `true` and `true`. Another value, or one that a key of the table does not
-take, would have the editor and `cartable fmt` undo each other: `cartable fmt` leaves the `.race` files that it
-governs unchanged, says where it is and what to write, and fails. So does a line of an `.editorconfig` that is no
-section, pair or comment, and an `.editorconfig` that cannot be read. A project whose other files differ gives Race
-a section of its own:
+may only say so: `space`, `lf`, `utf-8`, `true` and `true`, as another value would have the editor and `cartable fmt`
+undo each other. For such a value, or one that a key of the table does not take, `cartable fmt` leaves the `.race`
+files that it governs unchanged, says where the value is and what to write, and fails; so it does for a line of an
+`.editorconfig` that is no section, pair or comment, and for an `.editorconfig` that cannot be read. A project whose
+other files differ gives Race a section of its own:
 
 ```ini
 [*.race]
