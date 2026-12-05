@@ -70,6 +70,17 @@ public sealed class ScalingTests
             return () => Formatter.Format(tree);
         });
 
+    // Chains side by side on a line far wider than the limit: they are operands, which do not break, and their lists break
+    // in one round, not a round each.
+    [Fact]
+    public void Formatting_a_long_line_of_chains_is_linear() => AssertLinear(1_000, chains =>
+        {
+            var tree = SyntaxTree.Parse(
+                $"private fn main()\n    x is a.f(1).g(2){string.Concat(Enumerable.Repeat(" + a.f(1).g(2)", chains))}\n"
+            );
+            return () => Formatter.Format(tree);
+        });
+
     [Fact]
     public void Formatting_a_long_run_of_doc_tags_is_linear() => AssertLinear(2_500, tags =>
         {

@@ -76,11 +76,14 @@ public sealed partial class Formatter
         return lines;
     }
 
-    // Breaks each line at the shallowest of its points that start before the limit, the first one among equals: the
-    // outermost list or chain of the line. When that is a list that opens and closes on the line, what follows it is a
-    // line of its own in the next round, at the indentation of this one: while that is still too wide, it breaks here as
-    // the next round would, so that points side by side take one round, not one each. Whether a token was added to those
-    // that start a line.
+    // Breaks each line at the shallowest of its points that start before the limit: the outermost list or chain of the
+    // line, whose start then fits. Of points side by side, a list after which the rest of the line fits comes first, the
+    // one that holds the most, the last of equals: one break makes the line fit, and frees the most. When none does, the
+    // last breaks, which keeps the most on the first line. A list of one element breaks in vain when that element is
+    // still too wide on a line of its own and holds no point: it does not count. When the point is a list that opens and
+    // closes on the line, what follows it is a line of its own in the next round, at the indentation of this one: while
+    // that is still too wide, it breaks here as the next round would, so that points side by side take one round, not one
+    // each. Whether a token was added to those that start a line.
     bool Break(string text, List<(int Start, int End)> lines, int limit, HashSet<GreenToken> broken)
     {
         var added = false;
@@ -91,19 +94,44 @@ public sealed partial class Formatter
             var line = text.AsSpan(start, end - start);
             var columns = Columns(line);
             var indent = line.Length - line.TrimStart(' ').Length;
+            // Where a list that opens at this place closes, when it closes on the line.
+            int? CloseOf(int i) =>
+                listSpans.TryGetValue(candidates[i].Point, out var span)
+                && span.Open == candidates[i].Position
+                && span.Close < end
+                    ? span.Close
+                    : null;
             // The rest of the line that still breaks: from `from`, after `lead` columns; its points from `first`.
             var (first, from, lead) = (next, start, 0);
             while (true)
             {
-                (int Index, int Depth)? outermost = null;
+                (int Index, int Depth, bool Fits, int Held)? outermost = null;
                 for (var i = first; i < candidates.Count && candidates[i].Position < end; i++)
                 {
+                    var (place, candidate) = candidates[i];
                     // A point past the limit leaves its line too long; so do those after it.
-                    if (lead + columns[candidates[i].Position - start] - columns[from - start] >= limit)
+                    if (lead + columns[place - start] - columns[from - start] >= limit)
                         break;
-                    var depth = breaks!.Points[candidates[i].Point].Depth;
-                    if (outermost is not { } found || depth < found.Depth)
-                        outermost = (i, depth);
+                    // A list stands at its bracket, and again at each comma: its first place on the line counts.
+                    if (outermost is { } found && candidates[found.Index].Point == candidate)
+                        continue;
+                    var depth = breaks!.Points[candidate].Depth;
+                    var close = CloseOf(i);
+                    var held = close is { } at ? columns[at - start] - columns[place + 1 - start] : 0;
+                    var inVain =
+                        close is { } last
+                        && breaks.Points[candidate].Starts.Length == 1
+                        && (i + 1 == candidates.Count || candidates[i + 1].Position >= last)
+                        && indent + indentWidth + held + 1 > limit;
+                    if (inVain)
+                        continue;
+                    var fits = close is { } rest && indent + columns[end - start] - columns[rest - start] <= limit;
+                    if (
+                        outermost is not { } best
+                        || depth < best.Depth
+                        || depth == best.Depth && (fits && !best.Fits || fits == best.Fits && (!fits || held >= best.Held))
+                    )
+                        outermost = (i, depth, fits, held);
                 }
                 if (outermost is not { } chosen)
                     break;
@@ -140,13 +168,14 @@ public sealed partial class Formatter
 
     // The points of a tree. A list in brackets with an element breaks, as spec 3.4 joins its lines: a list of `<` only
     // inside a bracket that is not outside the block of a lambda around it. A pipeline breaks before each of its pipes, a
-    // chain of two calls or more before the dot of each call, but not in the header of a block outside its brackets: its
-    // last step would stand where the block starts. Nothing in a text breaks: its holes end on its lines.
+    // chain of two calls or more before the dot of each call, but not in the header of a block, whose last line would
+    // then stand where the block starts, and not as an operand: the steps of two chains side by side would line up as
+    // one. Nothing in a text breaks: its holes end on its lines.
     static Breaks FindBreaks(GreenNode root)
     {
         var breaks = new Breaks(new(ReferenceEqualityComparer.Instance), new(ReferenceEqualityComparer.Instance));
         // The nodes being read, each with its next slot, the points around it, whether a bracket holds it and whether it
-        // is in the header of a block outside its brackets: on a stack, not in a recursion, as a long chain is a deep tree.
+        // is in the header of a block: on a stack, not in a recursion, as a long chain is a deep tree.
         var stack = new Stack<(GreenNode Node, int Slot, int Depth, bool InBracket, bool InHeader)>([
             (root, 0, 0, false, false),
         ]);
@@ -158,11 +187,12 @@ public sealed partial class Formatter
             stack.Push((node, slot + 1, depth, inBracket, inHeader));
             if (node.GetSlot(slot) is not GreenNode child || child.Kind == TextExpression)
                 continue;
-            var bracketed = InBrackets(node, slot);
-            var header = IsHeader(node, slot) || inHeader && !bracketed;
+            // The block of a lambda is lines of their own, outside the brackets and the header around it.
+            var lambdaBlock = node.Kind == LambdaExpression && child.Kind == Block;
+            var header = !lambdaBlock && (inHeader || IsHeader(node, slot));
             var starts =
                 child.Kind == List ? ElementStarts(node, slot, inBracket)
-                : header ? null
+                : header || node.Kind is BinaryExpression or IsExpression or CastExpression or ConditionalExpression ? null
                 : ChainSteps(node, slot, child);
             if (starts is not null)
             {
@@ -171,13 +201,14 @@ public sealed partial class Formatter
                     foreach (var step in starts)
                         breaks.ChainOf[step] = child;
             }
-            var lambdaBlock = node.Kind == LambdaExpression && child.Kind == Block;
-            stack.Push((child, 0, starts is null ? depth : depth + 1, !lambdaBlock && (inBracket || bracketed), header));
+            var inBrackets = !lambdaBlock && (inBracket || InBrackets(node, slot));
+            stack.Push((child, 0, starts is null ? depth : depth + 1, inBrackets, header));
         }
         return breaks;
     }
 
-    // The expression of a block header that comes before its block (spec 3.2).
+    // The expression of a block header that comes before its block (spec 3.2), and the value of a property whose
+    // accessors come below it.
     static bool IsHeader(GreenNode node, int slot) =>
         (node.Kind, slot) switch
         {
@@ -188,6 +219,8 @@ public sealed partial class Formatter
             (MatchExpression, MatchExpressionSyntax.ValueSlot) => true,
             (MatchGuard, MatchGuardSyntax.ConditionSlot) => true,
             (LockStatement, LockStatementSyntax.TargetsSlot) => true,
+            (FieldDeclaration, FieldDeclarationSyntax.DefaultSlot) => node.GetSlot(FieldDeclarationSyntax.AccessorsSlot)
+                is not null,
             _ => false,
         };
 
