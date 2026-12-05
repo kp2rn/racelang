@@ -75,7 +75,7 @@ internal static class Theme
 
     /// <summary>
     /// Writes an error of the command line as the compiler writes its diagnostics:
-    /// <c>error[unknown-command]: message  1101</c>, the code muted at the end, as no place line follows.
+    /// <c>error[invalid-command-line]: message  1001</c>, the code muted at the end, as no place line follows.
     /// </summary>
     public static void WriteError(this IAnsiConsole console, DiagnosticDescriptor code, string message) =>
         console.WriteError(code, [(message, Strong)]);

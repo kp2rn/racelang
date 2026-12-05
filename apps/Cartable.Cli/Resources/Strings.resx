@@ -112,7 +112,7 @@ Files are rewritten in place. A file with errors is left unchanged and its error
   </data>
   <data name="ErrorLabel" xml:space="preserve">
     <value>error[{slug}]</value>
-    <comment>the label of an error: slug is its name, such as unknown-command, the same in every language</comment>
+    <comment>the label of an error: slug is its name, such as invalid-command-line, the same in every language</comment>
   </data>
   <data name="ErrorHeader" xml:space="preserve">
     <value>{label}: {message}</value>
