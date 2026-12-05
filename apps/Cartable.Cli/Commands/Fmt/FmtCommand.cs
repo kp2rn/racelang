@@ -48,7 +48,7 @@ internal static class FmtCommand
         var settings = new EditorConfig();
         var shown = new HashSet<SettingsProblem>();
         var files = new List<FormattedFile>();
-        foreach (var path in SourceFiles.Find(paths))
+        foreach (var path in SourceFiles.Find(paths, settings.Listed))
         {
             var file = Format(path, check, settings, format ?? Formatter.Format);
             // A problem of an .editorconfig shows once, with the first file that it leaves unchanged.

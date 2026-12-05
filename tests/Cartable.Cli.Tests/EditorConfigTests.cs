@@ -49,6 +49,8 @@ public sealed class EditorConfigTests : CartableRunner
     [InlineData(@"windows\separator", "windowsseparator", "windows/separator")]
     [InlineData("*", "main.race src/main.race", "")]
     [InlineData("*.race", "main.race src/deep/main.race", "main.rs main.RACE")]
+    [InlineData("Makefile", "Makefile sub/Makefile", "Makefile.am aMakefile")]
+    [InlineData("a,b-c!", "a,b-c! x/a,b-c!", "a")]
     [InlineData("src/**.race", "src/main.race src/a/b.race", "main.race lib/src/main.race")]
     [InlineData("[]", "", "a []")]
     public void A_glob_matches_as_in_editorconfig(string section, string matches, string others)
