@@ -12,3 +12,4 @@ extend-exclude = [
 Commandes = "Commandes"
 branche = "branche"
 nd = "nd"
+opps = "opps" # the opponents of bm_go of pyperformance, which benchmarks/programs copies and ports
