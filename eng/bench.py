@@ -12,9 +12,9 @@ standard output: the results of a workload must be the same. The runtimes and pa
 are those of benchmarks/programs/pins.toml, installed with uv into a work folder outside the repository, beside the
 builds.
 
-Run it in the dev container. It checks the Race sources with `race fmt --check` and the Rust with rustfmt and Clippy,
-builds, measures, and prints the machine and the tables in Markdown; it stops with an error when two versions of a
-workload print different results.
+Run it in the dev container. It checks the Race sources with `cartable fmt --check` and the Rust with rustfmt and
+Clippy, builds, measures, and prints the machine and the tables in Markdown; it stops with an error when two versions
+of a workload print different results.
 
     uv run eng/bench.py                 build, check and measure every workload
     uv run eng/bench.py --only nbody    some workloads
@@ -56,16 +56,6 @@ NO_PYPY = {"pandas-best-trade"}
 
 SPEC_LINTS = ["approx_constant", "excessive_precision", "manual_range_contains", "precedence", "redundant_slicing"]
 """The lints of Clippy that the Rust of the spec fails, each a finding: the hand-written Rust passes them all."""
-
-
-def plain_indexes(source: str) -> str:
-    """Undo rule 12: an index that is not proven is `&xs[i as usize]`, checked by Rust alone, not by race-std."""
-    group = r"(?:[^()]|\((?:[^()]|\([^()]*\))*\))"
-    call = re.compile(rf"race_std::item(_mut)?\(\s*(?:&(?:mut )?)?({group}+?),\s*({group}+?),?\s*\)")
-    while True:
-        source, count = call.subn(lambda m: f"(&{'mut ' if m[1] else ''}{m[2]}[({m[3]}) as usize])", source)
-        if not count:
-            return source
 
 
 def square_roots(source: str) -> str:
@@ -118,22 +108,19 @@ def scene_enum(source: str) -> str:
     return source
 
 
-INDEXES = "rule 12: an index that is not proven is `&xs[i as usize]`, checked by Rust alone, not by race-std"
 ABLATIONS: dict[str, list[tuple[str, str, Callable[[str], str]]]] = {
-    "richards": [("rule 12", INDEXES, plain_indexes)],
     "raytrace": [
-        ("rule 12", INDEXES, plain_indexes),
         ("`dyn`", "`dyn`: the objects of the scene are an enum of their two classes, not `Box<dyn>`", scene_enum),
-        ("`dyn` and rule 12", "`dyn` and rule 12: both changes", lambda source: plain_indexes(scene_enum(source))),
     ],
-    "go": [("rule 12", INDEXES, plain_indexes)],
     "nbody": [
-        ("rule 12", INDEXES, plain_indexes),
         ("rule 22", "rule 22: `** (-1.5)` and `** 0.5` with a square root, as by hand, not `powf`", square_roots),
-        ("rules 22 and 12", "rules 22 and 12: both changes", lambda source: plain_indexes(square_roots(source))),
     ],
 }
-"""For a workload, changes of its spec crate that each undo something that section 17 asks: what it costs."""
+"""For a workload, changes of its spec crate that each undo something that section 17 asks: what it costs.
+
+Rule 12 has no such row: an index of race-std compiles to the machine code of `xs[i as usize]`, but for the call that
+stops the program on an index out of range, so the Rust without it would run the same instructions.
+"""
 
 
 class Run(NamedTuple):
@@ -240,7 +227,8 @@ def machine(pythons: Mapping[str, Path]) -> str:
             f"- Python: {'; '.join(pythons_text)}; installed by {capture('uv', '--version')}",
             "- Rust by hand: `cargo build --release` with the settings of examples/, which are the defaults: "
             "opt-level 3, 16 codegen units, no LTO, no overflow checks, the default target CPU",
-            "- Race spec: the same with `overflow-checks = true` (rule 28)",
+            "- Race spec: the same with `overflow-checks = true` (rule 28). Rule 12 has no row of its own: an index of "
+            "race-std runs the machine code of `xs[i as usize]`",
             f"- Each loop: {RUNS} runs in one process, the first {WARMUP} left out; each whole program: {WHOLE} "
             "processes, one run each; the ratios compare the best runs. Python keeps its bytecode cache in the work "
             "folder, so only its first run compiles",
@@ -448,9 +436,9 @@ def main() -> None:
     if sys.platform != "linux":
         sys.exit("bench: run it in the dev container, on Linux")
     WORK.mkdir(parents=True, exist_ok=True)
-    print("race fmt --check benchmarks/programs", file=sys.stderr)
+    print("cartable fmt --check benchmarks/programs", file=sys.stderr)
     capture(
-        "dotnet", "run", "--project", "apps/Race.Cli", "--", "--lang", "en", "fmt", "--check", "benchmarks/programs"
+        "dotnet", "run", "--project", "apps/Cartable.Cli", "--", "--lang", "en", "fmt", "--check", "benchmarks/programs"
     )
     print("tools", file=sys.stderr)
     capture("cc", "-O2", "-o", str(WORK / "peak"), str(PROGRAMS / "peak.c"))
@@ -504,10 +492,6 @@ def self_test() -> None:
     assert [duration(x) for x in (2.5, 0.9997, 0.0123, 0.0000042)] == ["2.5 s", "1 s", "12.3 ms", "4.2 µs"]
     assert [ratio(x, 2.0) for x in (2.0, 3.1, 60.0)] == ["1x", "1.6x", "30x"]
     assert table(["a", "bb"], [["ccc", "d"]]) == "| a   | bb |\n|-----|----|\n| ccc | d  |"
-    source = "a(race_std::item(xs, i).m, *race_std::item(\n    &race_std::item(&ys, n).zs,\n    zs.len() - 1,\n));"
-    expected = "a((&xs[(i) as usize]).m, *(&(&ys[(n) as usize]).zs[(zs.len() - 1) as usize]));"
-    assert plain_indexes(source) == expected, plain_indexes(source)
-    assert plain_indexes("*race_std::item_mut(&mut xs, j) = 1;") == "*(&mut xs[(j) as usize]) = 1;"
     assert square_roots("y = (x).powf(0.5);") == "y = (x).sqrt();"
     assert "Box" not in scene_enum(
         "trait SceneObject: fmt::Debug {\n    fn intersection_time(&self, ray: Ray) -> Option<f64>;\n"
@@ -523,7 +507,7 @@ def self_test() -> None:
     }
     text = verdict({"a": times, "b": times | {"PyPy 3.12": 3.5}})
     assert "within 3 times of the Rust by hand on 1 of 2" in text and "by hand on 2 of 2" in text, text
-    print("bench: 9 cases pass")
+    print("bench: 7 cases pass")
 
 
 if __name__ == "__main__":
