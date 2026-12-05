@@ -17,16 +17,19 @@ public sealed partial class Formatter
 
     readonly Breaks? breaks;
 
-    // Where each list and chain step that the text writes on one line starts in the output, when `breaks` is known; and
-    // where each comment that ends a line starts, which a line may pass the limit for without breaking.
+    // Where each list and chain step that the text writes on one line starts in the output, when `breaks` is known, and
+    // where each of those lists opens and closes; and where each comment that ends a line starts, which a line may pass
+    // the limit for without breaking.
     readonly List<(int Position, GreenNode Point)> candidates = [];
+    readonly Dictionary<GreenNode, (int Open, int Close)> listSpans = new(ReferenceEqualityComparer.Instance);
     readonly List<int> lineComments = [];
     int tokenStart; // where the text of the last token written starts in the output
 
     // Writes the tree, then, while lines are too long, breaks each of them at its outermost list or chain that starts
     // before the limit, as if the author had, and writes the tree again: what an author breaks, the next run of the
-    // formatter keeps, so the text it gives formats to itself. A round that breaks nothing ends. Each round breaks one
-    // level deeper, and a point past the limit never breaks, so the rounds are at most the limit over the indentation.
+    // formatter keeps, so the text it gives formats to itself. A round that breaks nothing ends. A round breaks every
+    // line one level deeper, the points side by side at once, and a point past the limit never breaks: the rounds are
+    // about the limit over the indentation at most.
     static string WriteWithin(GreenNode root, FormatOptions options)
     {
         var broken = new HashSet<GreenToken>(ReferenceEqualityComparer.Instance);
@@ -60,9 +63,13 @@ public sealed partial class Formatter
             if (2 * (end - start) > limit)
             {
                 for (; comment < lineComments.Count && lineComments[comment] < start; comment++) { }
-                var code = comment < lineComments.Count && lineComments[comment] < end ? lineComments[comment] : end;
-                if (DisplayWidth.Of(text.AsSpan(start, code - start).TrimEnd(' ')) > limit)
-                    lines.Add((start, code));
+                var line = text.AsSpan(
+                    start,
+                    (comment < lineComments.Count ? Math.Min(lineComments[comment], end) : end) - start
+                );
+                var code = line.TrimEnd(' ');
+                if (DisplayWidth.Of(code) > limit)
+                    lines.Add((start, start + code.Length));
             }
             start = end + 1;
         }
@@ -70,7 +77,10 @@ public sealed partial class Formatter
     }
 
     // Breaks each line at the shallowest of its points that start before the limit, the first one among equals: the
-    // outermost list or chain of the line. Whether a token was added to those that start a line.
+    // outermost list or chain of the line. When that is a list that opens and closes on the line, what follows it is a
+    // line of its own in the next round, at the indentation of this one: while that is still too wide, it breaks here as
+    // the next round would, so that points side by side take one round, not one each. Whether a token was added to those
+    // that start a line.
     bool Break(string text, List<(int Start, int End)> lines, int limit, HashSet<GreenToken> broken)
     {
         var added = false;
@@ -78,22 +88,54 @@ public sealed partial class Formatter
         foreach (var (start, end) in lines)
         {
             for (; next < candidates.Count && candidates[next].Position < start; next++) { }
-            (GreenNode Point, int Depth)? outermost = null;
-            for (var i = next; i < candidates.Count && candidates[i].Position < end; i++)
+            var line = text.AsSpan(start, end - start);
+            var columns = Columns(line);
+            var indent = line.Length - line.TrimStart(' ').Length;
+            // The rest of the line that still breaks: from `from`, after `lead` columns; its points from `first`.
+            var (first, from, lead) = (next, start, 0);
+            while (true)
             {
-                var (position, point) = candidates[i];
-                // A point past the limit leaves its line too long; so do those after it.
-                if (DisplayWidth.Of(text.AsSpan(start, position - start)) >= limit)
+                (int Index, int Depth)? outermost = null;
+                for (var i = first; i < candidates.Count && candidates[i].Position < end; i++)
+                {
+                    // A point past the limit leaves its line too long; so do those after it.
+                    if (lead + columns[candidates[i].Position - start] - columns[from - start] >= limit)
+                        break;
+                    var depth = breaks!.Points[candidates[i].Point].Depth;
+                    if (outermost is not { } found || depth < found.Depth)
+                        outermost = (i, depth);
+                }
+                if (outermost is not { } chosen)
                     break;
-                var depth = breaks!.Points[point].Depth;
-                if (outermost is not { } found || depth < found.Depth)
-                    outermost = (point, depth);
-            }
-            if (outermost is { } chosen)
-                foreach (var token in breaks!.Points[chosen.Point].Starts)
+                var (position, point) = candidates[chosen.Index];
+                foreach (var token in breaks!.Points[point].Starts)
                     added |= broken.Add(token);
+                if (!listSpans.TryGetValue(point, out var span) || span.Open != position || span.Close >= end)
+                    break;
+                (from, lead) = (span.Close, indent);
+                if (lead + columns[end - start] - columns[from - start] <= limit)
+                    break;
+                for (first = chosen.Index; first < candidates.Count && candidates[first].Position <= span.Close; first++) { }
+            }
         }
         return added;
+    }
+
+    // The columns on screen before each character of a line, and after its last one.
+    static int[] Columns(ReadOnlySpan<char> line)
+    {
+        var columns = new int[line.Length + 1];
+        var (at, width) = (0, 0);
+        foreach (var rune in line.EnumerateRunes())
+        {
+            columns[at] = width;
+            if (rune.Utf16SequenceLength == 2)
+                columns[at + 1] = width;
+            at += rune.Utf16SequenceLength;
+            width += DisplayWidth.Of(rune);
+        }
+        columns[at] = width;
+        return columns;
     }
 
     // The points of a tree. A list in brackets with an element breaks, as spec 3.4 joins its lines: a list of `<` only
