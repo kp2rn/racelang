@@ -299,16 +299,19 @@ spaces of a level and the width of a line, in its `.editorconfig` ([cli.md](../c
   and a `match`, single blank lines are kept, except at the start of a block.
 - Line breaks inside brackets and before a chain line (`.`, `|>`, `||>`, `|*>`) are the author's, and kept. A line
   inside a bracket is indented one level deeper than the line of the bracket, and its closing bracket goes back to
-  that level; a chain line is indented one level deeper than its expression. Comments keep their line, a comment as
-  deep as a block that ends below it stays in that block, and a comment at the end of a line keeps the spaces before
-  it.
-- A line is at most 128 columns wide on screen. A wider line is broken as its author could have broken it: at its
-  outermost list in brackets, which then has one element per line, or at its outermost chain, a pipeline or a chain
-  of two calls or more, which then has one step per line, before each pipe or each `.` of a call; the first of two
-  side by side; then inside them, while the line is still too wide. Nothing breaks past the limit, inside a text, nor
-  at a chain in the header of a block outside its brackets, whose last step would stand where the block starts. A
-  comment at the end of a line never makes its code break. What no rule breaks, such as a text, a comment or a
-  condition without brackets, stays.
+  that level; a chain line is indented one level deeper than its expression. Comments keep their line: a comment as
+  deep as a block that ends below it stays in that block, one below the last element of a list and deeper than its
+  closing bracket stays with the elements, and a comment at the end of a line keeps the spaces before it.
+- A line is at most 128 columns wide on screen. A wider line is broken as its author could have broken it, at its
+  outermost point first, then inside it while the line is still too wide. A point is a list in brackets, which then
+  has one element per line, or a chain, a pipeline or a chain of two calls or more, which then has one step per line,
+  before each pipe or each `.` of a call. Of points side by side, a list after which the rest of the line fits comes
+  first, the one that holds the most, the last of equals; when there is none, the last one. A list of one element
+  breaks only when its element then fits, or holds a point. Nothing breaks past the limit, nor inside a text; a chain
+  does not break as the operand of an operator, where its steps would line up with those of the chain beside it, nor
+  in the header of a block or the value of a property with accessors, where its last step would stand where the block
+  starts. A comment at the end of a line never makes its code break. What no rule breaks, such as a text, a comment or
+  a condition without brackets, stays.
 - A lambda's block is indented one level deeper than the line of its `=>`. When the block is the last
   element, the closing bracket starts the next line, at the indentation of the line that opened it; when another
   element follows, a comma starts the next line, at that of the `=>`. Alone,
