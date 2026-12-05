@@ -1,0 +1,57 @@
+error[invalid-block]: Race marks blocks by indentation, not braces
+ --> 53-c-family-habits.race:5:1  3008
+  |
+5 | {
+  | ^
+  = help: remove the braces and indent the lines of the block under its header
+
+error[invalid-function]: Race declares a function with `fn`
+ --> 53-c-family-habits.race:9:1  3015
+  |
+9 | void reset()
+  | ^^^^
+  = help: write `fn reset(...)`
+  = note: its parameters are written `name: Type`, and its result type after `:`
+
+error[invalid-declaration]: Race writes the type after the name
+  --> 53-c-family-habits.race:13:5  3014
+   |
+13 |     int total = 0
+   |     ^^^
+   = help: write `total: int is 0`
+
+error[invalid-loop]: Race counts with `range`
+  --> 53-c-family-habits.race:14:5  3025
+   |
+14 |     for (int i = 0; i < 3; i++)
+   |     ^^^
+   = help: write `for i in range(0, 3)`
+   = note: `range(start, stop)` goes from `start` included to `stop` excluded
+
+error[invalid-loop]: Race writes a loop as `for name in values`
+  --> 53-c-family-habits.race:16:5  3025
+   |
+16 |     foreach (var x in [1, 2])
+   |     ^^^^^^^
+   = help: write `for x in [1, 2]`
+
+error[invalid-call]: Race builds a value by calling its type, without `new`
+  --> 53-c-family-habits.race:18:10  3017
+   |
+18 |     p is new Point(1, 2)
+   |          ^^^
+   = help: remove `new`
+
+error[invalid-text]: Race needs no `$` before a text
+  --> 53-c-family-habits.race:19:11  3003
+   |
+19 |     print($"total is {total}")
+   |           ^
+   = help: remove the `$`
+   = note: every text in Race is interpolated
+
+error[invalid-operator]: Race writes `==`, not `===`
+  --> 53-c-family-habits.race:20:17  3018
+   |
+20 |     print(total === 0)
+   |                 ^^^

@@ -38,6 +38,9 @@ public enum MessageId
     MultilineTextOpening,
 
     /// <summary><c>invalid-text</c></summary>
+    DocString,
+
+    /// <summary><c>invalid-text</c></summary>
     UnterminatedMultilineText,
 
     /// <summary><c>invalid-text</c></summary>
@@ -78,6 +81,12 @@ public enum MessageId
 
     /// <summary><c>unexpected-character</c></summary>
     HashComment,
+
+    /// <summary><c>invalid-text</c></summary>
+    BacktickText,
+
+    /// <summary><c>invalid-operator</c></summary>
+    RangeHabit,
 
     /// <summary><c>unexpected-character</c></summary>
     Attribute,
@@ -125,6 +134,9 @@ public enum MessageId
     PythonDef,
 
     /// <summary><c>invalid-function</c></summary>
+    TypedFunction,
+
+    /// <summary><c>invalid-function</c></summary>
     MethodWithoutFn,
 
     /// <summary><c>invalid-function</c></summary>
@@ -132,6 +144,15 @@ public enum MessageId
 
     /// <summary><c>code-outside-function</c></summary>
     CodeOutsideFunction,
+
+    /// <summary><c>code-outside-function</c></summary>
+    EntryCall,
+
+    /// <summary><c>invalid-loop</c></summary>
+    LoopForm,
+
+    /// <summary><c>invalid-loop</c></summary>
+    CountingLoop,
 
     /// <summary><c>unexpected-token</c></summary>
     ExpectedDeclaration,
@@ -159,6 +180,9 @@ public enum MessageId
 
     /// <summary><c>invalid-declaration</c></summary>
     DeclareWithEquals,
+
+    /// <summary><c>invalid-declaration</c></summary>
+    TypeFirst,
 
     /// <summary><c>invalid-declaration</c></summary>
     ShareWord,
@@ -218,6 +242,9 @@ public enum MessageId
     ConvertWithAs,
 
     /// <summary><c>invalid-call</c></summary>
+    NewHabit,
+
+    /// <summary><c>invalid-call</c></summary>
     ParseText,
 
     /// <summary><c>invalid-call</c></summary>
@@ -264,6 +291,9 @@ public enum MessageId
 
     /// <summary><c>invalid-block</c></summary>
     HeaderColon,
+
+    /// <summary><c>invalid-block</c></summary>
+    InlineBlock,
 
     /// <summary><c>invalid-block</c></summary>
     BracesBlock,

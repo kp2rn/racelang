@@ -1,0 +1,20 @@
+// expect: invalid-block:BracesBlock invalid-function:TypedFunction invalid-declaration:TypeFirst invalid-loop:CountingLoop invalid-loop:LoopForm invalid-call:NewHabit invalid-text:TextPrefix invalid-operator:UseWordOperator
+// The habits of C, C# and Java: braces under a header, the type before a name, loops of three parts or with
+// `foreach`, `new`, `$` before a text and `===`.
+public class Inventory
+{
+    public count: int is 0
+}
+
+void reset()
+    pass
+
+fn main()
+    int total = 0
+    for (int i = 0; i < 3; i++)
+        print(i)
+    foreach (var x in [1, 2])
+        print(x)
+    p is new Point(1, 2)
+    print($"total is {total}")
+    print(total === 0)

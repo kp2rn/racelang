@@ -110,6 +110,14 @@
     <value>commencez le texte à la ligne suivante</value>
     <comment>invalid-text, what to write</comment>
   </data>
+  <data name="DocString" xml:space="preserve">
+    <value>Race écrit la documentation dans des commentaires `///`, pas dans un texte</value>
+    <comment>invalid-text, what is wrong: text, the words between the quotes, or ...</comment>
+  </data>
+  <data name="DocString_help" xml:space="preserve">
+    <value>écrivez `/// {text}` au-dessus de la fonction</value>
+    <comment>invalid-text, what to write</comment>
+  </data>
   <data name="UnterminatedMultilineText" xml:space="preserve">
     <value>ce texte n'a pas de `"""` fermant</value>
     <comment>invalid-text, what is wrong: no hole</comment>
@@ -229,6 +237,22 @@
   <data name="HashComment" xml:space="preserve">
     <value>les commentaires de Race commencent par `//`, pas `#`</value>
     <comment>unexpected-character, what is wrong: no hole</comment>
+  </data>
+  <data name="BacktickText" xml:space="preserve">
+    <value>Race écrit un texte entre guillemets doubles, pas entre accents graves</value>
+    <comment>invalid-text, what is wrong: no hole</comment>
+  </data>
+  <data name="BacktickText_note" xml:space="preserve">
+    <value>tout texte est interpolé : `'{'name'}'` insère une valeur</value>
+    <comment>invalid-text, why</comment>
+  </data>
+  <data name="RangeHabit" xml:space="preserve">
+    <value>Race écrit un intervalle `range(start, stop)`</value>
+    <comment>invalid-operator, what is wrong: start and stop, the numbers as written, or ...</comment>
+  </data>
+  <data name="RangeHabit_help" xml:space="preserve">
+    <value>écrivez `range({start}, {stop})`</value>
+    <comment>invalid-operator, what to write</comment>
   </data>
   <data name="Attribute" xml:space="preserve">
     <value>Race n'a pas d'attributs comme `#[...]`</value>
@@ -386,6 +410,18 @@
     <value>{parameters, select, none {écrivez `fn {name}()`} other {écrivez `fn {name}(...)`, avec un type pour chaque paramètre}}</value>
     <comment>invalid-function, what to write</comment>
   </data>
+  <data name="TypedFunction" xml:space="preserve">
+    <value>Race déclare une fonction avec `fn`</value>
+    <comment>invalid-function, what is wrong: name; type, the result type as written; result, none or some</comment>
+  </data>
+  <data name="TypedFunction_help" xml:space="preserve">
+    <value>{result, select, none {écrivez `fn {name}(...)`} other {écrivez `fn {name}(...): {type}`}}</value>
+    <comment>invalid-function, what to write</comment>
+  </data>
+  <data name="TypedFunction_note" xml:space="preserve">
+    <value>ses paramètres s'écrivent `name: Type`, et le type de son résultat après `:`</value>
+    <comment>invalid-function, why</comment>
+  </data>
   <data name="MethodWithoutFn" xml:space="preserve">
     <value>Race déclare une méthode avec `fn`</value>
     <comment>invalid-function, what is wrong: name, the name of the method</comment>
@@ -409,6 +445,34 @@
   <data name="CodeOutsideFunction_help" xml:space="preserve">
     <value>{where, select, type {déplacez-la dans une méthode de ce type} other {déplacez-la dans `fn main()`, qui s'exécute au démarrage du programme}}</value>
     <comment>code-outside-function, what to write</comment>
+  </data>
+  <data name="EntryCall" xml:space="preserve">
+    <value>Race appelle `fn main()` au démarrage du programme</value>
+    <comment>code-outside-function, what is wrong: what, line or block</comment>
+  </data>
+  <data name="EntryCall_help" xml:space="preserve">
+    <value>{what, select, block {supprimez cette ligne et le bloc dessous} other {supprimez cette ligne}}</value>
+    <comment>code-outside-function, what to write</comment>
+  </data>
+  <data name="LoopForm" xml:space="preserve">
+    <value>Race écrit une boucle `for name in values`</value>
+    <comment>invalid-loop, what is wrong: name, the loop variable; values, what it goes through, or ...</comment>
+  </data>
+  <data name="LoopForm_help" xml:space="preserve">
+    <value>écrivez `for {name} in {values}`</value>
+    <comment>invalid-loop, what to write</comment>
+  </data>
+  <data name="CountingLoop" xml:space="preserve">
+    <value>Race compte avec `range`</value>
+    <comment>invalid-loop, what is wrong: name, the counter; start and stop, its bounds, or ...</comment>
+  </data>
+  <data name="CountingLoop_help" xml:space="preserve">
+    <value>écrivez `for {name} in range({start}, {stop})`</value>
+    <comment>invalid-loop, what to write</comment>
+  </data>
+  <data name="CountingLoop_note" xml:space="preserve">
+    <value>`range(start, stop)` va de `start` inclus à `stop` exclu</value>
+    <comment>invalid-loop, why</comment>
   </data>
   <data name="ExpectedDeclaration" xml:space="preserve">
     <value>il faut une déclaration ici, pas {found}</value>
@@ -485,6 +549,14 @@
   <data name="DeclareWithEquals_note" xml:space="preserve">
     <value>`=` change la valeur d'un nom déclaré avec `mut`</value>
     <comment>invalid-declaration, why</comment>
+  </data>
+  <data name="TypeFirst" xml:space="preserve">
+    <value>Race écrit le type après le nom</value>
+    <comment>invalid-declaration, what is wrong: head, the name and its type; value, the value or ...</comment>
+  </data>
+  <data name="TypeFirst_help" xml:space="preserve">
+    <value>écrivez `{head} is {value}`</value>
+    <comment>invalid-declaration, what to write</comment>
   </data>
   <data name="ShareWord" xml:space="preserve">
     <value>Race partage une déclaration avec `public`, pas `{word}`</value>
@@ -566,6 +638,14 @@
     <value>écrivez `{value} as {type}`</value>
     <comment>invalid-call, what to write</comment>
   </data>
+  <data name="NewHabit" xml:space="preserve">
+    <value>Race construit une valeur en appelant son type, sans `new`</value>
+    <comment>invalid-call, what is wrong: no hole</comment>
+  </data>
+  <data name="NewHabit_help" xml:space="preserve">
+    <value>supprimez `new`</value>
+    <comment>invalid-call, what to write</comment>
+  </data>
   <data name="ParseText" xml:space="preserve">
     <value>Race lit un nombre dans un texte avec `{type}.parse`</value>
     <comment>invalid-call, what is wrong: type, int, float or decimal; value, the text as written or ...</comment>
@@ -607,8 +687,8 @@
     <comment>invalid-function, why</comment>
   </data>
   <data name="ImportColon" xml:space="preserve">
-    <value>Race importe avec `.`, pas `:`</value>
-    <comment>invalid-import, what is wrong: fixed, the line with `.` in place of each `:`</comment>
+    <value>Race importe avec `.`, pas `{separator}`</value>
+    <comment>invalid-import, what is wrong: separator, : or ::; fixed, the line with `.` in place of each separator</comment>
   </data>
   <data name="ImportColon_help" xml:space="preserve">
     <value>écrivez `{fixed}`</value>
@@ -776,6 +856,14 @@
   </data>
   <data name="HeaderColon_help" xml:space="preserve">
     <value>supprimez le `:`</value>
+    <comment>invalid-block, what to write</comment>
+  </data>
+  <data name="InlineBlock" xml:space="preserve">
+    <value>Race commence un bloc à la ligne suivante, pas après `:`</value>
+    <comment>invalid-block, what is wrong: code, what follows the `:`, or ...</comment>
+  </data>
+  <data name="InlineBlock_help" xml:space="preserve">
+    <value>placez `{code}` à la ligne suivante, indenté sous l'en-tête</value>
     <comment>invalid-block, what to write</comment>
   </data>
   <data name="BracesBlock" xml:space="preserve">

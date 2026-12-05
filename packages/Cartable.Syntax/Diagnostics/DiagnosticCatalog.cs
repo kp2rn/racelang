@@ -168,6 +168,10 @@ public static class DiagnosticCatalog
             "public class C\n    public x: int\n        get\n            return 1\n        set(value)\n            pass"
         );
 
+    /// <summary><c>invalid-loop</c>: <c>for name in values</c>, and <c>range</c> to count.</summary>
+    public static DiagnosticDescriptor InvalidLoop { get; } =
+        Entry(Syntax, 25, "invalid-loop", "for (int i = 0; i < 3; i++)\n    print(i)", "for i in range(0, 3)\n    print(i)");
+
     // Bugs in cartable
 
     /// <summary><c>internal-error</c></summary>
@@ -206,6 +210,7 @@ public static class DiagnosticCatalog
             InvalidImport,
             InvalidInheritance,
             InvalidMember,
+            InvalidLoop,
             InternalError,
         }.OrderBy(entry => entry.Code, StringComparer.Ordinal),
     ];

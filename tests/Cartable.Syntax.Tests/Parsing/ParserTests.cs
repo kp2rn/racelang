@@ -288,8 +288,8 @@ public sealed class ParserTests
     [InlineData("for x: int in xs\n        pass", "unexpected-token")]
     [InlineData("if r is err: OutOfStock\n        pass", "invalid-pattern")]
     [InlineData("if r is err _ // note\n        pass", "invalid-pattern")]
-    [InlineData("if a is d: pass", "unexpected-token")]
-    [InlineData("while a is d: break", "unexpected-token")]
+    [InlineData("if a is d: pass", "invalid-block")]
+    [InlineData("while a is d: break", "invalid-block")]
     public void A_colon_after_a_pattern_keeps_its_meaning_where_it_is_no_type(string body, string slug)
     {
         var tree = Parse($"private fn f()\n    {body}\n");
@@ -406,6 +406,80 @@ public sealed class ParserTests
         Assert.DoesNotContain("private set", Said(diagnostic));
         Assert.DoesNotContain("use python {", Said(diagnostic));
     }
+
+    // The habits of a first hour in Race: one error each, which names the Race to write.
+    [Theory]
+    [InlineData(
+        "public class Inventory\n{\n    public count: int is 0\n}\n",
+        "invalid-block",
+        "Race marks blocks by indentation"
+    )]
+    [InlineData("fn main()\n    pass\n\nmain()\n", "code-outside-function", "Race calls `fn main()`")]
+    [InlineData(
+        "fn main()\n    pass\n\nif __name__ == \"__main__\":\n    main()\n",
+        "code-outside-function",
+        "and the block under it"
+    )]
+    [InlineData("void f()\n    pass\n", "invalid-function", "write `fn f(...)`")]
+    [InlineData("string name()\n    return \"a\"\n", "invalid-function", "write `fn name(...): text`")]
+    [InlineData(
+        "public class P\n    public static void Main(args: text[])\n        pass\n",
+        "invalid-function",
+        "write `fn Main(...)`"
+    )]
+    [InlineData("use std::collections::HashMap\n", "invalid-import", "write `use std.collections.HashMap`")]
+    [InlineData("private fn f()\n    int count = 0\n", "invalid-declaration", "write `count: int is 0`")]
+    [InlineData("private fn f()\n    string s = \"a\"\n", "invalid-declaration", "write `s: text is \"a\"`")]
+    [InlineData(
+        "private fn f(n: int)\n    for (int i = 0; i < n; i++)\n        print(i)\n",
+        "invalid-loop",
+        "write `for i in range(0, n)`"
+    )]
+    [InlineData(
+        "private fn f(xs: int[])\n    for (const x of xs) {\n        print(x)\n    }\n",
+        "invalid-loop",
+        "write `for x in xs`"
+    )]
+    [InlineData(
+        "private fn f(xs: int[])\n    foreach (var x in xs)\n        print(x)\n",
+        "invalid-loop",
+        "write `for x in xs`"
+    )]
+    [InlineData("private fn f(n: int)\n    print(n === 1)\n", "invalid-operator", "Race writes `==`, not `===`")]
+    [InlineData("private fn f(n: int)\n    print(n !== 1)\n", "invalid-operator", "Race writes `!=`, not `!==`")]
+    [InlineData("private fn f(n: int?)\n    print(n ?? 0)\n", "invalid-operator", "Race writes `else`, not `??`")]
+    [InlineData("private fn f(n: int)\n    print($\"n is {n}\")\n", "invalid-text", "Race needs no `$` before a text")]
+    [InlineData("private fn f(n: int)\n    print(`n is ${n}`)\n", "invalid-text", "not backticks")]
+    [InlineData("private fn f()\n    p is new Point(1, 2)\n", "invalid-call", "remove `new`")]
+    [InlineData("private fn f()\n    for i in 0..10\n        print(i)\n", "invalid-operator", "write `range(0, 10)`")]
+    [InlineData("private fn f(n: int)\n    if n > 0: print(n)\n", "invalid-block", "move `print(n)` to the next line")]
+    [InlineData(
+        "private fn f(): int\n    \"\"\"Return one.\"\"\"\n    return 1\n",
+        "invalid-text",
+        "write `/// Return one.` above"
+    )]
+    public void A_habit_of_the_first_hour_is_one_error(string source, string slug, string message)
+    {
+        var diagnostic = Assert.Single(Parse(source).Diagnostics);
+        Assert.Equal(slug, diagnostic.Slug);
+        Assert.Contains(message, Said(diagnostic));
+    }
+
+    // Race that looks like a habit stays Race: a tuple after `for`, a range, `==` and a text in a hole.
+    [Theory]
+    [InlineData("for (index, line) in pairs\n    print(index)")]
+    [InlineData("for i in range(0, 10)\n    print(i)")]
+    [InlineData("print(a == b and c != d)")]
+    [InlineData("x is a else 0")]
+    [InlineData("count: int is 0")]
+    [InlineData("print(\"n is {n}\")")]
+    [InlineData("p is Point(1, 2)")]
+    public void Race_that_looks_like_a_habit_stays_Race(string statement) =>
+        Assert.Empty(
+            Parse(
+                $"private fn f(pairs: (int, text)[], a: int, b: int, c: int, d: int, n: int)\n    {statement.Replace("\n", "\n    ")}\n"
+            ).Diagnostics
+        );
 
     // `=` in place of `is` breaks the rule of declarations wherever a name gets its value, and the help quotes the
     // user's code only when it reads as Race: a help never shows code Race refuses.
@@ -655,7 +729,7 @@ public sealed class ParserTests
     [InlineData("private enum Color : Shape\n    Red\n", "invalid-inheritance", "`enum Color implements Shape`")]
     [InlineData("private class Dog : Animal implements Pet\n    pass\n", "invalid-inheritance", "`class Dog extends Animal`")]
     [InlineData("private class Dog:\n    pass\n", "invalid-block", "")]
-    [InlineData("private class Dog: pass\n", "unexpected-token", "")]
+    [InlineData("private class Dog: pass\n", "invalid-block", "move `pass` to the next line")]
     [InlineData("private class Dog implements Pet extends Animal\n    pass\n", "invalid-inheritance", "")]
     [InlineData("private class Dog extends\n    pass\n", "unexpected-token", "")]
     [InlineData("private class extends Animal\n    pass\n", "unexpected-token", "")]

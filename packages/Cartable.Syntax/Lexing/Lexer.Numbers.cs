@@ -37,6 +37,22 @@ internal sealed partial class Lexer
 
         var kind = IntLiteralToken;
         SkipDigits();
+        // A range of Rust or Kotlin, `0..10`: Race calls `range`.
+        if (Peek() == '.' && Peek(1) == '.')
+        {
+            var stop = position + 2;
+            while (stop < text.Length && char.IsAsciiDigit(text[stop]))
+                stop++;
+            Report(
+                DiagnosticCatalog.InvalidOperator,
+                position,
+                2,
+                MessageId.RangeHabit,
+                ("start", text[start..position]),
+                ("stop", stop > position + 2 ? text[(position + 2)..stop] : "...")
+            );
+            return kind;
+        }
         if (Peek() == '.' && char.IsAsciiDigit(Peek(1)))
         {
             position++;

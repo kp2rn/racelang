@@ -182,6 +182,10 @@
     <value>Un membre d'un type est un champ, `name: Type`, avec sa valeur après `is` s'il en a une ; une méthode, `fn` ; ou un constructeur, `init(paramètres)` avec son bloc, sans résultat, ou `static init`, sans parenthèses. Une propriété calculée à chaque lecture a un bloc `get` sous sa ligne de champ, et un bloc `set(value)` quand on peut l'écrire ; un champ dont on veut seulement restreindre l'écriture prend un `private set` seul. Aucun d'eux ne se trouve au niveau du fichier.</value>
     <comment>the explanation of invalid-member: the rule, why, and how to write what was meant</comment>
   </data>
+  <data name="invalid-loop" xml:space="preserve">
+    <value>Une boucle parcourt des valeurs : `for item in items`, `for (key, value) in prices`, et `while` répète tant que sa condition tient. Son en-tête n'a ni parenthèses ni `:`, et Race compte avec `range` : `for i in range(0, 10)` va de 0 inclus à 10 exclu, comme en Python. Il n'y a ni boucle en trois parties, ni `foreach`, ni `of`.</value>
+    <comment>the explanation of invalid-loop: the rule, why, and how to write what was meant</comment>
+  </data>
   <data name="internal-error" xml:space="preserve">
     <value>cartable s'est arrêté sur une exception : c'est un bug de cartable, jamais de votre code. Signalez-le sur &lt;https://github.com/kp2rn/racelang/issues&gt; avec la commande et le message.</value>
     <comment>the explanation of internal-error: the rule, why, and how to write what was meant</comment>

@@ -1,0 +1,7 @@
+// expect: invalid-import:ImportColon invalid-operator:RangeHabit
+// The habits of Rust: `::` in a `use` line, and a range written with `..`.
+use std::fs
+
+fn main()
+    for i in 0..3
+        print(i)
