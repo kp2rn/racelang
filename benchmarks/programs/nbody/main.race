@@ -1,0 +1,127 @@
+//! nbody of pyperformance (../pyperformance/bm_nbody), ported line by line: the N-body program of the
+//! Computer Language Benchmarks Game, contributed by Kevin Carson, modified by Tupteq, Fredrik
+//! Johansson and Daniel Nanz, under the licenses of ../pyperformance/COPYING and
+//! LICENSE-BENCHMARKS-GAME. A pair holds the positions of two bodies, since Race keeps one body in
+//! one place only.
+
+use std.env
+use std.time
+
+private const ITERATIONS is 100_000
+private const PI is 3.14159265358979323
+private const SOLAR_MASS is 4.0 * PI * PI
+private const DAYS_PER_YEAR is 365.24
+
+private struct Body
+    public position: float[3]
+    public velocity: float[3]
+    public mass: float
+
+/// The pairs of itertools.combinations(bodies, 2), as positions.
+private fn combinations(count: int): (int, int)[]
+    mut result: (int, int)[] is []
+    for x in range(count - 1)
+        for y in range(x + 1, count)
+            result.push((x, y))
+    return result
+
+private fn advance(dt: float, n: int, bodies: Body[], pairs: (int, int)[])
+    for _ in range(n)
+        for (a, b) in pairs
+            dx is bodies[a].position[0] - bodies[b].position[0]
+            dy is bodies[a].position[1] - bodies[b].position[1]
+            dz is bodies[a].position[2] - bodies[b].position[2]
+            mag is dt * ((dx * dx + dy * dy + dz * dz) ** (-1.5))
+            b1m is bodies[a].mass * mag
+            b2m is bodies[b].mass * mag
+            bodies[a].velocity[0] -= dx * b2m
+            bodies[a].velocity[1] -= dy * b2m
+            bodies[a].velocity[2] -= dz * b2m
+            bodies[b].velocity[0] += dx * b1m
+            bodies[b].velocity[1] += dy * b1m
+            bodies[b].velocity[2] += dz * b1m
+        for body in bodies
+            body.position[0] += dt * body.velocity[0]
+            body.position[1] += dt * body.velocity[1]
+            body.position[2] += dt * body.velocity[2]
+
+private fn report_energy(bodies: Body[], pairs: (int, int)[], e: float is 0.0): float
+    mut energy is e
+    for (a, b) in pairs
+        dx is bodies[a].position[0] - bodies[b].position[0]
+        dy is bodies[a].position[1] - bodies[b].position[1]
+        dz is bodies[a].position[2] - bodies[b].position[2]
+        energy -= (bodies[a].mass * bodies[b].mass) / ((dx * dx + dy * dy + dz * dz) ** 0.5)
+    for body in bodies
+        (vx, vy, vz) is (body.velocity[0], body.velocity[1], body.velocity[2])
+        energy += body.mass * (vx * vx + vy * vy + vz * vz) / 2.0
+    return energy
+
+private fn offset_momentum(reference: int, bodies: Body[])
+    mut px is 0.0
+    mut py is 0.0
+    mut pz is 0.0
+    for body in bodies
+        px -= body.velocity[0] * body.mass
+        py -= body.velocity[1] * body.mass
+        pz -= body.velocity[2] * body.mass
+    m is bodies[reference].mass
+    bodies[reference].velocity[0] = px / m
+    bodies[reference].velocity[1] = py / m
+    bodies[reference].velocity[2] = pz / m
+
+private fn bench_nbody(loops: int, reference: int, iterations: int, bodies: Body[], pairs: (int, int)[]): float
+    offset_momentum(reference, bodies)
+    start is time.now()
+    for _ in range(loops)
+        report_energy(bodies, pairs)
+        advance(0.01, iterations, bodies, pairs)
+        report_energy(bodies, pairs)
+    return start.elapsed().seconds
+
+private fn main()
+    runs is int.parse(env.args()[0]) else 1
+    mut bodies is [
+        Body([0.0, 0.0, 0.0], [0.0, 0.0, 0.0], SOLAR_MASS),
+        Body(
+            [4.84143144246472090e+00, -1.16032004402742839e+00, -1.03622044471123109e-01],
+            [
+                1.66007664274403694e-03 * DAYS_PER_YEAR,
+                7.69901118419740425e-03 * DAYS_PER_YEAR,
+                -6.90460016972063023e-05 * DAYS_PER_YEAR,
+            ],
+            9.54791938424326609e-04 * SOLAR_MASS,
+        ),
+        Body(
+            [8.34336671824457987e+00, 4.12479856412430479e+00, -4.03523417114321381e-01],
+            [
+                -2.76742510726862411e-03 * DAYS_PER_YEAR,
+                4.99852801234917238e-03 * DAYS_PER_YEAR,
+                2.30417297573763929e-05 * DAYS_PER_YEAR,
+            ],
+            2.85885980666130812e-04 * SOLAR_MASS,
+        ),
+        Body(
+            [1.28943695621391310e+01, -1.51111514016986312e+01, -2.23307578892655734e-01],
+            [
+                2.96460137564761618e-03 * DAYS_PER_YEAR,
+                2.37847173959480950e-03 * DAYS_PER_YEAR,
+                -2.96589568540237556e-05 * DAYS_PER_YEAR,
+            ],
+            4.36624404335156298e-05 * SOLAR_MASS,
+        ),
+        Body(
+            [1.53796971148509165e+01, -2.59193146099879641e+01, 1.79258772950371181e-01],
+            [
+                2.68067772490389322e-03 * DAYS_PER_YEAR,
+                1.62824170038242295e-03 * DAYS_PER_YEAR,
+                -9.51592254519715870e-05 * DAYS_PER_YEAR,
+            ],
+            5.15138902046611451e-05 * SOLAR_MASS,
+        ),
+    ]
+    pairs is combinations(bodies.length)
+    for _ in range(runs)
+        seconds is bench_nbody(1, 0, ITERATIONS, bodies, pairs)
+        eprint("loop {seconds}")
+    print("{report_energy(bodies, pairs):.9}")
