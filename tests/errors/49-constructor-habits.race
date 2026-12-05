@@ -1,4 +1,4 @@
-// expect: expected-declaration:WriteInit python-def:WriteInit expected-declaration:WriteInit expected-declaration expected-declaration unexpected-indentation
+// expect: invalid-member:WriteInit invalid-member:WriteInit invalid-member:WriteInit unexpected-token:ExpectedDeclaration unexpected-token:ExpectedDeclaration invalid-indentation:UnexpectedIndentation
 // Constructors of C#, Java and Python, and a modifier before what declares nothing.
 public class Dog
     public Dog(name: text)

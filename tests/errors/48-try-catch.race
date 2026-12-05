@@ -1,4 +1,4 @@
-// expect: try-catch try-catch try-catch
+// expect: invalid-error-handling:TryCatch invalid-error-handling:TryCatch invalid-error-handling:TryCatch
 // A C#, JavaScript and Python habit: a `try` block with `catch` or `except`.
 private fn sell(sku: text)
     try {

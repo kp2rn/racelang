@@ -65,7 +65,7 @@ internal static class Layout
                 var indentation = Indentation(token);
                 var width = indentation.Length;
                 if (indentation.Contains('\t'))
-                    Report(DiagnosticCatalog.TabIndentation, start - width, width, MessageId.TabIndentation);
+                    Report(DiagnosticCatalog.InvalidIndentation, start - width, width, MessageId.TabIndentation);
 
                 // Inside brackets, the line after a "=>" starts the block of a lambda. A line that is not deeper is read as
                 // its block too, with one error, unless it goes on with the bracket: the parser then reports the block.
@@ -104,7 +104,7 @@ internal static class Layout
                 if (startsBlock)
                 {
                     if (width <= blockBase)
-                        Report(DiagnosticCatalog.ExpectedBlock, previousEnd, 0, MessageId.ExpectedBlock);
+                        Report(DiagnosticCatalog.InvalidBlock, previousEnd, 0, MessageId.ExpectedBlock);
                     blockBase = Math.Min(blockBase, width - 1);
                     blocks.Push(new LambdaBlock(blockBase, brackets.Count, indents.Count, lineIndentation));
                     Add(NewLineToken);
@@ -116,7 +116,7 @@ internal static class Layout
                 {
                     if (width <= lineIndentation)
                         Report(
-                            DiagnosticCatalog.ContinuationIndentation,
+                            DiagnosticCatalog.InvalidIndentation,
                             start,
                             token.Text.Length,
                             MessageId.ContinuationIndentation,
@@ -144,7 +144,7 @@ internal static class Layout
                         Add(DedentToken);
                     }
                     if (width != indents.Peek())
-                        Report(DiagnosticCatalog.MisalignedDedent, start, token.Text.Length, MessageId.MisalignedDedent);
+                        Report(DiagnosticCatalog.InvalidIndentation, start, token.Text.Length, MessageId.MisalignedDedent);
                     lineIndentation = width;
                 }
                 physicalIndentation = width;
@@ -154,7 +154,7 @@ internal static class Layout
                 EndBlock();
             else if (IsCommaAfterBlock(i))
             {
-                Report(DiagnosticCatalog.CommaInLambdaBlock, start, token.Text.Length, MessageId.CommaInLambdaBlock);
+                Report(DiagnosticCatalog.InvalidLambda, start, token.Text.Length, MessageId.CommaInLambdaBlock);
                 EndBlock();
             }
             output.Add(token);

@@ -1,4 +1,4 @@
-// expect: set-without-get set-without-get
+// expect: invalid-member:SetWithoutGet invalid-member:SetWithoutGet
 // A `set` block without a `get` block: a property that is written and never read has no value to give back.
 public class Thermostat
     private celsius: float is 20.0

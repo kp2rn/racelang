@@ -41,15 +41,15 @@ internal sealed partial class Parser
                     && inner is { Kind: NamePattern or TypedPattern }
                     && inner.GetSlot(0) is GreenToken { Text: "_" }
                 )
-                    Report(DiagnosticCatalog.ErrorNeedsName, span, MessageId.ErrorNeedsName);
+                    Report(DiagnosticCatalog.InvalidPattern, span, MessageId.ErrorNeedsName);
                 return GreenFactory.WrappedPattern(keyword, inner);
             case IdentifierToken when Current.Text == "err" && AtTypedPattern():
                 // `err: OutOfStock` has no name: one error, and the type is read so that nothing is left behind.
-                Report(DiagnosticCatalog.ErrorNeedsName, CurrentSpan, MessageId.ErrorNeedsName);
+                Report(DiagnosticCatalog.InvalidPattern, CurrentSpan, MessageId.ErrorNeedsName);
                 return GreenFactory.TypedPattern(Eat(), Eat(), ParseValueType());
             case IdentifierToken when !declaringNames && Current.Text is "ok" or "err":
                 if (Current.Text == "err")
-                    Report(DiagnosticCatalog.ErrorNeedsName, CurrentSpan, MessageId.ErrorNeedsName);
+                    Report(DiagnosticCatalog.InvalidPattern, CurrentSpan, MessageId.ErrorNeedsName);
                 return GreenFactory.WrappedPattern(Eat(), null);
             case IdentifierToken when AtTypedPattern():
                 return GreenFactory.TypedPattern(Eat(), Eat(), ParseValueType());
@@ -87,7 +87,7 @@ internal sealed partial class Parser
                     return AtTypedPattern()
                         ? GreenFactory.TypedPattern(ExpectName(), Eat(), ParseValueType())
                         : GreenFactory.NamePattern(ExpectName());
-                Report(DiagnosticCatalog.ExpectedPattern, CurrentSpan, MessageId.ExpectedPattern, Describe("found", Current));
+                Report(DiagnosticCatalog.InvalidPattern, CurrentSpan, MessageId.ExpectedPattern, Describe("found", Current));
                 return GreenFactory.NamePattern(Missing(IdentifierToken));
         }
     }

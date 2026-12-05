@@ -1,17 +1,17 @@
-error[expected-token]: Expected a name, found `=>`.
- --> 35-lambda-parameters.race:4:34  4101
+error[unexpected-token]: Expected a name, found `=>`.
+ --> 35-lambda-parameters.race:4:34  3011
   |
 4 |     print([1, 2, 3] |> map(lambda => 1))
   |                                  ^
 
-error[expected-token]: Expected a name, found `=>`.
- --> 35-lambda-parameters.race:5:37  4101
+error[unexpected-token]: Expected a name, found `=>`.
+ --> 35-lambda-parameters.race:5:37  3011
   |
 5 |     print([1, 2, 3] |> map(lambda x, => x))
   |                                     ^
 
-error[expected-token]: Expected `=>`, found `is`.
- --> 35-lambda-parameters.race:6:37  4101
+error[unexpected-token]: Expected `=>`, found `is`.
+ --> 35-lambda-parameters.race:6:37  3011
   |
 6 |     print([1, 2, 3] |> map(lambda x is 1 => x))
   |                                     ^^

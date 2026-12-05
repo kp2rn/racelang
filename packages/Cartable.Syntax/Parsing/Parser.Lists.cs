@@ -113,24 +113,24 @@ internal sealed partial class Parser
         if (CurrentKind == ColonToken && Peek(1) == NewLineToken)
         {
             // A Python habit: `for n in range(3):`.
-            Report(DiagnosticCatalog.HeaderColon, CurrentSpan, MessageId.HeaderColon);
+            Report(DiagnosticCatalog.InvalidBlock, CurrentSpan, MessageId.HeaderColon);
             Skip();
         }
         else if (CurrentKind == OpenBraceToken)
         {
-            Report(DiagnosticCatalog.BracesBlock, CurrentSpan, MessageId.BracesBlock);
+            Report(DiagnosticCatalog.InvalidBlock, CurrentSpan, MessageId.BracesBlock);
             while (CurrentKind is not (NewLineToken or EndOfFileToken))
                 Skip();
         }
         else if (CurrentKind == EqualsToken)
-            Report(DiagnosticCatalog.EqualsInCondition, CurrentSpan, MessageId.EqualsInCondition);
+            Report(DiagnosticCatalog.InvalidOperator, CurrentSpan, MessageId.EqualsInCondition);
         var newLine = ExpectNewLine(header: true);
         // An error on the header line already explains a missing block.
         if (CurrentKind != IndentToken && diagnostics.Count > errors)
             return (newLine, Missing(IndentToken), null, Missing(DedentToken));
         if (CurrentKind != IndentToken)
         {
-            Report(DiagnosticCatalog.ExpectedBlock, new TextSpan(PreviousEnd(), 0), MessageId.ExpectedBlock);
+            Report(DiagnosticCatalog.InvalidBlock, new TextSpan(PreviousEnd(), 0), MessageId.ExpectedBlock);
             return (newLine, Missing(IndentToken), null, Missing(DedentToken));
         }
         using var nesting = Nest();
@@ -170,7 +170,7 @@ internal sealed partial class Parser
     {
         if (CurrentKind == IndentToken)
         {
-            Report(DiagnosticCatalog.UnexpectedIndentation, SpanOf(index + 1), MessageId.UnexpectedIndentation);
+            Report(DiagnosticCatalog.InvalidIndentation, SpanOf(index + 1), MessageId.UnexpectedIndentation);
             Skip();
             strayIndents++;
             return true;

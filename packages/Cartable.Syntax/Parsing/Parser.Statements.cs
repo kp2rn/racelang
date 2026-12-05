@@ -22,7 +22,7 @@ internal sealed partial class Parser
             case IdentifierToken when Current.Text is "let" or "var" && AtName(1):
                 return ParseVariable(head =>
                     (
-                        DiagnosticCatalog.LetAndVar,
+                        DiagnosticCatalog.InvalidDeclaration,
                         head.StartsWith("mut ", StringComparison.Ordinal) ? MessageId.LetOrVarMut : MessageId.LetOrVar
                     )
                 );
@@ -38,7 +38,7 @@ internal sealed partial class Parser
                 return ParseTryBlock();
             case ElseKeyword:
             {
-                Report(DiagnosticCatalog.ElseWithoutIf, CurrentSpan, MessageId.ElseWithoutIf);
+                Report(DiagnosticCatalog.InvalidIf, CurrentSpan, MessageId.ElseWithoutIf);
                 var incomplete = GreenFactory.IncompleteStatement(SkipRestOfLine());
                 SkipBlock();
                 return incomplete;
@@ -138,7 +138,7 @@ internal sealed partial class Parser
         {
             // A Python and JavaScript habit: `total: int = 0`.
             if (habit is null)
-                Report(DiagnosticCatalog.DeclareWithIs, CurrentSpan, MessageId.DeclareWithEquals, ("head", head));
+                Report(DiagnosticCatalog.InvalidDeclaration, CurrentSpan, MessageId.DeclareWithEquals, ("head", head));
             Skip();
             isKeyword = Missing(IsKeyword);
         }
@@ -167,7 +167,7 @@ internal sealed partial class Parser
         {
             if (CurrentKind == IdentifierToken)
             {
-                Report(DiagnosticCatalog.Elif, CurrentSpan, MessageId.Elif);
+                Report(DiagnosticCatalog.InvalidIf, CurrentSpan, MessageId.Elif);
                 Skip();
                 clauses.Add(GreenFactory.ElseClause(Missing(ElseKeyword), Missing(IfKeyword), ParseExpression(), ParseBlock()));
                 continue;
@@ -219,7 +219,7 @@ internal sealed partial class Parser
     // One error for the whole construct, whose lines are skipped.
     GreenNode ParseTryBlock()
     {
-        Report(DiagnosticCatalog.TryCatch, CurrentSpan, MessageId.TryCatch);
+        Report(DiagnosticCatalog.InvalidErrorHandling, CurrentSpan, MessageId.TryCatch);
         var incomplete = GreenFactory.IncompleteStatement(SkipRestOfLine());
         SkipBlockOrBraces();
         while (AtHandler(index))
@@ -294,7 +294,7 @@ internal sealed partial class Parser
         // be a pattern.
         if (Current is { Kind: IdentifierToken, Text: "case" } && StartsPattern(Peek(1)) && Peek(1) != OpenParenToken)
         {
-            Report(DiagnosticCatalog.ExpectedPattern, CurrentSpan, MessageId.PatternCase);
+            Report(DiagnosticCatalog.InvalidPattern, CurrentSpan, MessageId.PatternCase);
             return GreenFactory.MatchArm(
                 GreenFactory.NamePattern(Missing(IdentifierToken)),
                 null,
@@ -320,18 +320,18 @@ internal sealed partial class Parser
                 && char.IsUpper(first)
             )
                 Report(
-                    DiagnosticCatalog.ExpectedArrow,
+                    DiagnosticCatalog.InvalidPattern,
                     span,
                     MessageId.PatternNameFirst,
                     ("name", Current.Text),
                     ("type", type)
                 );
             else if (pattern.FullWidth > 0)
-                Report(DiagnosticCatalog.ExpectedArrow, span, MessageId.ExpectedArrow);
+                Report(DiagnosticCatalog.InvalidPattern, span, MessageId.ExpectedArrow);
             while (CurrentKind != FatArrowToken)
                 Skip();
         }
-        var arrow = Expect(FatArrowToken, DiagnosticCatalog.ExpectedArrow, MessageId.ExpectedArrow);
+        var arrow = Expect(FatArrowToken, DiagnosticCatalog.InvalidPattern, MessageId.ExpectedArrow);
         // After `=>`: return, break, continue, pass, an assignment or an expression (an `if` there is a conditional).
         var body = CurrentKind is ReturnKeyword or BreakKeyword or ContinueKeyword or PassKeyword
             ? ParseStatement()

@@ -1,5 +1,5 @@
 error[unclosed-bracket]: This `(` is never closed: add `)` at the end of the expression.
- --> 37-lambda-block-unclosed.race:4:28  3602
+ --> 37-lambda-block-unclosed.race:4:28  3009
   |
 4 |     totals is orders |> map(lambda order =>
   |                            ^

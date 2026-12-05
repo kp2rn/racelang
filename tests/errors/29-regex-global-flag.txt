@@ -1,5 +1,5 @@
-error[invalid-regex-flag]: Race has no `g` flag: the method says how many matches you want, `find` for the first and `find_all` for every one.
- --> 29-regex-global-flag.race:5:21  330C
+error[invalid-regex]: Race has no `g` flag: the method says how many matches you want, `find` for the first and `find_all` for every one.
+ --> 29-regex-global-flag.race:5:21  3004
   |
 5 |     codes is /\d{3}/g.find_all(line)
   |                     ^

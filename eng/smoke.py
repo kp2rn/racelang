@@ -71,7 +71,7 @@ def check(cartable: Path) -> list[str]:
     found += expect("--lang fr --help", run("--lang", "fr", "--help"), 0, resource("HelpCommands", "fr"))
     found += expect("CARTABLE_LANG=fr --help", run("--help", language="fr"), 0, resource("HelpCommands", "fr"))
     found += expect("an unknown command", run("--lang", "en", "build"), 2, "error[unknown-command]")
-    found += expect("explain", run("--lang", "en", "explain", "declare-with-is"), 0, "declare-with-is")
+    found += expect("explain", run("--lang", "en", "explain", "invalid-declaration"), 0, "invalid-declaration")
     with tempfile.TemporaryDirectory() as temporary:
         folder = Path(temporary)
         (folder / "ok.race").write_text("private fn main()\n    pass\n", encoding="utf-8", newline="\n")
@@ -80,7 +80,9 @@ def check(cartable: Path) -> list[str]:
         found += expect("fmt --check, not canonical", run("--lang", "en", "fmt", "--check", ".", folder=folder), 1)
         found += expect("fmt", run("--lang", "en", "fmt", ".", folder=folder), 0)
         (folder / "broken.race").write_text("private fn main()\n    x: int = 1\n", encoding="utf-8", newline="\n")
-        found += expect("fmt, an error", run("--lang", "en", "fmt", ".", folder=folder), 1, "error[declare-with-is]")
+        found += expect(
+            "fmt, an error", run("--lang", "en", "fmt", ".", folder=folder), 1, "error[invalid-declaration]"
+        )
     return found
 
 

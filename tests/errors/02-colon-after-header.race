@@ -1,4 +1,4 @@
-// expect: header-colon
+// expect: invalid-block:HeaderColon
 // A Python habit: a colon at the end of a block header.
 private fn main()
     for n in range(3):

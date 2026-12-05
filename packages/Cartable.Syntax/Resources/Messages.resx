@@ -40,79 +40,79 @@
   </data>
   <data name="FloatWithoutFraction" xml:space="preserve">
     <value>`{number}` needs a digit after the point: write `{number}0`.</value>
-    <comment>float-without-fraction: number</comment>
+    <comment>invalid-number: number</comment>
   </data>
   <data name="NumberSuffix" xml:space="preserve">
     <value>`{number}`: numbers have no suffix in Race. The type comes from the context, or from a conversion such as `10 as u8`.</value>
-    <comment>number-suffix: number</comment>
+    <comment>invalid-number: number</comment>
   </data>
   <data name="UnterminatedChar" xml:space="preserve">
     <value>This character has no closing `'`. A character is one letter between single quotes, such as `'a'`; text uses double quotes.</value>
-    <comment>unterminated-char</comment>
+    <comment>invalid-text</comment>
   </data>
   <data name="EmptyChar" xml:space="preserve">
     <value>`''` is empty: a character holds exactly one letter, such as `'a'`. Empty text is `""`.</value>
-    <comment>invalid-char</comment>
+    <comment>invalid-text</comment>
   </data>
   <data name="LongChar" xml:space="preserve">
     <value>`{char}` holds {count} characters, but a character holds exactly one. For text, use double quotes.</value>
-    <comment>invalid-char: char, count</comment>
+    <comment>invalid-text: char, count</comment>
   </data>
   <data name="InvalidUnicodeEscape" xml:space="preserve">
     <value>`\u'{...}'` holds the 1 to 6 hexadecimal digits of a Unicode character, such as `\u'{20AC}'` for €.</value>
-    <comment>invalid-escape</comment>
+    <comment>invalid-text</comment>
   </data>
   <data name="InvalidEscape" xml:space="preserve">
     <value>`{escape}` is not an escape. Escapes are `\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'` and `\u'{20AC}'`; literal braces are written `'{{'` and `'}}'`.</value>
-    <comment>invalid-escape: escape</comment>
+    <comment>invalid-text: escape</comment>
   </data>
   <data name="MultilineTextOpening" xml:space="preserve">
     <value>Nothing may follow an opening `"""` on its line, not even spaces: the text starts on the next line.</value>
-    <comment>multiline-text-opening</comment>
+    <comment>invalid-text</comment>
   </data>
   <data name="UnterminatedMultilineText" xml:space="preserve">
     <value>This text has no closing `"""`. End it with `"""` alone on a line.</value>
-    <comment>unterminated-text</comment>
+    <comment>invalid-text</comment>
   </data>
   <data name="UnterminatedText" xml:space="preserve">
     <value>This text has no closing `"` on its line. For text over several lines, use `"""`.</value>
-    <comment>unterminated-text</comment>
+    <comment>invalid-text</comment>
   </data>
   <data name="LoneBrace" xml:space="preserve">
     <value>A `'}'` in text must be doubled: write `'}}'`. A single `'}'` only closes a `'{...}'` hole.</value>
-    <comment>lone-brace</comment>
+    <comment>invalid-text</comment>
   </data>
   <data name="MultilineTextClosing" xml:space="preserve">
     <value>The closing `"""` must stand alone on its line: move it to the next line. Its indentation is removed from every line of the text.</value>
-    <comment>multiline-text-closing</comment>
+    <comment>invalid-text</comment>
   </data>
   <data name="MultilineTextIndentation" xml:space="preserve">
     <value>This line is indented less than the closing `"""`, whose indentation is removed from every line: indent it at least as much.</value>
-    <comment>multiline-text-indentation</comment>
+    <comment>invalid-text</comment>
   </data>
   <data name="PythonFormatSpec" xml:space="preserve">
     <value>`{spec}` is a Python format: Race takes the type from the value, so write `{fixed}`.</value>
-    <comment>invalid-format-spec: spec, fixed</comment>
+    <comment>invalid-text: spec, fixed</comment>
   </data>
   <data name="InvalidFormatSpec" xml:space="preserve">
     <value>`{spec}` is not a format. A format is [[fill]align][sign][#][0][width][.precision][type], such as `&gt;8`, `.2`, `08.3` or `02X`.</value>
-    <comment>invalid-format-spec: spec</comment>
+    <comment>invalid-text: spec</comment>
   </data>
   <data name="UnterminatedRegex" xml:space="preserve">
     <value>This regular expression has no closing `/` on its line: end it there, as in `/\d+/`. Write `\/` for a `/` inside it.</value>
-    <comment>unterminated-regex</comment>
+    <comment>invalid-regex</comment>
   </data>
   <data name="InvalidRegexFlag" xml:space="preserve">
     <value>`{flag}` is not a flag of a regular expression: Race knows `i` (ignore case), `m` (`^` and `$` at each line), `s` (`.` matches a line break) and `x` (spaces and comments), each once.</value>
-    <comment>invalid-regex-flag: flag</comment>
+    <comment>invalid-regex: flag</comment>
   </data>
   <data name="RegexGlobalFlag" xml:space="preserve">
     <value>Race has no `{flag}` flag: the method says how many matches you want, `find` for the first and `find_all` for every one.</value>
-    <comment>invalid-regex-flag: flag</comment>
+    <comment>invalid-regex: flag</comment>
   </data>
   <data name="UnclosedHole" xml:space="preserve">
     <value>This `'{'` starts a hole that is never closed: add `'}'` after the expression. To write a brace in text, double it: `'{{'`.</value>
-    <comment>unclosed-hole</comment>
+    <comment>invalid-text</comment>
   </data>
   <data name="NoSemicolon" xml:space="preserve">
     <value>Race has no `;`: a statement ends at the end of its line.</value>
@@ -144,15 +144,15 @@
   </data>
   <data name="TabIndentation" xml:space="preserve">
     <value>This line is indented with a tab: Race indents with spaces only, 4 per level.</value>
-    <comment>tab-indentation</comment>
+    <comment>invalid-indentation</comment>
   </data>
   <data name="ContinuationIndentation" xml:space="preserve">
     <value>A line that starts with `{token}` continues the line above, so it must be indented deeper than it.</value>
-    <comment>continuation-indentation: token</comment>
+    <comment>invalid-indentation: token</comment>
   </data>
   <data name="MisalignedDedent" xml:space="preserve">
     <value>This line does not line up with any enclosing block: give it the indentation of the block it belongs to.</value>
-    <comment>misaligned-dedent</comment>
+    <comment>invalid-indentation</comment>
   </data>
   <data name="UnclosedBracket" xml:space="preserve">
     <value>This `{open}` is never closed: add `{close}` at the end of the expression.</value>
@@ -160,19 +160,19 @@
   </data>
   <data name="Inheritance" xml:space="preserve">
     <value>{keyword, select, class {Race inherits with `extends`: `class {name} extends {parent}`.} interface {Race inherits with `extends`: `interface {name} extends {parent}`.} other {Only a class or an interface inherits: other types share behavior through interfaces, as in `{keyword} {name} implements {parent}`.}}</value>
-    <comment>inheritance: keyword (class, interface, struct, record, enum), name, parent</comment>
+    <comment>invalid-inheritance: keyword (class, interface, struct, record, enum), name, parent</comment>
   </data>
   <data name="PythonImport" xml:space="preserve">
     <value>Race imports with `use`: write `use python {module}` for a Python package. The standard library is under `std`, as in `use std.math`.</value>
-    <comment>python-import: module</comment>
+    <comment>invalid-import: module</comment>
   </data>
   <data name="PythonFromImport" xml:space="preserve">
     <value>Race imports with `use`: write `use python {module}.{name}` to take a name from a Python package. The standard library is under `std`, as in `use std.time.now`.</value>
-    <comment>python-import: module, name</comment>
+    <comment>invalid-import: module, name</comment>
   </data>
   <data name="PythonDef" xml:space="preserve">
     <value>Functions are declared with `fn`: write `fn {name}()`.</value>
-    <comment>python-def: name</comment>
+    <comment>invalid-function: name</comment>
   </data>
   <data name="CodeOutsideFunction" xml:space="preserve">
     <value>Statements belong inside a function: move this line into `fn main()`, which runs when the program starts.</value>
@@ -180,103 +180,103 @@
   </data>
   <data name="ExpectedDeclaration" xml:space="preserve">
     <value>Expected a declaration, found {found}. A file holds `use` lines, then declarations such as `fn main()`, `const LIMIT is 10` or `struct Point`.</value>
-    <comment>expected-declaration: found</comment>
+    <comment>unexpected-token: found</comment>
   </data>
   <data name="WriteInit" xml:space="preserve">
     <value>A constructor is an `init`: write `public init(...)`.</value>
-    <comment>expected-declaration, python-def</comment>
+    <comment>invalid-member</comment>
   </data>
   <data name="ExpectedType" xml:space="preserve">
     <value>Expected a type, found {found}: `int`, `text`, `Product`, `int[]`, `text?`...</value>
-    <comment>expected-type: found</comment>
+    <comment>unexpected-token: found</comment>
   </data>
   <data name="LetOrVarMut" xml:space="preserve">
     <value>Race declares a name without `{word}`: write `{head} is ...`.</value>
-    <comment>let-and-var: word, head</comment>
+    <comment>invalid-declaration: word, head</comment>
   </data>
   <data name="LetOrVar" xml:space="preserve">
     <value>Race declares a name without `{word}`: write `{head} is ...`, or `mut {head} is ...` for a name whose value changes.</value>
-    <comment>let-and-var: word, head</comment>
+    <comment>invalid-declaration: word, head</comment>
   </data>
   <data name="ElseWithoutIf" xml:space="preserve">
     <value>This `else` has no `if` just above it: line it up with the `if` it belongs to, or remove it.</value>
-    <comment>else-without-if</comment>
+    <comment>invalid-if</comment>
   </data>
   <data name="ErrorNeedsName" xml:space="preserve">
     <value>An `err` arm names the error: write `err e =&gt;`, or `err e: OutOfStock =&gt;` for one class.</value>
-    <comment>error-needs-name</comment>
+    <comment>invalid-pattern</comment>
   </data>
   <data name="DeclareWithEquals" xml:space="preserve">
     <value>Race declares a name with `is`, not `=`: write `{head} is ...`. `=` gives a new value to a name declared with `mut`.</value>
-    <comment>declare-with-is: head</comment>
+    <comment>invalid-declaration: head</comment>
   </data>
   <data name="Elif" xml:space="preserve">
     <value>Race writes `else if`, not `elif`.</value>
-    <comment>elif</comment>
+    <comment>invalid-if</comment>
   </data>
   <data name="ExpectedArrow" xml:space="preserve">
     <value>Expected `=&gt;` between the pattern and its value, as in `0 =&gt; "zero"`.</value>
-    <comment>expected-arrow</comment>
+    <comment>invalid-pattern</comment>
   </data>
   <data name="PatternNameFirst" xml:space="preserve">
     <value>A pattern that tests a type gives the name first: write `{name}: {type} =&gt;`.</value>
-    <comment>expected-arrow: name, type</comment>
+    <comment>invalid-pattern: name, type</comment>
   </data>
   <data name="PythonLambda" xml:space="preserve">
     <value>A Race lambda gives its value after `=&gt;`, not `:`: `lambda {parameter} =&gt; {parameter}.length`.</value>
-    <comment>python-lambda: parameter</comment>
+    <comment>invalid-lambda: parameter</comment>
   </data>
   <data name="ConditionalWithoutElse" xml:space="preserve">
     <value>A conditional value needs a value for when the condition is false: write `a if condition else b`.</value>
-    <comment>conditional-without-else</comment>
+    <comment>invalid-if</comment>
   </data>
   <data name="ConvertWithAs" xml:space="preserve">
     <value>Race converts a value with `as`: write `{value} as {type}`.</value>
-    <comment>convert-with-as: value is the converted value as written, type a built-in type such as float</comment>
+    <comment>invalid-call: value is the converted value as written, type a built-in type such as float</comment>
   </data>
   <data name="ResultArrow" xml:space="preserve">
     <value>Race writes the result type after `:`: `fn total(): int`.</value>
-    <comment>result-arrow</comment>
+    <comment>invalid-function</comment>
   </data>
   <data name="FunctionParentheses" xml:space="preserve">
     <value>A function lists its parameters in parentheses, even when it has none: `fn main()`.</value>
-    <comment>function-parentheses</comment>
+    <comment>invalid-function</comment>
   </data>
   <data name="ImportColon" xml:space="preserve">
     <value>Race imports with `.` only: `use std.fs`, `use std.time.'{now, Instant}'`.</value>
-    <comment>import-colon</comment>
+    <comment>invalid-import</comment>
   </data>
   <data name="LambdaKeyword" xml:space="preserve">
     <value>A lambda starts with `lambda`: `lambda x =&gt; x * 2`.</value>
-    <comment>lambda-keyword</comment>
+    <comment>invalid-lambda</comment>
   </data>
   <data name="Throw" xml:space="preserve">
     <value>Race leaves a function with an error through `fail`, not `{word}`: write `fail {error}`.</value>
-    <comment>throw: word, error</comment>
+    <comment>invalid-error-handling: word, error</comment>
   </data>
   <data name="TryCatch" xml:space="preserve">
     <value>Race has no `try` block: handle an error with `match` and `err e =&gt;`, or with `else`.</value>
-    <comment>try-catch</comment>
+    <comment>invalid-error-handling</comment>
   </data>
   <data name="CommaInLambdaBlock" xml:space="preserve">
     <value>The comma after a lambda's block starts the next line: put it under the block.</value>
-    <comment>comma-in-lambda-block</comment>
+    <comment>invalid-lambda</comment>
   </data>
   <data name="PropertyArrow" xml:space="preserve">
     <value>A property takes its value with `is`: `total: int is price * quantity`.</value>
-    <comment>property-arrow</comment>
+    <comment>invalid-declaration</comment>
   </data>
   <data name="UseWordOperator" xml:space="preserve">
     <value>Race writes `{word}`, not `{symbol}`.</value>
-    <comment>use-and, use-or: word, symbol</comment>
+    <comment>invalid-operator: word, symbol</comment>
   </data>
   <data name="UseNot" xml:space="preserve">
     <value>Race writes `not x`, not `!x`.</value>
-    <comment>use-not</comment>
+    <comment>invalid-operator</comment>
   </data>
   <data name="ComparisonChainDirection" xml:space="preserve">
     <value>A chain of comparisons goes one way: write `{chain} and {middle} {next} {right}`.</value>
-    <comment>comparison-chain-direction: the chain so far, its last operand, the operator that breaks it, its right operand</comment>
+    <comment>invalid-operator: the chain so far, its last operand, the operator that breaks it, its right operand</comment>
   </data>
   <data name="NestingTooDeep" xml:space="preserve">
     <value>This is nested more than {depth} deep: give a part of it a name, with a variable or a function.</value>
@@ -284,27 +284,27 @@
   </data>
   <data name="NamedArgumentEquals" xml:space="preserve">
     <value>Race names an argument with `:`, not `=`: write `{name}: ...`.</value>
-    <comment>named-argument-equals: name</comment>
+    <comment>invalid-call: name</comment>
   </data>
   <data name="FString" xml:space="preserve">
     <value>Every text is interpolated in Race: remove the `f` before the quote.</value>
-    <comment>f-string</comment>
+    <comment>invalid-text</comment>
   </data>
   <data name="ExpectedExpression" xml:space="preserve">
     <value>Expected an expression, found {found}: a value, a name, a call...</value>
-    <comment>expected-expression: found</comment>
+    <comment>unexpected-token: found</comment>
   </data>
   <data name="HoleShouldEnd" xml:space="preserve">
     <value>Unexpected {found}: the hole should end here.</value>
-    <comment>unexpected-token: found</comment>
+    <comment>invalid-text: found</comment>
   </data>
   <data name="ExpectedPattern" xml:space="preserve">
     <value>Expected a pattern, found {found}: a value such as `0` or `"GET"`, a name, `_`, a variant such as `Done(id)`, or `some v`.</value>
-    <comment>expected-pattern: found</comment>
+    <comment>invalid-pattern: found</comment>
   </data>
   <data name="PatternCase" xml:space="preserve">
     <value>An arm starts with its pattern, without `case`: write `0 =&gt; "zero"`.</value>
-    <comment>expected-pattern</comment>
+    <comment>invalid-pattern</comment>
   </data>
   <data name="MissingComma" xml:space="preserve">
     <value>Expected `,` between these two elements.</value>
@@ -312,27 +312,27 @@
   </data>
   <data name="HeaderColon" xml:space="preserve">
     <value>A block needs no `:` at the end of its first line: remove it, the indentation starts the block.</value>
-    <comment>header-colon</comment>
+    <comment>invalid-block</comment>
   </data>
   <data name="BracesBlock" xml:space="preserve">
     <value>Race blocks are indented, not put in braces: remove `'{'` and `'}'`, and indent the lines of the block by 4 spaces.</value>
-    <comment>braces-block</comment>
+    <comment>invalid-block</comment>
   </data>
   <data name="EqualsInCondition" xml:space="preserve">
     <value>`=` changes the value of a variable, in a statement of its own: to compare two values, write `==`.</value>
-    <comment>equals-in-condition</comment>
+    <comment>invalid-operator</comment>
   </data>
   <data name="ExpectedBlock" xml:space="preserve">
     <value>Expected an indented block after this line: indent the lines that belong to it by 4 spaces (write `pass` for an empty block).</value>
-    <comment>expected-block</comment>
+    <comment>invalid-block</comment>
   </data>
   <data name="UnexpectedIndentation" xml:space="preserve">
     <value>This line is indented, but the line above does not start a block: remove the indentation.</value>
-    <comment>unexpected-indentation</comment>
+    <comment>invalid-indentation</comment>
   </data>
   <data name="ExpectedToken" xml:space="preserve">
     <value>Expected {expected}, found {found}.</value>
-    <comment>expected-token: expected, found</comment>
+    <comment>unexpected-token: expected, found</comment>
   </data>
   <data name="ReservedWord" xml:space="preserve">
     <value>`{word}` is reserved for a later version of Race and cannot be a name: choose another one.</value>
@@ -348,43 +348,43 @@
   </data>
   <data name="ExtendsFirst" xml:space="preserve">
     <value>`extends` comes before `implements`: `class Dog extends Animal implements Pet`.</value>
-    <comment>unexpected-token</comment>
+    <comment>invalid-inheritance</comment>
   </data>
   <data name="StaticInitParentheses" xml:space="preserve">
     <value>`static init` runs once and takes no parentheses: write `static init`.</value>
-    <comment>unexpected-token</comment>
+    <comment>invalid-member</comment>
   </data>
   <data name="InitResult" xml:space="preserve">
     <value>`init` builds its own type and has no result: remove it, as in `public init(name: text)`.</value>
-    <comment>unexpected-token</comment>
+    <comment>invalid-member</comment>
   </data>
   <data name="ExpectedAccessor" xml:space="preserve">
     <value>Only `get` and `set` go under a property: remove this line, or indent it under the `get` or `set` it belongs to.</value>
-    <comment>unexpected-token</comment>
+    <comment>invalid-member</comment>
   </data>
   <data name="SetParameter" xml:space="preserve">
     <value>`set` names its value with one name and no type: write `set(value)`.</value>
-    <comment>unexpected-token</comment>
+    <comment>invalid-member</comment>
   </data>
   <data name="SetWithoutValue" xml:space="preserve">
     <value>A `set` block names its value: write `set(value)`.</value>
-    <comment>unexpected-token</comment>
+    <comment>invalid-member</comment>
   </data>
   <data name="GetParentheses" xml:space="preserve">
     <value>`get` takes no parentheses: write `get`.</value>
-    <comment>unexpected-token</comment>
+    <comment>invalid-member</comment>
   </data>
   <data name="AccessorArrow" xml:space="preserve">
     <value>`{keyword}` takes an indented block, not `=>`: write `{keyword}` and indent its lines.</value>
-    <comment>unexpected-token: keyword</comment>
+    <comment>invalid-member: keyword</comment>
   </data>
   <data name="GetWithoutBlock" xml:space="preserve">
     <value>`get` has a block: indent the lines that compute the value under it. A property without `get` is read already.</value>
-    <comment>expected-block</comment>
+    <comment>invalid-member</comment>
   </data>
   <data name="SetWithoutGet" xml:space="preserve">
     <value>A property with `set` also has a `get`, or is a field with `private set`.</value>
-    <comment>set-without-get</comment>
+    <comment>invalid-member</comment>
   </data>
   <data name="PhraseEndOfLine" xml:space="preserve">
     <value>the end of the line</value>

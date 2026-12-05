@@ -60,7 +60,7 @@ and publishes the table here, losing rows included.
 
 ```sh
 git clone https://github.com/kp2rn/racelang && cd racelang
-dotnet run --project apps/Cartable.Cli -- explain declare-with-is
+dotnet run --project apps/Cartable.Cli -- explain invalid-declaration
 dotnet run --project apps/Cartable.Cli -- fmt --check examples
 ```
 

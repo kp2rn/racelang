@@ -1,5 +1,5 @@
-error[conditional-without-else]: A conditional value needs a value for when the condition is false: write `a if condition else b`.
- --> 19-conditional-without-else.race:5:28  4202
+error[invalid-if]: A conditional value needs a value for when the condition is false: write `a if condition else b`.
+ --> 19-conditional-without-else.race:5:28  3020
   |
 5 |     label is "big" if n > 2
   |                            ^

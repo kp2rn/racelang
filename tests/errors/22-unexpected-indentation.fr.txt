@@ -1,5 +1,5 @@
-erreur[unexpected-indentation] : Cette ligne est indentée, mais la ligne du dessus n'ouvre pas de bloc : supprimez l'indentation.
- --> 22-unexpected-indentation.race:5:9  3503
+erreur[invalid-indentation] : Cette ligne est indentée, mais la ligne du dessus n'ouvre pas de bloc : supprimez l'indentation.
+ --> 22-unexpected-indentation.race:5:9  3007
   |
 5 |         print(n)
   |         ^^^^^

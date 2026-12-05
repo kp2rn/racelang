@@ -1,47 +1,47 @@
 erreur[reserved-word] : `base` est un mot-clé de Race et ne peut pas être un nom : choisissez-en un autre.
- --> 42-keyword-name.race:4:12  4305
+ --> 42-keyword-name.race:4:12  3012
   |
 4 |     public base: int
   |            ^^^^
 
 erreur[reserved-word] : `override` est un mot-clé de Race et ne peut pas être un nom : choisissez-en un autre.
- --> 42-keyword-name.race:6:16  4305
+ --> 42-keyword-name.race:6:16  3012
   |
 6 | private fn add(override: int)
   |                ^^^^^^^^
 
 erreur[reserved-word] : `partial` est un mot-clé de Race et ne peut pas être un nom : choisissez-en un autre.
- --> 42-keyword-name.race:7:5  4305
+ --> 42-keyword-name.race:7:5  3012
   |
 7 |     partial is 3
   |     ^^^^^^^
 
 erreur[reserved-word] : `sealed` est un mot-clé de Race et ne peut pas être un nom : choisissez-en un autre.
- --> 42-keyword-name.race:8:5  4305
+ --> 42-keyword-name.race:8:5  3012
   |
 8 |     sealed: int is 4
   |     ^^^^^^
 
 erreur[reserved-word] : `class` est un mot-clé de Race et ne peut pas être un nom : choisissez-en un autre.
- --> 42-keyword-name.race:9:5  4305
+ --> 42-keyword-name.race:9:5  3012
   |
 9 |     class is 5
   |     ^^^^^
 
 erreur[reserved-word] : `virtual` est un mot-clé de Race et ne peut pas être un nom : choisissez-en un autre.
-  --> 42-keyword-name.race:10:9  4305
+  --> 42-keyword-name.race:10:9  3012
    |
 10 |     mut virtual is 6
    |         ^^^^^^^
 
 erreur[reserved-word] : `abstract` est un mot-clé de Race et ne peut pas être un nom : choisissez-en un autre.
-  --> 42-keyword-name.race:11:9  4305
+  --> 42-keyword-name.race:11:9  3012
    |
 11 |     for abstract in xs
    |         ^^^^^^^^
 
 erreur[reserved-word] : `protected` est un mot-clé de Race et ne peut pas être un nom : choisissez-en un autre.
-  --> 42-keyword-name.race:12:15  4305
+  --> 42-keyword-name.race:12:15  3012
    |
 12 |         print(protected)
    |               ^^^^^^^^^

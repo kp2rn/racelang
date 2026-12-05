@@ -1,4 +1,4 @@
-// expect: python-def
+// expect: invalid-function:PythonDef
 // A Python habit: functions declared with `def`.
 def greet(name):
     print("Hello, {name}")

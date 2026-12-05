@@ -1,5 +1,5 @@
 error[nesting-too-deep]: This is nested more than 128 deep: give a part of it a name, with a variable or a function.
- --> 51-nesting-too-deep.race:3:148  4206
+ --> 51-nesting-too-deep.race:3:148  3013
   |
 3 | ...((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((a + b)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))...
   |                                                                          ^

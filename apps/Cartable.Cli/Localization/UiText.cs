@@ -185,14 +185,8 @@ internal enum UiText
     /// <summary>Cartable explain with a code that is not one: code.</summary>
     UnknownDiagnostic,
 
-    /// <summary>The status of a diagnostic in cartable explain: severity is error or warning, so that the words agree.</summary>
-    ExplainImplemented,
-
-    /// <summary>The status of a planned diagnostic: severity is error or warning, phase a phase of the roadmap such as P2.</summary>
-    ExplainPlanned,
-
-    /// <summary>The status of a removed diagnostic: severity is error or warning, version the release that removed it.</summary>
-    ExplainRemoved,
+    /// <summary>The severity of a diagnostic in cartable explain: severity is error or warning.</summary>
+    ExplainSeverity,
 
     /// <summary>The title of the code that gives the diagnostic.</summary>
     ExplainWrong,

@@ -1,5 +1,5 @@
-erreur[header-colon] : Un bloc n'a pas besoin de `:` à la fin de sa première ligne : supprimez-le, l'indentation ouvre le bloc.
- --> 02-colon-after-header.race:4:22  450C
+erreur[invalid-block] : Un bloc n'a pas besoin de `:` à la fin de sa première ligne : supprimez-le, l'indentation ouvre le bloc.
+ --> 02-colon-after-header.race:4:22  3008
   |
 4 |     for n in range(3):
   |                      ^

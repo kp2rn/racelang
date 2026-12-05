@@ -1,5 +1,5 @@
-erreur[expected-pattern] : Un motif est attendu, trouvé : `=>`. Par exemple une valeur comme `0` ou `"GET"`, un nom, `_`, une variante comme `Done(id)`, ou `some v`.
- --> 28-missing-pattern.race:6:9  4401
+erreur[invalid-pattern] : Un motif est attendu, trouvé : `=>`. Par exemple une valeur comme `0` ou `"GET"`, un nom, `_`, une variante comme `Done(id)`, ou `some v`.
+ --> 28-missing-pattern.race:6:9  3021
   |
 6 |         => print("no pattern")
   |         ^^

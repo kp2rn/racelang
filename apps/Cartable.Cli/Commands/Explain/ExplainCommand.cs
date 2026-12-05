@@ -8,7 +8,7 @@ namespace Cartable.Cli.Commands.Explain;
 
 /// <summary>
 /// <c>cartable explain &lt;diagnostic&gt;</c>: what a diagnostic means, why it is a problem and how to fix it, with an
-/// example. It takes a name, <c>declare-with-is</c>, or a code, <c>4501</c>, in any case.
+/// example. It takes a name, <c>invalid-declaration</c>, or a code, <c>3015</c>, in any case.
 /// </summary>
 internal static class ExplainCommand
 {
@@ -24,7 +24,7 @@ internal static class ExplainCommand
             if (result.GetValueOrDefault<string>() is { } value && DiagnosticCatalog.Find(value) is null)
                 CartableApp.AddError(
                     result,
-                    DiagnosticCatalog.UnknownDiagnostic,
+                    DiagnosticCatalog.InvalidCommandLine,
                     Ui.Text(UiText.UnknownDiagnostic, ("code", value))
                 );
         });
@@ -39,16 +39,10 @@ internal static class ExplainCommand
     static int Run(Terminal terminal, DiagnosticDescriptor entry)
     {
         var console = terminal.Out;
-        // A key, not a word: each language agrees its status with the severity.
+        // A key, not a word: each language names the severity in its own words.
         var severity = new MessageKey(entry.Severity == DiagnosticSeverity.Error ? "error" : "warning");
-        var status = entry.Status switch
-        {
-            DiagnosticStatus.Implemented => Ui.Text(UiText.ExplainImplemented, ("severity", severity)),
-            DiagnosticStatus.Planned => Ui.Text(UiText.ExplainPlanned, ("severity", severity), ("phase", entry.Phase)),
-            _ => Ui.Text(UiText.ExplainRemoved, ("severity", severity), ("version", entry.RemovedIn ?? "")),
-        };
         console.WriteParts((entry.Slug, Theme.Command), (Theme.CodeSeparator + entry.Code, Theme.Muted));
-        console.WriteParts((status, Theme.Muted));
+        console.WriteParts((Ui.Text(UiText.ExplainSeverity, ("severity", severity)), Theme.Muted));
         console.WriteLine();
         console.WriteParts((entry.Explain(), Theme.Plain));
         WriteExample(console, UiText.ExplainWrong, entry.Wrong);

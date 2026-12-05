@@ -32,8 +32,8 @@ public static class DiagnosticFormatter
 
     /// <summary>
     /// <code>
-    /// error[declare-with-is]: Race declares a name with `is`, not `=`: write `mut total is ...`. ...
-    ///  --> main.race:3:15  4501
+    /// error[invalid-declaration]: Race declares a name with `is`, not `=`: write `mut total is ...`. ...
+    ///  --> main.race:3:15  3015
     ///   |
     /// 3 |     mut total = 0
     ///   |               ^
@@ -115,8 +115,8 @@ public static class DiagnosticFormatter
     /// var source = "private fn main()\n    total: int = 0\n";
     /// var diagnostic = SyntaxTree.Parse(source).Diagnostics[0];
     /// Console.Write(DiagnosticFormatter.Format(diagnostic, source, "main.race", CultureInfo.GetCultureInfo("en")));
-    /// // error[declare-with-is]: Race declares a name with `is`, not `=`: write `total: int is ...`. ...
-    /// //  --> main.race:2:16  4501
+    /// // error[invalid-declaration]: Race declares a name with `is`, not `=`: write `total: int is ...`. ...
+    /// //  --> main.race:2:16  3015
     /// </code>
     /// </example>
     public static string Format(Diagnostic diagnostic, string text, string path, CultureInfo? culture = null) =>

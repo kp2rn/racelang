@@ -1,11 +1,11 @@
-erreur[set-without-get] : Une propriété avec `set` a aussi un `get`, ou est un champ avec `private set`.
- --> 45-set-without-get.race:7:9  4309
+erreur[invalid-member] : Une propriété avec `set` a aussi un `get`, ou est un champ avec `private set`.
+ --> 45-set-without-get.race:7:9  3025
   |
 7 |         set(value)
   |         ^^^
 
-erreur[set-without-get] : Une propriété avec `set` a aussi un `get`, ou est un champ avec `private set`.
-  --> 45-set-without-get.race:11:9  4309
+erreur[invalid-member] : Une propriété avec `set` a aussi un `get`, ou est un champ avec `private set`.
+  --> 45-set-without-get.race:11:9  3025
    |
 11 |         set(value)
    |         ^^^

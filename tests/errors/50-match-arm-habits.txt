@@ -1,29 +1,29 @@
-error[expected-arrow]: A pattern that tests a type gives the name first: write `c: Circle =>`.
- --> 50-match-arm-habits.race:5:15  4402
+error[invalid-pattern]: A pattern that tests a type gives the name first: write `c: Circle =>`.
+ --> 50-match-arm-habits.race:5:15  3021
   |
 5 |         Circle c => c.radius
   |               ^
 
-error[expected-arrow]: Expected `=>` between the pattern and its value, as in `0 => "zero"`.
- --> 50-match-arm-habits.race:6:20  4402
+error[invalid-pattern]: Expected `=>` between the pattern and its value, as in `0 => "zero"`.
+ --> 50-match-arm-habits.race:6:20  3021
   |
 6 |         err Failure e => 0.0
   |                    ^
 
-error[expected-arrow]: Expected `=>` between the pattern and its value, as in `0 => "zero"`.
- --> 50-match-arm-habits.race:7:18  4402
+error[invalid-pattern]: Expected `=>` between the pattern and its value, as in `0 => "zero"`.
+ --> 50-match-arm-habits.race:7:18  3021
   |
 7 |         s: Square else return => s.side
   |                  ^
 
-error[expected-pattern]: An arm starts with its pattern, without `case`: write `0 => "zero"`.
- --> 50-match-arm-habits.race:8:9  4401
+error[invalid-pattern]: An arm starts with its pattern, without `case`: write `0 => "zero"`.
+ --> 50-match-arm-habits.race:8:9  3021
   |
 8 |         case Triangle(h):
   |         ^^^^
 
-error[expected-pattern]: Expected a pattern, found `)`: a value such as `0` or `"GET"`, a name, `_`, a variant such as `Done(id)`, or `some v`.
-  --> 50-match-arm-habits.race:10:12  4401
+error[invalid-pattern]: Expected a pattern, found `)`: a value such as `0` or `"GET"`, a name, `_`, a variant such as `Done(id)`, or `some v`.
+  --> 50-match-arm-habits.race:10:12  3021
    |
 10 |         (h,) => h
    |            ^

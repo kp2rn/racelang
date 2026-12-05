@@ -1,4 +1,4 @@
-// expect: python-import python-import
+// expect: invalid-import:PythonImport invalid-import:PythonFromImport
 // A Python habit: `import` and `from ... import`.
 import math
 from collections import Counter

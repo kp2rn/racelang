@@ -1,4 +1,4 @@
-// expect: import-colon import-colon
+// expect: invalid-import:ImportColon invalid-import:ImportColon
 // A habit from earlier Race: `:` picks names of a module; Race imports with `.` only.
 use std:fs
 use std.time:{now, Instant}

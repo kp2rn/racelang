@@ -1,29 +1,29 @@
-erreur[unexpected-token] : `static init` s'exécute une seule fois et n'a pas de parenthèses : écrivez `static init`.
- --> 44-init-mistakes.race:4:16  4102
+erreur[invalid-member] : `static init` s'exécute une seule fois et n'a pas de parenthèses : écrivez `static init`.
+ --> 44-init-mistakes.race:4:16  3025
   |
 4 |     static init()
   |                ^
 
-erreur[unexpected-token] : `init` construit son propre type et n'a pas de résultat : supprimez-le, comme dans `public init(name: text)`.
- --> 44-init-mistakes.race:7:28  4102
+erreur[invalid-member] : `init` construit son propre type et n'a pas de résultat : supprimez-le, comme dans `public init(name: text)`.
+ --> 44-init-mistakes.race:7:28  3025
   |
 7 |     public init(name: text): Dog
   |                            ^
 
-erreur[expected-block] : Un bloc indenté est attendu après cette ligne : indentez de 4 espaces les lignes qui en font partie (écrivez `pass` pour un bloc vide).
-  --> 44-init-mistakes.race:10:29  3504
+erreur[invalid-block] : Un bloc indenté est attendu après cette ligne : indentez de 4 espaces les lignes qui en font partie (écrivez `pass` pour un bloc vide).
+  --> 44-init-mistakes.race:10:29  3008
    |
 10 |     public init(breed: text)
    |                             ^
 
-erreur[header-colon] : Un bloc n'a pas besoin de `:` à la fin de sa première ligne : supprimez-le, l'indentation ouvre le bloc.
-  --> 44-init-mistakes.race:14:16  450C
+erreur[invalid-block] : Un bloc n'a pas besoin de `:` à la fin de sa première ligne : supprimez-le, l'indentation ouvre le bloc.
+  --> 44-init-mistakes.race:14:16  3008
    |
 14 |     static init:
    |                ^
 
-erreur[unexpected-token] : `static init` s'exécute une seule fois et n'a pas de parenthèses : écrivez `static init`.
-  --> 44-init-mistakes.race:17:16  4102
+erreur[invalid-member] : `static init` s'exécute une seule fois et n'a pas de parenthèses : écrivez `static init`.
+  --> 44-init-mistakes.race:17:16  3025
    |
 17 |     static init(size: int)
    |                ^

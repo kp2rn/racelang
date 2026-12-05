@@ -1,5 +1,5 @@
-error[error-needs-name]: An `err` arm names the error: write `err e =>`, or `err e: OutOfStock =>` for one class.
- --> 40-error-needs-name.race:6:9  4404
+error[invalid-pattern]: An `err` arm names the error: write `err e =>`, or `err e: OutOfStock =>` for one class.
+ --> 40-error-needs-name.race:6:9  3021
   |
 6 |         err => print("failed")
   |         ^^^

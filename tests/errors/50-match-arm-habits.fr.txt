@@ -1,29 +1,29 @@
-erreur[expected-arrow] : Un motif qui teste un type donne d'abord le nom : écrivez `c: Circle =>`.
- --> 50-match-arm-habits.race:5:15  4402
+erreur[invalid-pattern] : Un motif qui teste un type donne d'abord le nom : écrivez `c: Circle =>`.
+ --> 50-match-arm-habits.race:5:15  3021
   |
 5 |         Circle c => c.radius
   |               ^
 
-erreur[expected-arrow] : `=>` est attendu entre le motif et sa valeur, comme dans `0 => "zero"`.
- --> 50-match-arm-habits.race:6:20  4402
+erreur[invalid-pattern] : `=>` est attendu entre le motif et sa valeur, comme dans `0 => "zero"`.
+ --> 50-match-arm-habits.race:6:20  3021
   |
 6 |         err Failure e => 0.0
   |                    ^
 
-erreur[expected-arrow] : `=>` est attendu entre le motif et sa valeur, comme dans `0 => "zero"`.
- --> 50-match-arm-habits.race:7:18  4402
+erreur[invalid-pattern] : `=>` est attendu entre le motif et sa valeur, comme dans `0 => "zero"`.
+ --> 50-match-arm-habits.race:7:18  3021
   |
 7 |         s: Square else return => s.side
   |                  ^
 
-erreur[expected-pattern] : Une branche commence par son motif, sans `case` : écrivez `0 => "zero"`.
- --> 50-match-arm-habits.race:8:9  4401
+erreur[invalid-pattern] : Une branche commence par son motif, sans `case` : écrivez `0 => "zero"`.
+ --> 50-match-arm-habits.race:8:9  3021
   |
 8 |         case Triangle(h):
   |         ^^^^
 
-erreur[expected-pattern] : Un motif est attendu, trouvé : `)`. Par exemple une valeur comme `0` ou `"GET"`, un nom, `_`, une variante comme `Done(id)`, ou `some v`.
-  --> 50-match-arm-habits.race:10:12  4401
+erreur[invalid-pattern] : Un motif est attendu, trouvé : `)`. Par exemple une valeur comme `0` ou `"GET"`, un nom, `_`, une variante comme `Done(id)`, ou `some v`.
+  --> 50-match-arm-habits.race:10:12  3021
    |
 10 |         (h,) => h
    |            ^

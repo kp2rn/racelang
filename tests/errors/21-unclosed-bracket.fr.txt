@@ -1,5 +1,5 @@
 erreur[unclosed-bracket] : Ce `(` n'est jamais refermé : ajoutez `)` à la fin de l'expression.
- --> 21-unclosed-bracket.race:4:17  3602
+ --> 21-unclosed-bracket.race:4:17  3009
   |
 4 |     total is sum([1, 2, 3]
   |                 ^

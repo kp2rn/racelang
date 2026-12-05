@@ -1,4 +1,4 @@
-// expect: inheritance inheritance inheritance
+// expect: invalid-inheritance:Inheritance invalid-inheritance:Inheritance invalid-inheritance:Inheritance
 // A C# habit: the parent after a colon. Structs, records and enums share behavior through interfaces.
 private class Dog : Animal
     pass

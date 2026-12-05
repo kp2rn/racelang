@@ -17,20 +17,16 @@ public sealed class DiagnosticReferenceTests
     // The words of the document; the rest comes from the catalog and Explanations.resx.
     static readonly Labels Words = new(
         "Diagnostics",
-        "Every error and warning of Cartable has a name that never changes, such as `declare-with-is`, which the "
-            + "output shows, `error[declare-with-is]`, and a code of four hexadecimal digits that files it, such as "
-            + "`4501`: category, subcategory and number. `cartable explain` takes either and shows the explanation "
-            + "in your language; links to this page use the name. A planned entry belongs to a later phase: Cartable "
-            + "does not report it yet. A category without entries keeps its digit for its phase.",
-        ["Category", "Name", "Phase", "Entries"],
+        "Every error and warning of Cartable is an entry of this page: a rule of Race, with a name such as "
+            + "`invalid-declaration`, which the output shows, `error[invalid-declaration]`, and a code such as `3015`: "
+            + "the digit of its category, then a number. `cartable explain` takes either and shows the explanation in "
+            + "your language; links to this page use the name. A category without entries keeps its digit for the work "
+            + "that will fill it.",
+        ["Category", "Name", "Entries"],
         "Code",
         "Severity",
-        "Status",
         "error",
         "warning",
-        "implemented",
-        "planned",
-        "removed in",
         "Wrong:",
         "Right:"
     );
@@ -53,22 +49,15 @@ public sealed class DiagnosticReferenceTests
         foreach (var category in DiagnosticCatalog.Categories)
         {
             var count = DiagnosticCatalog.All.Count(entry => entry.Category == category);
-            text.Append(
-                CultureInfo.InvariantCulture,
-                $"| `{category.Code}` | {category.Name(culture)} | {category.Phase} | {count} |\n"
-            );
+            text.Append(CultureInfo.InvariantCulture, $"| `{category.Code}` | {category.Name(culture)} | {count} |\n");
         }
 
-        // The entries are in the order of their codes, so their categories and subcategories are too.
+        // The entries are in the order of their codes, so their categories are too.
         foreach (var category in DiagnosticCatalog.All.GroupBy(entry => entry.Category))
         {
             text.Append(CultureInfo.InvariantCulture, $"\n## {category.Key.Code} {category.Key.Name(culture)}\n");
-            foreach (var subcategory in category.GroupBy(entry => entry.Subcategory))
-            {
-                text.Append(CultureInfo.InvariantCulture, $"\n### {subcategory.Key.Code} {subcategory.Key.Name(culture)}\n");
-                foreach (var entry in subcategory)
-                    WriteEntry(text, entry, culture, words);
-            }
+            foreach (var entry in category)
+                WriteEntry(text, entry, culture, words);
         }
         return text.ToString();
     }
@@ -76,19 +65,9 @@ public sealed class DiagnosticReferenceTests
     static void WriteEntry(StringBuilder text, DiagnosticDescriptor entry, CultureInfo culture, Labels words)
     {
         var severity = entry.Severity == DiagnosticSeverity.Error ? words.Error : words.Warning;
-        var status = entry.Status switch
-        {
-            DiagnosticStatus.Implemented => words.Implemented,
-            DiagnosticStatus.Planned => words.Planned,
-            _ => $"{words.RemovedIn} {entry.RemovedIn}",
-        };
-        // The heading is the slug alone, so that links to it survive a new code.
-        text.Append(CultureInfo.InvariantCulture, $"\n#### `{entry.Slug}`\n\n");
-        text.Append(
-            CultureInfo.InvariantCulture,
-            $"{words.CodeTitle}: `{entry.Code}`. {words.SeverityTitle}: {severity}. "
-                + $"{words.StatusTitle}: {status} ({entry.Phase}).\n\n"
-        );
+        // The heading is the slug alone, so that links to it never depend on the code.
+        text.Append(CultureInfo.InvariantCulture, $"\n### `{entry.Slug}`\n\n");
+        text.Append(CultureInfo.InvariantCulture, $"{words.CodeTitle}: `{entry.Code}`. {words.SeverityTitle}: {severity}.\n\n");
         Paragraph(text, entry.Explain(culture));
         var language = entry.Category.Slug == "command-line" ? "sh" : "race";
         foreach (var (title, code) in new[] { (words.Wrong, entry.Wrong), (words.Right, entry.Right) })
@@ -119,12 +98,8 @@ public sealed class DiagnosticReferenceTests
         string[] Columns,
         string CodeTitle,
         string SeverityTitle,
-        string StatusTitle,
         string Error,
         string Warning,
-        string Implemented,
-        string Planned,
-        string RemovedIn,
         string Wrong,
         string Right
     );

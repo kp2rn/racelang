@@ -1,23 +1,23 @@
-erreur[comma-in-lambda-block] : La virgule qui suit le bloc d'une lambda commence la ligne suivante : placez-la sous le bloc.
- --> 39-lambda-block-comma.race:6:21  4204
+erreur[invalid-lambda] : La virgule qui suit le bloc d'une lambda commence la ligne suivante : placez-la sous le bloc.
+ --> 39-lambda-block-comma.race:6:21  3017
   |
 6 |             return x,
   |                     ^
 
-erreur[comma-in-lambda-block] : La virgule qui suit le bloc d'une lambda commence la ligne suivante : placez-la sous le bloc.
- --> 39-lambda-block-comma.race:8:21  4204
+erreur[invalid-lambda] : La virgule qui suit le bloc d'une lambda commence la ligne suivante : placez-la sous le bloc.
+ --> 39-lambda-block-comma.race:8:21  3017
   |
 8 |             return y,
   |                     ^
 
-erreur[comma-in-lambda-block] : La virgule qui suit le bloc d'une lambda commence la ligne suivante : placez-la sous le bloc.
-  --> 39-lambda-block-comma.race:11:17  4204
+erreur[invalid-lambda] : La virgule qui suit le bloc d'une lambda commence la ligne suivante : placez-la sous le bloc.
+  --> 39-lambda-block-comma.race:11:17  3017
    |
 11 |         return x,
    |                 ^
 
-erreur[comma-in-lambda-block] : La virgule qui suit le bloc d'une lambda commence la ligne suivante : placez-la sous le bloc.
-  --> 39-lambda-block-comma.race:15:21  4204
+erreur[invalid-lambda] : La virgule qui suit le bloc d'une lambda commence la ligne suivante : placez-la sous le bloc.
+  --> 39-lambda-block-comma.race:15:21  3017
    |
 15 |             return x, // the comma ends two blocks
    |                     ^

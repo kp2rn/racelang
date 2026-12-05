@@ -32,9 +32,9 @@ accept a change:
 
 Adding a case is adding a file: a `.race` file in `errors/`, `syntax/` or `format/`, then `just update-expected`
 writes its expected output beside it. A case of `errors/` starts with a line that a person writes, such as
-`// expect: declare-with-is`: the slugs of the errors it must give, in order, each with its message where the slug
-also has a generic one, as in `unexpected-token:ExtendsFirst`. The test checks them, and `just update-expected` never
-changes that line.
+`// expect: invalid-declaration:DeclareWithEquals`: the slugs of the errors it must give, in order, each with its
+message where its entry holds several, as in `invalid-inheritance:ExtendsFirst`. The test checks them, and
+`just update-expected` never changes that line.
 
 ## Teaching errors
 

@@ -1,4 +1,4 @@
-// expect: elif
+// expect: invalid-if:Elif
 // A Python habit: `elif`.
 private fn sign(n: int): text
     if n < 0

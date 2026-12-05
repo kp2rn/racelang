@@ -66,7 +66,7 @@ internal sealed partial class Parser
         if (CurrentKind == DotToken)
             return Eat();
         if (!reported)
-            Report(DiagnosticCatalog.ImportColon, CurrentSpan, MessageId.ImportColon);
+            Report(DiagnosticCatalog.InvalidImport, CurrentSpan, MessageId.ImportColon);
         reported = true;
         Skip();
         return Missing(DotToken);
@@ -198,7 +198,7 @@ internal sealed partial class Parser
                 // The parent comes first: after the interfaces, it is reported once and skipped.
                 if (CurrentKind == ExtendsKeyword && extends is null)
                 {
-                    Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.ExtendsFirst);
+                    Report(DiagnosticCatalog.InvalidInheritance, CurrentSpan, MessageId.ExtendsFirst);
                     while (CurrentKind is not (NewLineToken or EndOfFileToken))
                         Skip();
                 }
@@ -244,11 +244,11 @@ internal sealed partial class Parser
     {
         var init = Eat();
         if (isStatic && CurrentKind == OpenParenToken)
-            Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.StaticInitParentheses);
+            Report(DiagnosticCatalog.InvalidMember, CurrentSpan, MessageId.StaticInitParentheses);
         var parameters = CurrentKind == OpenParenToken ? ParseParameterList() : null;
         if (CurrentKind == ColonToken && Peek(1) != NewLineToken || CurrentKind == ArrowToken)
         {
-            Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.InitResult);
+            Report(DiagnosticCatalog.InvalidMember, CurrentSpan, MessageId.InitResult);
             while (CurrentKind is not (BangToken or NewLineToken or EndOfFileToken))
                 Skip();
         }
@@ -267,7 +267,7 @@ internal sealed partial class Parser
         while (TokenAt(last + 1).Kind == DotToken && TokenAt(last + 2).Kind == IdentifierToken)
             last += 2;
         Report(
-            DiagnosticCatalog.Inheritance,
+            DiagnosticCatalog.InvalidInheritance,
             CurrentSpan,
             MessageId.Inheritance,
             MessageArgument.Key("keyword", keyword.Text),
@@ -308,19 +308,19 @@ internal sealed partial class Parser
             var module = TokenAt(index + 1).Text;
             if (Current.Text == "from" && AtName(3))
                 Report(
-                    DiagnosticCatalog.PythonImport,
+                    DiagnosticCatalog.InvalidImport,
                     CurrentSpan,
                     MessageId.PythonFromImport,
                     ("module", module),
                     ("name", TokenAt(index + 3).Text)
                 );
             else
-                Report(DiagnosticCatalog.PythonImport, CurrentSpan, MessageId.PythonImport, ("module", module));
+                Report(DiagnosticCatalog.InvalidImport, CurrentSpan, MessageId.PythonImport, ("module", module));
         }
         else if (Current is { Kind: IdentifierToken, Text: "def" } && AtName(1) && Peek(2) == OpenParenToken)
             ReportPythonDef();
         else if (AtOtherConstructor())
-            Report(DiagnosticCatalog.ExpectedDeclaration, CurrentSpan, MessageId.WriteInit);
+            Report(DiagnosticCatalog.InvalidMember, CurrentSpan, MessageId.WriteInit);
         else if (
             !hasModifiers
             && (
@@ -346,21 +346,16 @@ internal sealed partial class Parser
             strayCodeReported = true;
         }
         else
-            Report(
-                DiagnosticCatalog.ExpectedDeclaration,
-                CurrentSpan,
-                MessageId.ExpectedDeclaration,
-                Describe("found", Current)
-            );
+            Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.ExpectedDeclaration, Describe("found", Current));
     }
 
     // A Python habit: `def greet(name):`, at the top of a file or inside a function. `__init__` is no Race name.
     void ReportPythonDef()
     {
         if (TokenAt(index + 1).Text == "__init__")
-            Report(DiagnosticCatalog.PythonDef, CurrentSpan, MessageId.WriteInit);
+            Report(DiagnosticCatalog.InvalidMember, CurrentSpan, MessageId.WriteInit);
         else
-            Report(DiagnosticCatalog.PythonDef, CurrentSpan, MessageId.PythonDef, ("name", TokenAt(index + 1).Text));
+            Report(DiagnosticCatalog.InvalidFunction, CurrentSpan, MessageId.PythonDef, ("name", TokenAt(index + 1).Text));
     }
 
     GreenNode ParseFunction(GreenNode? modifiers, bool isAbstract)
@@ -393,7 +388,7 @@ internal sealed partial class Parser
     {
         if (CurrentKind == OpenParenToken)
             return ParseParameterList();
-        Report(DiagnosticCatalog.FunctionParentheses, new TextSpan(PreviousEnd(), 0), MessageId.FunctionParentheses);
+        Report(DiagnosticCatalog.InvalidFunction, new TextSpan(PreviousEnd(), 0), MessageId.FunctionParentheses);
         return GreenFactory.ParameterList(Missing(OpenParenToken), List([]), Missing(CloseParenToken));
     }
 
@@ -405,7 +400,7 @@ internal sealed partial class Parser
             return GreenFactory.ReturnClause(Eat(), parseType());
         if (CurrentKind != ArrowToken)
             return null;
-        Report(DiagnosticCatalog.ResultArrow, CurrentSpan, MessageId.ResultArrow);
+        Report(DiagnosticCatalog.InvalidFunction, CurrentSpan, MessageId.ResultArrow);
         Skip();
         return GreenFactory.ReturnClause(Missing(ColonToken), parseType());
     }
@@ -419,7 +414,7 @@ internal sealed partial class Parser
         if (CurrentKind == FatArrowToken)
         {
             // The old `total: int => e` is reported once, then read as `is`, so that the value is still read.
-            Report(DiagnosticCatalog.PropertyArrow, CurrentSpan, MessageId.PropertyArrow);
+            Report(DiagnosticCatalog.InvalidDeclaration, CurrentSpan, MessageId.PropertyArrow);
             Skip();
             return ParseFieldValue(modifiers, name, type, Missing(IsKeyword));
         }
@@ -487,7 +482,7 @@ internal sealed partial class Parser
             return accessor;
         });
         if (!hasGet && setBlock is { } span && !broken)
-            Report(DiagnosticCatalog.SetWithoutGet, span, MessageId.SetWithoutGet);
+            Report(DiagnosticCatalog.InvalidMember, span, MessageId.SetWithoutGet);
         return GreenFactory.AccessorBlock(indent, accessors, dedent);
     }
 
@@ -510,7 +505,7 @@ internal sealed partial class Parser
         if (!AtAccessor(index))
         {
             keywordSpan = CurrentSpan;
-            Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.ExpectedAccessor);
+            Report(DiagnosticCatalog.InvalidMember, CurrentSpan, MessageId.ExpectedAccessor);
             return GreenFactory.AccessorDeclaration(null, Missing(IdentifierToken), null, null, SkipLineAndBlock());
         }
         var modifiers = new List<GreenElement>();
@@ -528,11 +523,7 @@ internal sealed partial class Parser
                 Peek(1) == IdentifierToken
                 && (Peek(2) == CloseParenToken || Peek(2) == CommaToken && Peek(3) == CloseParenToken);
             if (!isSet || !simple)
-                Report(
-                    DiagnosticCatalog.UnexpectedToken,
-                    CurrentSpan,
-                    isSet ? MessageId.SetParameter : MessageId.GetParentheses
-                );
+                Report(DiagnosticCatalog.InvalidMember, CurrentSpan, isSet ? MessageId.SetParameter : MessageId.GetParentheses);
             value = ParseParameterList();
         }
         var atBlock =
@@ -543,7 +534,7 @@ internal sealed partial class Parser
         if (!atBlock && CurrentKind is not (NewLineToken or EndOfFileToken))
         {
             if (diagnostics.Count == errors && CurrentKind == FatArrowToken)
-                Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.AccessorArrow, ("keyword", keyword.Text));
+                Report(DiagnosticCatalog.InvalidMember, CurrentSpan, MessageId.AccessorArrow, ("keyword", keyword.Text));
             else if (diagnostics.Count == errors)
                 Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.LineShouldEnd, Describe("found", Current));
             return GreenFactory.AccessorDeclaration(List(modifiers), keyword, value, null, SkipLineAndBlock());
@@ -551,7 +542,7 @@ internal sealed partial class Parser
         broken = diagnostics.Count > errors || CurrentKind is ColonToken or OpenBraceToken;
         if (isSet && value is null && atBlock)
         {
-            Report(DiagnosticCatalog.UnexpectedToken, keywordSpan, MessageId.SetWithoutValue);
+            Report(DiagnosticCatalog.InvalidMember, keywordSpan, MessageId.SetWithoutValue);
             broken = true;
         }
         // A `set(value)` without its block gets the one error of every block.
@@ -560,7 +551,7 @@ internal sealed partial class Parser
         // `get` has a block everywhere: a property without `get` is read already.
         if (!isSet && diagnostics.Count == errors)
         {
-            Report(DiagnosticCatalog.ExpectedBlock, keywordSpan, MessageId.GetWithoutBlock);
+            Report(DiagnosticCatalog.InvalidMember, keywordSpan, MessageId.GetWithoutBlock);
             broken = true;
         }
         return GreenFactory.AccessorDeclaration(List(modifiers), keyword, value, null, ExpectNewLine());

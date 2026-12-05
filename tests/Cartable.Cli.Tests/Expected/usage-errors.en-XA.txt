@@ -28,34 +28,34 @@ $ cartable build
 exit 2
 --- stdout
 --- stderr
-éŕŕöŕ[unknown-command]··: 'build' îš ñöt à çàŕtàblé çömmàñd.···········  1101
+éŕŕöŕ[invalid-command-line]··: 'build' îš ñöt à çàŕtàblé çömmàñd.···········  1001
 Rüñ cartable --help tö šéé whàt ît àççéptš.·········
 
 $ cartable fmt --fix
 exit 2
 --- stdout
 --- stderr
-éŕŕöŕ[unknown-option]··: Üñkñöwñ öptîöñ '--fix'.·······  1102
+éŕŕöŕ[invalid-command-line]··: Üñkñöwñ öptîöñ '--fix'.·······  1001
 Rüñ cartable fmt --help tö šéé whàt ît àççéptš.·········
 
 $ cartable fmt missing.race
 exit 2
 --- stdout
 --- stderr
-éŕŕöŕ[no-such-path]··: missing.race: ñö šüçh fîlé öŕ földéŕ.·········  1201
+éŕŕöŕ[invalid-path]··: missing.race: ñö šüçh fîlé öŕ földéŕ.·········  1002
 Rüñ cartable fmt --help tö šéé whàt ît àççéptš.·········
 
 $ cartable --lang de
 exit 2
 --- stdout
 --- stderr
-éŕŕöŕ[unknown-language]··: 'de' îš ñöt à làñgüàgé öf Càŕtàblé: çhööšé en, fr.···············  1103
+éŕŕöŕ[invalid-command-line]··: 'de' îš ñöt à làñgüàgé öf Càŕtàblé: çhööšé en, fr.···············  1001
 Rüñ cartable --help tö šéé whàt ît àççéptš.·········
 
 $ cartable fmt --lang
 exit 2
 --- stdout
 --- stderr
-éŕŕöŕ[invalid-command-line]··: Required argument missing for option: '--lang'.·  1104
+éŕŕöŕ[invalid-command-line]··: Required argument missing for option: '--lang'.·  1001
 Rüñ cartable fmt --help tö šéé whàt ît àççéptš.·········
 

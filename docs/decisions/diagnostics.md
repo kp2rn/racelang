@@ -4,16 +4,25 @@ An error is told in Race terms, on a `.race` line, whatever found it: Cartable i
 model (a slug, a message with its fix, a place) and one renderer serve every source, since output passed on unchanged
 would show Rust jargon in the wrong file.
 
-Every diagnostic of the compiler and of the command line is an entry of one catalog, `DiagnosticCatalog`, which holds
-what Cartable reports today and, marked planned, what the specification already names. Its slug, such as
-`declare-with-is`, is its identity: the output shows `error[declare-with-is]`, and `cartable explain` and the
-[reference](../diagnostics.md) use it. A slug is never translated, renamed or reused; an entry that Cartable stops
-reporting stays, marked removed. Its code of four hexadecimal digits, such as `4501`, holds a category (`4`, syntax), a
-subcategory (`5`, habits of other languages) and a number: it files the entries and tells close slugs apart.
+Every diagnostic of the compiler and of the command line is an entry of one catalog, `DiagnosticCatalog`. An entry is a
+rule of Race that one paragraph explains; a habit of another language is a message of the rule it breaks, never an
+entry of its own, so that `def` and `function` lead to the same explanation. Its slug names what is wrong in Race's
+terms, never the fix nor another language: `invalid-<construct>` for a construct written in a form Race refuses, such as
+`invalid-declaration`, and the problem itself otherwise, such as `unclosed-bracket`. Its code, such as `3015`, is the
+digit of its category, its family, then a number given in order within it. The output shows
+`error[invalid-declaration]`, and `cartable explain` and the [reference](../diagnostics.md) take either. A slug is never
+translated. From the first release on, a slug and a code are never renamed nor given to another diagnostic, and an
+entry that Cartable stops reporting stays in the catalog.
+
+The severity, error or warning, belongs to the entry and shows in its label, never in its code. An error makes a command
+fail; the warnings of the style family, what the formatter finds and cannot fix, fail only `cartable fmt --check`
+([cli.md](../cli.md#exit-codes)).
 
 **Rejected.** A number in the brackets, `error[RACE0605001]`: a number says nothing to a reader, a name does. The slug
-alone: close slugs are hard to tell apart and to sort. A code that never changes: it would tie the filing to its first
-draft. A catalog in XML: a C# catalog is checked by the compiler. Every error that later work might report, listed now:
-the entries would freeze designs that do not exist yet.
+alone: close slugs are hard to tell apart and to sort. An entry per habit, such as `python-def`: it cannot hold the same
+habit in another language, and twenty entries repeated one idea. Slugs that state the fix, such as `declare-with-is`:
+they read well for habits only. A subcategory in the code: the code changed whenever the filing did. Entries listed
+before anything reports them: the specification names them until they are built. A catalog in XML: a C# catalog is
+checked by the compiler.
 
 Replaces: 0032, 0042.

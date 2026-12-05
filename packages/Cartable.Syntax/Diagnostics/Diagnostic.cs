@@ -20,10 +20,10 @@ public sealed record Diagnostic(
     TextSpan Span
 )
 {
-    /// <summary>The code that files the entry, the same in every language: <c>4501</c>.</summary>
+    /// <summary>The code that files the entry, the same in every language: <c>3015</c>.</summary>
     public string Code => Descriptor.Code;
 
-    /// <summary>The name of the entry, the same in every language, that the output shows: <c>declare-with-is</c>.</summary>
+    /// <summary>The name of the entry, the same in every language, that the output shows: <c>invalid-declaration</c>.</summary>
     public string Slug => Descriptor.Slug;
 
     /// <summary>The message in a language.</summary>

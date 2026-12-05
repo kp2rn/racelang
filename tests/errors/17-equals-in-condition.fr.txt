@@ -1,5 +1,5 @@
-erreur[equals-in-condition] : `=` change la valeur d'une variable, dans une instruction à part : pour comparer deux valeurs, écrivez `==`.
- --> 17-equals-in-condition.race:5:10  450E
+erreur[invalid-operator] : `=` change la valeur d'une variable, dans une instruction à part : pour comparer deux valeurs, écrivez `==`.
+ --> 17-equals-in-condition.race:5:10  3019
   |
 5 |     if n = 3
   |          ^

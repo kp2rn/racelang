@@ -1,5 +1,5 @@
-error[expected-arrow]: Expected `=>` between the pattern and its value, as in `0 => "zero"`.
- --> 20-match-arm-without-arrow.race:5:10  4402
+error[invalid-pattern]: Expected `=>` between the pattern and its value, as in `0 => "zero"`.
+ --> 20-match-arm-without-arrow.race:5:10  3021
   |
 5 |         0 "zero"
   |          ^

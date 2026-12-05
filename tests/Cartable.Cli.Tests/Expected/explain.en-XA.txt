@@ -1,10 +1,10 @@
-$ cartable explain declare-with-is
+$ cartable explain invalid-declaration
 exit 0
 --- stdout
-declare-with-is  4501
-éŕŕöŕ, ŕépöŕtéd bý çàŕtàblé·········
+invalid-declaration  3015
+éŕŕöŕ·
 
-Ràçé déçlàŕéš à ñàmé wîth `is` àñd çhàñgéš thé vàlüé öf à `mut` ñàmé wîth `=`, šö à déçlàŕàtîöñ àñd à çhàñgé ñévéŕ löök àlîké.··········································
+Ràçé déçlàŕéš à ñàmé wîth `is`: `total is 0`, `mut count: int is 0` föŕ à ñàmé whöšé vàlüé çhàñgéš, `const LIMIT is 10`, à fîéld `total: int is price * quantity`, à défàült `port: int is 80`. Ñö wöŕd çöméš béföŕé à vàŕîàblé, ñéîthéŕ `let` ñöŕ `var`, àñd à týpé föllöwš thé ñàmé, àftéŕ `:`. `=` öñlý çhàñgéš thé vàlüé öf à ñàmé déçlàŕéd wîth `mut`, šö à déçlàŕàtîöñ àñd à çhàñgé ñévéŕ löök àlîké.···································································································································
 
 Wŕöñg:··
     total: float = 0.0
@@ -13,19 +13,19 @@ Rîght:··
     total: float is 0.0
 --- stderr
 
-$ cartable explain 0x5101
+$ cartable explain f001
 exit 0
 --- stdout
-missing-doc  5101
-wàŕñîñg, plàññéd föŕ P2: çàŕtàblé döéš ñöt ŕépöŕt ît ýét··················
+internal-error  F001
+éŕŕöŕ·
 
-À `public` îtém öŕ mémbéŕ hàš ñö döç çömméñt (ŕàçédöç.md, šéçtîöñ 6). Àñ `override` ñéédš ñöñé: ît kéépš thé çömméñt öf thé mémbéŕ ît ŕéplàçéš.···············································
+çàŕtàblé štöppéd öñ àñ éxçéptîöñ: ît îš à büg îñ çàŕtàblé, ñévéŕ îñ ýöüŕ çödé. Pléàšé ŕépöŕt ît àt <httpš://gîthüb.çöm/kp2ŕñ/ŕàçélàñg/îššüéš> wîth thé çömmàñd àñd thé méššàgé.··························································
 --- stderr
 
 $ cartable explain 0000
 exit 2
 --- stdout
 --- stderr
-éŕŕöŕ[unknown-diagnostic]··: '0000' îš ñöt à dîàgñöštîç öf Càŕtàblé: döçš/dîàgñöštîçš.md lîštš thém.·······················  1105
+éŕŕöŕ[invalid-command-line]··: '0000' îš ñöt à dîàgñöštîç öf Càŕtàblé: döçš/dîàgñöštîçš.md lîštš thém.·······················  1001
 Rüñ cartable explain --help tö šéé whàt ît àççéptš.·········
 

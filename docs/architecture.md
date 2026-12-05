@@ -31,7 +31,7 @@ Three properties hold at every step:
   `tree.Root.ToFullString()` gives back the file. The formatter relies on it.
 - **Whole trees.** An error never stops the parser: a missing token is created empty, a token that fits nowhere is
   kept as trivia of the next one, and the rest of the file is read. Each mistake gives one error.
-- **Errors in Race terms.** Each diagnostic has a name and a code (`declare-with-is`, `4501`), says
+- **Errors in Race terms.** Each diagnostic has a name and a code (`invalid-declaration`, `3015`), says
   what is wrong and how to fix it, and recognizes the habits of Python, C#, Rust and JavaScript.
   `tests/errors` freezes the exact output.
 
@@ -50,7 +50,7 @@ Three properties hold at every step:
 | Folder | Content |
 |--------|---------|
 | `Text/` | `TextSpan`, and `DisplayWidth`, the columns a text takes on screen |
-| `Diagnostics/` | `DiagnosticCatalog`, every diagnostic with its slug, its code from the digits of its category and subcategory, its severity, phase and status, each one explained in `Resources/Explanations.resx`; `Diagnostic` (an entry of the catalog, a message key and its arguments, a span); the messages (`MessageId`, `Messages`); and `DiagnosticFormatter`, the one layout of an error, as styled pieces |
+| `Diagnostics/` | `DiagnosticCatalog`, every diagnostic, a rule of Race, with its slug, its code from the digit of its category and a number, and its severity, each one explained in `Resources/Explanations.resx`; `Diagnostic` (an entry of the catalog, a message key and its arguments, a span); the messages (`MessageId`, `Messages`); and `DiagnosticFormatter`, the one layout of an error, as styled pieces |
 | `Localization/` | `Languages`: the languages Cartable speaks and how a template is written in each (ICU MessageFormat, CLDR) |
 | `Resources/` | `Messages.resx`, the English text of every message, and `Explanations.resx`, the explanation of every diagnostic, each with its French translation beside it (`.fr.resx`) |
 | `Lexing/` | `Lexer` (partial by topic: numbers, text, punctuation) and `Layout` |

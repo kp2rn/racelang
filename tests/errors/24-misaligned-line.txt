@@ -1,5 +1,5 @@
-error[misaligned-dedent]: This line does not line up with any enclosing block: give it the indentation of the block it belongs to.
- --> 24-misaligned-line.race:6:7  3502
+error[invalid-indentation]: This line does not line up with any enclosing block: give it the indentation of the block it belongs to.
+ --> 24-misaligned-line.race:6:7  3007
   |
 6 |       print("done")
   |       ^^^^^

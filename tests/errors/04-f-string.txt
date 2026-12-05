@@ -1,5 +1,5 @@
-error[f-string]: Every text is interpolated in Race: remove the `f` before the quote.
- --> 04-f-string.race:5:11  4506
+error[invalid-text]: Every text is interpolated in Race: remove the `f` before the quote.
+ --> 04-f-string.race:5:11  3003
   |
 5 |     print(f"Hello, {name}!")
   |           ^

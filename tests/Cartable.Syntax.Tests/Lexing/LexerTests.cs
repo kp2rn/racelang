@@ -137,15 +137,15 @@ public sealed class LexerTests
         Assert.Equal([IntLiteralToken, DotToken, IdentifierToken], Kinds("1.max"));
 
     [Theory]
-    [InlineData("1.", "float-without-fraction")]
+    [InlineData("1.", "invalid-number")]
     [InlineData("1__000", "invalid-number")]
     [InlineData("1_", "invalid-number")]
     [InlineData("0x", "invalid-number")]
     [InlineData("0b102", "invalid-number")]
     [InlineData("0o789", "invalid-number")]
     [InlineData("0x_FF", "invalid-number")]
-    [InlineData("10u8", "number-suffix")]
-    [InlineData("1.5f", "number-suffix")]
+    [InlineData("10u8", "invalid-number")]
+    [InlineData("1.5f", "invalid-number")]
     public void Invalid_numbers(string source, string code) => Assert.Equal([code], Codes(source));
 
     [Theory]
@@ -163,10 +163,10 @@ public sealed class LexerTests
     }
 
     [Theory]
-    [InlineData("''", "invalid-char")]
-    [InlineData("'ab'", "invalid-char")]
-    [InlineData("'a", "unterminated-char")]
-    [InlineData("'\\q'", "invalid-escape")]
+    [InlineData("''", "invalid-text")]
+    [InlineData("'ab'", "invalid-text")]
+    [InlineData("'a", "invalid-text")]
+    [InlineData("'\\q'", "invalid-text")]
     public void Invalid_chars(string source, string code) => Assert.Equal([code], Codes(source));
 
     [Fact]
@@ -269,20 +269,20 @@ public sealed class LexerTests
     }
 
     [Theory]
-    [InlineData("\"abc", "unterminated-text")]
-    [InlineData("\"a } b\"", "lone-brace")]
-    [InlineData("\"\\q\"", "invalid-escape")]
-    [InlineData("\"\\{\"", "invalid-escape")]
-    [InlineData("\"\\u{110000}\"", "invalid-escape")]
-    [InlineData("\"\\u{D800}\"", "invalid-escape")]
-    [InlineData("\"\\u{DFFF}\"", "invalid-escape")]
-    [InlineData("\"{x:.}\"", "invalid-format-spec")]
-    [InlineData("\"{x:.2f}\"", "invalid-format-spec")]
-    [InlineData("\"{x\"", "unterminated-text unclosed-hole unterminated-text")]
-    [InlineData("\"\"\"abc\n\"\"\"", "multiline-text-opening")]
-    [InlineData("\"\"\"\n    abc\"\"\"", "multiline-text-closing")]
-    [InlineData("\"\"\"\n  abc\n    \"\"\"", "multiline-text-indentation")]
-    [InlineData("\"\"\"\nabc", "unterminated-text")]
+    [InlineData("\"abc", "invalid-text")]
+    [InlineData("\"a } b\"", "invalid-text")]
+    [InlineData("\"\\q\"", "invalid-text")]
+    [InlineData("\"\\{\"", "invalid-text")]
+    [InlineData("\"\\u{110000}\"", "invalid-text")]
+    [InlineData("\"\\u{D800}\"", "invalid-text")]
+    [InlineData("\"\\u{DFFF}\"", "invalid-text")]
+    [InlineData("\"{x:.}\"", "invalid-text")]
+    [InlineData("\"{x:.2f}\"", "invalid-text")]
+    [InlineData("\"{x\"", "invalid-text invalid-text invalid-text")]
+    [InlineData("\"\"\"abc\n\"\"\"", "invalid-text")]
+    [InlineData("\"\"\"\n    abc\"\"\"", "invalid-text")]
+    [InlineData("\"\"\"\n  abc\n    \"\"\"", "invalid-text")]
+    [InlineData("\"\"\"\nabc", "invalid-text")]
     public void Invalid_text(string source, string codes) => Assert.Equal(codes.Split(' '), Codes(source));
 
     // A `/` where a value is expected starts a regular expression; after a value, it divides.
@@ -306,10 +306,10 @@ public sealed class LexerTests
         Assert.Equal(kinds.Split(' ').Select(Enum.Parse<SyntaxKind>), Kinds(source));
 
     [Theory]
-    [InlineData("x is /\\d+", "unterminated-regex")]
-    [InlineData("x is /a/g", "invalid-regex-flag")]
-    [InlineData("x is /a/imsxy", "invalid-regex-flag")]
-    [InlineData("x is /a/ii", "invalid-regex-flag")]
+    [InlineData("x is /\\d+", "invalid-regex")]
+    [InlineData("x is /a/g", "invalid-regex")]
+    [InlineData("x is /a/imsxy", "invalid-regex")]
+    [InlineData("x is /a/ii", "invalid-regex")]
     [InlineData("x is /a\u202E/", "text-direction")]
     public void Invalid_regular_expressions(string source, string code) => Assert.Equal([code], Codes(source));
 
@@ -333,13 +333,13 @@ public sealed class LexerTests
             ],
             Kinds("print(\"abc)\nx is 1\n")
         );
-        Assert.Equal(["unterminated-text"], Codes("print(\"abc)\nx is 1\n"));
+        Assert.Equal(["invalid-text"], Codes("print(\"abc)\nx is 1\n"));
     }
 
     [Fact]
     public void An_unclosed_hole_in_single_line_text_ends_with_its_line()
     {
-        Assert.Equal(["unclosed-hole", "unterminated-text"], Codes("print(\"{x)\nmut y is 1\n"));
+        Assert.Equal(["invalid-text", "invalid-text"], Codes("print(\"{x)\nmut y is 1\n"));
         Assert.Contains(MutKeyword, Kinds("print(\"{x)\nmut y is 1\n"));
     }
 
