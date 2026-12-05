@@ -363,6 +363,25 @@ public sealed class ParserTests
         Assert.Contains(fix, DiagnosticFormatter.Format(diagnostic, text, "main.race", CultureInfo.GetCultureInfo("en")));
     }
 
+    // `=` in place of `is` breaks the rule of declarations wherever a name gets its value, and the help quotes the
+    // user's code only when it reads as Race: a help never shows code Race refuses.
+    [Theory]
+    [InlineData("private const LIMIT = 10\n", "write `private const LIMIT is 10`")]
+    [InlineData("private type Id = int\n", "write `private type Id is int`")]
+    [InlineData("public class A\n    public x: int = 0\n", "write `public x: int is 0`")]
+    [InlineData("private fn f(port: int = 80)\n    pass\n", "write `port: int is 80`")]
+    [InlineData("private fn f()\n    x: int = if a then b\n", "write `x: int is ...`")]
+    [InlineData("private fn f()\n    mut x = 1 +\n", "write `mut x is ...`")]
+    [InlineData("private fn f()\n    x: int = foo(\n", "write `x: int is ...`")]
+    [InlineData("private fn f()\n    x: int = int(\"4\")\n", "write `x: int is ...`")]
+    [InlineData("private fn f()\n    let base = 3\n", "write `... is 3`")]
+    public void An_equals_sign_in_a_declaration_gets_a_help_Race_accepts(string source, string help)
+    {
+        var diagnostic = Parse(source).Diagnostics[0];
+        Assert.Equal("invalid-declaration", diagnostic.Slug);
+        Assert.Contains(help, Said(diagnostic));
+    }
+
     // A value quoted over several lines shows on one: a line break and the spaces after it are one space.
     [Theory]
     [InlineData("ratio is float(\n    a +\n    b\n)", "write `(a + b) as float`")]
@@ -1018,8 +1037,8 @@ public sealed class ParserTests
     [InlineData("private const X is f(\n    lambda x =>\n    x,\n    1,\n)\nprivate const Y is 2\n", "invalid-block")]
     [InlineData("private const X is 1 2 + f(lambda x =>\n    return x\n)\nprivate const Y is 2\n", "unexpected-token")]
     [InlineData("private const spawn is 1\nprivate const Y is 2\n", "invalid-name")]
-    [InlineData("private const X = 1\nprivate const Y is 2\n", "unexpected-token")]
-    [InlineData("private fn f(n: int = 1)\n    pass\nprivate const Y is 2\n", "unexpected-token")]
+    [InlineData("private const X = 1\nprivate const Y is 2\n", "invalid-declaration")]
+    [InlineData("private fn f(n: int = 1)\n    pass\nprivate const Y is 2\n", "invalid-declaration")]
     [InlineData("private const X is 2 if big\nprivate const Y is 2\n", "invalid-if")]
     public void Errors_leave_the_rest_of_the_file_readable(string source, string code)
     {

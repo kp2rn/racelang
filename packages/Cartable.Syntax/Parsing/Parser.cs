@@ -109,22 +109,28 @@ internal sealed partial class Parser
         return Missing(kind);
     }
 
-    // `is` gives a name its value, `=` changes it: an `=` in place of `is` is reported once, then read
-    // as `is`, so that the value after it is still read.
-    GreenToken ExpectIs()
+    // `is` gives a name its value, `=` changes it: an `=` in place of `is` is reported once, under the rule of
+    // declarations, then read as `is`, so that the value after it is still read. The caller fills in the declaration as
+    // Race writes it once the value is read (FillDeclaration).
+    GreenToken ExpectIs(out int reported)
     {
+        reported = -1;
         if (CurrentKind != EqualsToken)
             return Expect(IsKeyword);
-        Report(
-            DiagnosticCatalog.UnexpectedToken,
-            CurrentSpan,
-            MessageId.ExpectedToken,
-            Describe("expected", IsKeyword),
-            Describe("found", Current)
-        );
+        reported = ReportFirst(DiagnosticCatalog.InvalidDeclaration, CurrentSpan, MessageId.DeclareWithEquals);
         Skip();
         return Missing(IsKeyword);
     }
+
+    // The declaration as Race writes it, `head is value`, for an error reported before its value was read.
+    void FillDeclaration(int reported, string head, GreenNode value, int errors)
+    {
+        if (reported >= 0)
+            Fill(reported, ("head", head), ("value", Quoted(value, errors)));
+    }
+
+    // The modifiers of a declaration as they start a help, `public static `, or nothing.
+    static string Words(GreenNode? modifiers) => modifiers is null ? "" : Text(modifiers) + " ";
 
     // The rest of a line that cannot be read, already reported: skipped, up to and including its line break. The blocks
     // of its lambdas are part of the line.
@@ -280,6 +286,34 @@ internal sealed partial class Parser
 
     // A node quoted in a help, which fits on one line: its source when it is short, else `...`.
     static string Shown(GreenNode node) => Text(node) is { Length: > 0 and <= 40 } text && !text.Contains('\n') ? text : "...";
+
+    // The user's code quoted in a help, which never shows code Race refuses: shown when it was read without an error
+    // since `errors` and lacks no token, else `...`. A value is shown when short (Shown); the operands of a conversion
+    // or a chain whole, on one line.
+    string Quoted(GreenNode node, int errors, bool whole = false) =>
+        diagnostics.Count != errors || LacksToken(node) ? "..."
+        : whole ? Text(node)
+        : Shown(node);
+
+    // A token the parser or the layout created empty in place of a missing one, such as a `)` left open. A long chain
+    // of operators nests deep, so the walk keeps its own stack.
+    static bool LacksToken(GreenNode node)
+    {
+        var pending = new Stack<GreenElement>([node]);
+        while (pending.TryPop(out var element))
+        {
+            if (element is GreenToken token)
+            {
+                if (token.Text.Length == 0 && token.Kind is not (NewLineToken or IndentToken or DedentToken))
+                    return true;
+            }
+            else if (element is GreenNode inner)
+                for (var i = 0; i < inner.SlotCount; i++)
+                    if (inner.GetSlot(i) is { } slot)
+                        pending.Push(slot);
+        }
+        return false;
+    }
 
     // A name. A keyword in its place is reported, then read as the name, so that it is one error.
     GreenToken ExpectName()
