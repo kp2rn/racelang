@@ -3,7 +3,9 @@
 private fn main()
     a is true
     b is false
-    if a && !b
-        print("a only")
+    if a && b
+        print("both")
     if a || b
         print("at least one")
+    if !b
+        print("not b")

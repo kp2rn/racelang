@@ -265,7 +265,7 @@ public sealed class LayoutTests
     [InlineData("f(\n    lambda x =>\n        return x\n        ,\n    2)\n", "")]
     // A line deeper than the line that opened the bracket is still inside it: the parser asks for the comma.
     [InlineData("f(\n    lambda x =>\n        return x\n    1\n)\n", "")]
-    // Any other line shows that the bracket was never closed: each bracket left open gives one error.
+    // Any other line shows that the bracket was never closed: the brackets each block leaves open give one error.
     [InlineData("f(lambda x =>\n    return x\ng(1)\n", "unclosed-bracket")]
     [InlineData("f(lambda x =>\n    return x\n", "unclosed-bracket")]
     [InlineData("r is xs\n    |> map(lambda x =>\n        return x\n    |> sum()\n", "unclosed-bracket")]
@@ -343,7 +343,9 @@ public sealed class LayoutTests
             tokens.Select(token => token.Kind)
         );
         Assert.Equal("", tokens[5].Text);
-        Assert.Equal([5, 7], diagnostics.Select(diagnostic => diagnostic.Span.Start));
+        // One error, at the first bracket left open, names both closers.
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal((5, "))"), (diagnostic.Span.Start, diagnostic.Arguments[1].Text));
     }
 
     // `yield` starts a statement and never an expression, as `x is` does above.

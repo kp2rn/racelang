@@ -8,7 +8,8 @@ A diagnostic says what is wrong on its first line. Under its marked source, `hel
 own code when Cartable can compute it, and `note` says why, each only when it adds to the first line; a second place,
 such as where a bracket left open had to close, carries a short label. A message that comes back in a file with the
 same values is shown once, with a note that lists its other lines: the model keeps every place, for an editor, and only
-the renderer folds them.
+the renderer folds them. A line gives at most one error, its first: what a later column or a later phase finds on it
+nearly always follows from that one, and a second mistake shows once the first is fixed.
 
 Every diagnostic of the compiler and of the command line is an entry of one catalog, `DiagnosticCatalog`. An entry is a
 rule of Race that one paragraph explains; a habit of another language is a message of the rule it breaks, never an

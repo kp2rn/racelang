@@ -74,24 +74,13 @@ error[unexpected-character]: a carriage return alone ends no line in Race
 error[unexpected-token]: expected the end of the line, found `'�'`
  --> main.race:2:12  3011
   |
-2 |     x is 1 '�' �]0;title�
+2 |     x is 1 '�'
   |            ^^^
 error[unexpected-character]: U+001B starts no name, number, operator or text
- --> main.race:2:16  3005
+ --> main.race:3:5  3005
   |
-2 |     x is 1 '�' �]0;title�
-  |                ^
-error[unexpected-character]: Race has no `;`
- --> main.race:2:19  3005
-  |
-2 |     x is 1 '�' �]0;title�
-  |                   ^
-  = note: a statement ends with its line
-error[unexpected-character]: U+0007 starts no name, number, operator or text
- --> main.race:2:25  3005
-  |
-2 |     x is 1 '�' �]0;title�
-  |                         ^
+3 |     �]0;title�
+  |     ^
 
 === long lines, shown around the error
 error[unexpected-character]: Race has no `;`

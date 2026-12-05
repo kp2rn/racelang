@@ -22,7 +22,10 @@ public sealed class DiagnosticFormatterTests
         ("a combining accent before the error", "private fn main()\n    print(\"café\" 1)\n"),
         ("a character that changes the direction of the text", "private fn main()\n    x is 1 // \u202Eevil\u202C\n"),
         ("a carriage return alone", "private fn main()\n    x is 1\r    y is 2\n"),
-        ("terminal controls, in the line and in the message", "private fn main()\n    x is 1 '\u001b' \u001b]0;title\u0007\n"),
+        (
+            "terminal controls, in the line and in the message",
+            "private fn main()\n    x is 1 '\u001b'\n    \u001b]0;title\u0007\n"
+        ),
         ("long lines, shown around the error", $"private const X is {Sum(60)};{Sum(60)}\nprivate const Y is {Sum(60)};\n"),
         ("a long line cut between the two halves of a character", $"private const X is \"{Faces(100)}\"; \"{Faces(100)}\"\n"),
     ];

@@ -43,6 +43,7 @@ internal static class Layout
 
             if (token.Kind == EndOfFileToken)
             {
+                CloseBrokenText();
                 while (blocks.Count > 0)
                     EndBlock(null);
                 CloseBrackets(0, null);
@@ -57,10 +58,7 @@ internal static class Layout
             if (i == 0 || StartsLine(tokens[i - 1], token))
             {
                 line++;
-                // A text left open swallowed the end of its line, closing brackets included: close the brackets of
-                // that line, without a second error.
-                for (; brackets is [.., var last] && last.Line == brokenTextLine; brackets.RemoveAt(brackets.Count - 1))
-                    Add(Closer(last.Token.Kind));
+                CloseBrokenText();
 
                 var indentation = Indentation(token);
                 var width = indentation.Length;
@@ -179,6 +177,14 @@ internal static class Layout
             params ReadOnlySpan<MessageArgument> arguments
         ) => diagnostics.Add(new Diagnostic(code, message, [.. arguments], new TextSpan(start, length)));
 
+        // A text left open swallowed the end of its line, closing brackets included: close the brackets of that line,
+        // without a second error.
+        void CloseBrokenText()
+        {
+            for (; brackets is [.., var last] && last.Line == brokenTextLine; brackets.RemoveAt(brackets.Count - 1))
+                Add(Closer(last.Token.Kind));
+        }
+
         // The number of brackets open around the innermost lambda's block: lines join inside the others.
         int Outside() => blocks.TryPeek(out var block) ? block.Brackets : 0;
 
@@ -210,28 +216,24 @@ internal static class Layout
         }
 
         // The brackets still open when a statement starts, at the end of a lambda's block or at the end of the file,
-        // were never closed: report them from the first one given, with the token where they close as second place,
-        // and close them with empty tokens, so that the parser sees whole expressions.
+        // were never closed: one error, at the first one given, names every closer they need, with the token where
+        // they close as second place. Empty tokens close them, so that the parser sees whole expressions.
         void CloseBrackets(int first, TextSpan? closedAt)
         {
-            foreach (var open in brackets.Skip(first))
-            {
-                var close = open.Token.Kind switch
-                {
-                    OpenParenToken => ")",
-                    OpenBracketToken => "]",
-                    _ => "}",
-                };
-                diagnostics.Add(
-                    new Diagnostic(
-                        DiagnosticCatalog.UnclosedBracket,
-                        MessageId.UnclosedBracket,
-                        [("open", open.Token.Text), ("close", close)],
-                        new TextSpan(open.Position, 1),
-                        closedAt
-                    )
-                );
-            }
+            if (brackets.Count <= first)
+                return;
+            var close = string.Concat(
+                brackets.Skip(first).Reverse().Select(open => SyntaxFacts.GetText(Closer(open.Token.Kind)))
+            );
+            diagnostics.Add(
+                new Diagnostic(
+                    DiagnosticCatalog.UnclosedBracket,
+                    MessageId.UnclosedBracket,
+                    [("open", brackets[first].Token.Text), ("close", close)],
+                    new TextSpan(brackets[first].Position, 1),
+                    closedAt
+                )
+            );
             for (; brackets.Count > first; brackets.RemoveAt(brackets.Count - 1))
                 Add(Closer(brackets[^1].Token.Kind));
         }

@@ -9,12 +9,12 @@ internal sealed partial class Parser
     GreenNode ParseCompilationUnit()
     {
         var declarations = new List<GreenElement>();
-        var strayIndents = 0;
+        var (strayIndents, afterError) = (0, false);
         while (CurrentKind != EndOfFileToken)
         {
-            if (SkipStrayLayout(ref strayIndents))
+            if (SkipStrayLayout(ref strayIndents, afterError))
                 continue;
-            var start = index;
+            var (start, errors) = (index, diagnostics.Count);
             declarations.Add(
                 CurrentKind switch
                 {
@@ -23,6 +23,7 @@ internal sealed partial class Parser
                     _ => ParseMember(),
                 }
             );
+            afterError = diagnostics.Count > errors;
             if (index == start)
                 Skip();
         }
