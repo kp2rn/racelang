@@ -247,7 +247,7 @@ internal sealed partial class Parser
             default:
                 ReportMisplacedLine(hasModifiers: list is not null);
                 var incomplete = GreenFactory.IncompleteMember(list, SkipRestOfLine());
-                SkipBlock();
+                SkipBlockOrBraces();
                 return incomplete;
         }
     }
