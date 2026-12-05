@@ -1,0 +1,295 @@
+//! richards of pyperformance (../pyperformance/bm_richards), ported line by line: the Richards
+//! benchmark, after the BCPL of Martin Richards (1981) and the Java of Mario Wolczko. Race keeps an
+//! object in one place, where the Python shares tasks and packets between lists: the work area
+//! owns them in two lists, and a link, a queue or a task is a position in them. The methods of the
+//! tasks are methods of the work area, the four kinds of tasks are a `kind`, the records of their
+//! state one struct, and the code that tracing runs, never, is left out. Under the MIT license of
+//! ../pyperformance/COPYING, as pyperformance distributes it.
+
+use std.env
+use std.time
+
+// Task IDs
+private const I_IDLE is 1
+private const I_WORK is 2
+private const I_HANDLERA is 3
+private const I_HANDLERB is 4
+private const I_DEVA is 5
+private const I_DEVB is 6
+// Packet types
+private const K_DEV is 1000
+private const K_WORK is 1001
+private const BUFSIZE is 4
+private const TASKTABSIZE is 10
+private const NO_TASK is -1             // the None of taskTab: Race has no list of optional values
+private const A is 'A' as int
+private const ITERATIONS is 20
+
+private struct Packet
+    public link: int?
+    public ident: int
+    public kind: int
+    public datum: int is 0
+    public data: int[BUFSIZE] is [0] * BUFSIZE
+
+/// The records of the four kinds of tasks, in one struct: each kind uses its own fields.
+private struct TaskRec
+    public pending: int? is none            // a device task
+    public control: int is 1                // the idle task
+    public count: int is 0                  // the idle task and the work task
+    public work_in: int? is none            // a handler task
+    public device_in: int? is none          // a handler task
+    public destination: int is I_HANDLERA   // the work task
+
+private struct TaskState
+    public packet_pending: bool is true
+    public task_waiting: bool is false
+    public task_holding: bool is false
+
+    public fn set_packet_pending(): TaskState
+        packet_pending = true
+        task_waiting = false
+        task_holding = false
+        return self
+
+    public fn set_waiting(): TaskState
+        packet_pending = false
+        task_waiting = true
+        task_holding = false
+        return self
+
+    public fn set_running(): TaskState
+        packet_pending = false
+        task_waiting = false
+        task_holding = false
+        return self
+
+    public fn set_waiting_with_packet(): TaskState
+        packet_pending = true
+        task_waiting = true
+        task_holding = false
+        return self
+
+    public fn is_task_holding_or_waiting(): bool
+        return task_holding or (not packet_pending and task_waiting)
+
+    public fn is_waiting_with_packet(): bool
+        return packet_pending and task_waiting and not task_holding
+
+private enum TaskKind
+    Device
+    Handler
+    Idle
+    Work
+
+private struct Task
+    public link: int?
+    public ident: int
+    public priority: int
+    public input: int?
+    public state: TaskState
+    public handle: TaskRec
+    public kind: TaskKind
+
+private class TaskWorkArea
+    public task_tab: int[] is [NO_TASK] * TASKTABSIZE
+    public task_list: int? is none
+    public hold_count: int is 0
+    public qpkt_count: int is 0
+    public tasks: Task[] is []
+    public packets: Packet[] is []
+
+    /// Packet(l, i, k): a new packet, given as its position.
+    public fn new_packet(l: int?, i: int, k: int): int
+        packets.push(Packet(l, i, k))
+        return packets.length - 1
+
+    /// Packet.append_to: puts a packet at the end of a queue, and gives the queue.
+    public fn append_to(packet: int, lst: int?): int
+        packets[packet].link = none
+        match lst
+            none => return packet
+            some head
+                mut p is head
+                mut next is packets[p].link
+                while next is some n
+                    p = n
+                    next = packets[p].link
+                packets[p].link = packet
+                return head
+
+    /// Task(i, p, w, initialState, r), which a task of each kind calls.
+    public fn add_task(i: int, p: int, w: int?, initial_state: TaskState, r: TaskRec, kind: TaskKind)
+        tasks.push(Task(task_list, i, p, w, initial_state, r, kind))
+        task_list = tasks.length - 1
+        task_tab[i] = tasks.length - 1
+
+    public fn add_packet(task: int, p: int, old: int): int
+        if tasks[task].input is none
+            tasks[task].input = p
+            tasks[task].state.packet_pending = true
+            if tasks[task].priority > tasks[old].priority
+                return task
+        else
+            append_to(p, tasks[task].input)
+        return old
+
+    public fn run_task(task: int): int?
+        mut msg: int? is none
+        if tasks[task].state.is_waiting_with_packet() and tasks[task].input is some input
+            msg = input
+            tasks[task].input = packets[input].link
+            if tasks[task].input is none
+                tasks[task].state.set_running()
+            else
+                tasks[task].state.set_packet_pending()
+        return match tasks[task].kind
+            Device => device_fn(task, msg)
+            Handler => handler_fn(task, msg)
+            Idle => idle_fn(task)
+            Work => work_fn(task, msg)
+
+    public fn wait_task(task: int): int?
+        tasks[task].state.task_waiting = true
+        return task
+
+    public fn hold(task: int): int?
+        hold_count += 1
+        tasks[task].state.task_holding = true
+        return tasks[task].link
+
+    public fn release(task: int, i: int): int?
+        t is findtcb(i)
+        tasks[t].state.task_holding = false
+        if tasks[t].priority > tasks[task].priority
+            return t
+        return task
+
+    public fn qpkt(task: int, pkt: int): int?
+        t is findtcb(packets[pkt].ident)
+        qpkt_count += 1
+        packets[pkt].link = none
+        packets[pkt].ident = tasks[task].ident
+        return add_packet(t, pkt, task)
+
+    public fn findtcb(id: int): int
+        t is task_tab[id]
+        if t == NO_TASK
+            panic("Bad task id {id}")
+        return t
+
+    /// DeviceTask.fn
+    public fn device_fn(task: int, pkt: int?): int?
+        match pkt
+            none
+                match tasks[task].handle.pending
+                    none => return wait_task(task)
+                    some pending
+                        tasks[task].handle.pending = none
+                        return qpkt(task, pending)
+            some packet
+                tasks[task].handle.pending = packet
+                return hold(task)
+
+    /// HandlerTask.fn
+    public fn handler_fn(task: int, pkt: int?): int?
+        if pkt is some packet
+            if packets[packet].kind == K_WORK
+                tasks[task].handle.work_in = append_to(packet, tasks[task].handle.work_in)
+            else
+                tasks[task].handle.device_in = append_to(packet, tasks[task].handle.device_in)
+        work is tasks[task].handle.work_in else return wait_task(task)
+        count is packets[work].datum
+        if count >= BUFSIZE
+            tasks[task].handle.work_in = packets[work].link
+            return qpkt(task, work)
+
+        dev is tasks[task].handle.device_in else return wait_task(task)
+
+        tasks[task].handle.device_in = packets[dev].link
+        packets[dev].datum = packets[work].data[count]
+        packets[work].datum = count + 1
+        return qpkt(task, dev)
+
+    /// IdleTask.fn
+    public fn idle_fn(task: int): int?
+        tasks[task].handle.count -= 1
+        if tasks[task].handle.count == 0
+            return hold(task)
+        else if tasks[task].handle.control & 1 == 0
+            tasks[task].handle.control /= 2
+            return release(task, I_DEVA)
+        else
+            tasks[task].handle.control = tasks[task].handle.control / 2 ^ 0xD008
+            return release(task, I_DEVB)
+
+    /// WorkTask.fn
+    public fn work_fn(task: int, pkt: int?): int?
+        packet is pkt else return wait_task(task)
+
+        dest is I_HANDLERB if tasks[task].handle.destination == I_HANDLERA else I_HANDLERA
+
+        tasks[task].handle.destination = dest
+        packets[packet].ident = dest
+        packets[packet].datum = 0
+
+        for i in range(BUFSIZE)
+            tasks[task].handle.count += 1
+            if tasks[task].handle.count > 26
+                tasks[task].handle.count = 1
+            packets[packet].data[i] = A + tasks[task].handle.count - 1
+
+        return qpkt(task, packet)
+
+    public fn schedule()
+        mut t is task_list
+        while t is some task
+            if tasks[task].state.is_task_holding_or_waiting()
+                t = tasks[task].link
+            else
+                t = run_task(task)
+
+/// Richards.run
+private fn run(area: TaskWorkArea, iterations: int): bool
+    for _ in range(iterations)
+        area.hold_count = 0
+        area.qpkt_count = 0
+
+        // IdleTask(I_IDLE, 1, 10000, ...) takes the priority 0 and no input, whatever it is given.
+        area.add_task(I_IDLE, 0, none, TaskState().set_running(), TaskRec(count: 10000), Idle)
+
+        mut wkq: int? is area.new_packet(none, 0, K_WORK)
+        wkq = area.new_packet(wkq, 0, K_WORK)
+        area.add_task(I_WORK, 1000, wkq, TaskState().set_waiting_with_packet(), TaskRec(), Work)
+
+        wkq = area.new_packet(none, I_DEVA, K_DEV)
+        wkq = area.new_packet(wkq, I_DEVA, K_DEV)
+        wkq = area.new_packet(wkq, I_DEVA, K_DEV)
+        area.add_task(I_HANDLERA, 2000, wkq, TaskState().set_waiting_with_packet(), TaskRec(), Handler)
+
+        wkq = area.new_packet(none, I_DEVB, K_DEV)
+        wkq = area.new_packet(wkq, I_DEVB, K_DEV)
+        wkq = area.new_packet(wkq, I_DEVB, K_DEV)
+        area.add_task(I_HANDLERB, 3000, wkq, TaskState().set_waiting_with_packet(), TaskRec(), Handler)
+
+        wkq = none
+        area.add_task(I_DEVA, 4000, wkq, TaskState().set_waiting(), TaskRec(), Device)
+        area.add_task(I_DEVB, 5000, wkq, TaskState().set_waiting(), TaskRec(), Device)
+
+        area.schedule()
+
+        if area.hold_count != 9297 or area.qpkt_count != 23246
+            return false
+
+    return true
+
+private fn main()
+    runs is int.parse(env.args()[0]) else 1
+    area is TaskWorkArea()
+    mut ok is true
+    for _ in range(runs)
+        start is time.now()
+        ok = run(area, ITERATIONS)
+        eprint("loop {start.elapsed().seconds}")
+    status is "ok" if ok else "failed"
+    print("{status}, holds {area.hold_count}, packets queued {area.qpkt_count}, tasks {area.tasks.length}")
