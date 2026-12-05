@@ -274,6 +274,20 @@ public sealed class LayoutTests
     public void Joining_resumes_after_the_block_of_a_lambda(string source, string codes) =>
         Assert.Equal(codes, string.Join(' ', Codes(source)));
 
+    // A closer of another kind closes the bracket it matches, and the error is on the bracket left open inside it, with
+    // the closer as second place; a closer that matches none closes nothing.
+    [Theory]
+    [InlineData("ys is map([lambda x =>\n    g(x\n])\n", "g(", ")", "]")]
+    [InlineData("print(xs[0)\n", "[", "]", ")")]
+    [InlineData("print(f(x]\n", "print(", "))", null)]
+    public void A_closer_of_another_kind_blames_the_bracket_left_open(string source, string open, string close, string? at)
+    {
+        var diagnostic = Assert.Single(Apply(source).Diagnostics);
+        Assert.Equal(source.IndexOf(open, StringComparison.Ordinal) + open.Length - 1, diagnostic.Span.Start);
+        Assert.Equal(close, diagnostic.Arguments[1].Text);
+        Assert.Equal(at is null ? null : new TextSpan(source.IndexOf(at, StringComparison.Ordinal), 1), diagnostic.Related);
+    }
+
     // The line that ends a block and the bracket around it is the second place of its error.
     [Fact]
     public void The_line_that_ends_a_block_closes_the_bracket_around_it()

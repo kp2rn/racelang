@@ -148,6 +148,15 @@ internal static class Layout
                 physicalIndentation = width;
             }
 
+            // A closer of another kind than the last bracket closes the one it matches: the brackets opened after that
+            // one, in the innermost lambda's block or outside any, were never closed.
+            if (IsCloser(token.Kind) && brackets is [.., var last] && Closer(last.Token.Kind) != token.Kind)
+            {
+                var match = brackets.FindLastIndex(open => Closer(open.Token.Kind) == token.Kind);
+                if (match >= 0 && match + 1 >= Outside())
+                    CloseBrackets(match + 1, new TextSpan(start, token.Text.Length));
+            }
+
             if (EndsBlock(token.Kind))
                 EndBlock();
             else if (IsCommaAfterBlock(i))
@@ -160,7 +169,7 @@ internal static class Layout
             previousEnd = start + token.Text.Length;
             if (token.Kind is OpenParenToken or OpenBracketToken or OpenBraceToken)
                 brackets.Add(new OpenBracket(token, start, line, physicalIndentation));
-            else if (IsCloser(token.Kind) && brackets.Count > 0)
+            else if (IsCloser(token.Kind) && brackets is [.., var open] && Closer(open.Token.Kind) == token.Kind)
                 brackets.RemoveAt(brackets.Count - 1);
             else if (token is { Kind: StringEndToken, Text: "" })
                 brokenTextLine = line;
