@@ -4,12 +4,15 @@ exit 1
   not formatted  <folder>/messy.race
 <FSI>error:<PDI> <FSI>1 file with errors left unchanged, 1 file not formatted, 1 already formatted<PDI> <FSI>(<time>)<PDI>
 Run <FSI>cartable fmt<PDI> to format it.
+Run <FSI>cartable explain invalid-declaration<PDI> to learn why.
 --- stderr
-<FSI>error[<FSI>invalid-declaration<PDI>]<PDI>: <FSI>Race declares a name with `is`, not `=`: write `<FSI>total: int<PDI> is ...`. `=` gives a new value to a name declared with `mut`.<PDI>
+<FSI>error[<FSI>invalid-declaration<PDI>]<PDI>: <FSI>Race declares a name with `is`, not `=`<PDI>
  --> <folder>/broken.race:2:16  3015
   |
 2 |     total: int = 0
   |                ^
+  = help: <FSI>write `<FSI>total: int<PDI> is <FSI>0<PDI>`<PDI>
+  = note: <FSI>`=` changes the value of a name declared with `mut`<PDI>
 
 
 $ cartable fmt <folder>
@@ -17,23 +20,29 @@ exit 1
 --- stdout
   formatted      <folder>/messy.race
 <FSI>error:<PDI> <FSI>1 file with errors left unchanged, 1 file formatted, 1 already formatted<PDI> <FSI>(<time>)<PDI>
+Run <FSI>cartable explain invalid-declaration<PDI> to learn why.
 --- stderr
-<FSI>error[<FSI>invalid-declaration<PDI>]<PDI>: <FSI>Race declares a name with `is`, not `=`: write `<FSI>total: int<PDI> is ...`. `=` gives a new value to a name declared with `mut`.<PDI>
+<FSI>error[<FSI>invalid-declaration<PDI>]<PDI>: <FSI>Race declares a name with `is`, not `=`<PDI>
  --> <folder>/broken.race:2:16  3015
   |
 2 |     total: int = 0
   |                ^
+  = help: <FSI>write `<FSI>total: int<PDI> is <FSI>0<PDI>`<PDI>
+  = note: <FSI>`=` changes the value of a name declared with `mut`<PDI>
 
 
 $ cartable fmt <folder>
 exit 1
 --- stdout
 <FSI>error:<PDI> <FSI>1 file with errors left unchanged, 2 already formatted<PDI> <FSI>(<time>)<PDI>
+Run <FSI>cartable explain invalid-declaration<PDI> to learn why.
 --- stderr
-<FSI>error[<FSI>invalid-declaration<PDI>]<PDI>: <FSI>Race declares a name with `is`, not `=`: write `<FSI>total: int<PDI> is ...`. `=` gives a new value to a name declared with `mut`.<PDI>
+<FSI>error[<FSI>invalid-declaration<PDI>]<PDI>: <FSI>Race declares a name with `is`, not `=`<PDI>
  --> <folder>/broken.race:2:16  3015
   |
 2 |     total: int = 0
   |                ^
+  = help: <FSI>write `<FSI>total: int<PDI> is <FSI>0<PDI>`<PDI>
+  = note: <FSI>`=` changes the value of a name declared with `mut`<PDI>
 
 

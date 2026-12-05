@@ -87,8 +87,16 @@
     <comment>invalid-text</comment>
   </data>
   <data name="MultilineTextIndentation" xml:space="preserve">
-    <value>Cette ligne est moins indentée que le `"""` fermant, dont l'indentation est retirée de chaque ligne : indentez-la au moins autant.</value>
-    <comment>invalid-text</comment>
+    <value>cette ligne est moins indentée que le `"""` fermant</value>
+    <comment>invalid-text; its second place is the closing quotes</comment>
+  </data>
+  <data name="MultilineTextIndentation_help" xml:space="preserve">
+    <value>indentez-la au moins autant</value>
+    <comment>invalid-text: what to write</comment>
+  </data>
+  <data name="MultilineTextIndentation_label" xml:space="preserve">
+    <value>l'indentation de ce `"""` est retirée de chaque ligne</value>
+    <comment>invalid-text: under the closing quotes</comment>
   </data>
   <data name="PythonFormatSpec" xml:space="preserve">
     <value>`{spec}` est un format Python : Race prend le type de la valeur, écrivez donc `{fixed}`.</value>
@@ -115,8 +123,12 @@
     <comment>invalid-text</comment>
   </data>
   <data name="NoSemicolon" xml:space="preserve">
-    <value>Race n'a pas de `;` : une instruction se termine à la fin de sa ligne.</value>
+    <value>Race n'a pas de `;`</value>
     <comment>unexpected-character</comment>
+  </data>
+  <data name="NoSemicolon_note" xml:space="preserve">
+    <value>une instruction se termine avec sa ligne</value>
+    <comment>unexpected-character: why</comment>
   </data>
   <data name="NoLineContinuation" xml:space="preserve">
     <value>Race n'a pas de `\` pour continuer une ligne : mettez plutôt l'expression entre parenthèses.</value>
@@ -155,8 +167,16 @@
     <comment>invalid-indentation</comment>
   </data>
   <data name="UnclosedBracket" xml:space="preserve">
-    <value>Ce `{open}` n'est jamais refermé : ajoutez `{close}` à la fin de l'expression.</value>
-    <comment>unclosed-bracket: open, close</comment>
+    <value>ce `{open}` n'est jamais fermé</value>
+    <comment>unclosed-bracket: open, close; its second place is where Cartable closes it</comment>
+  </data>
+  <data name="UnclosedBracket_help" xml:space="preserve">
+    <value>ajoutez `{close}` là où l'expression se termine</value>
+    <comment>unclosed-bracket: what to write; close</comment>
+  </data>
+  <data name="UnclosedBracket_label" xml:space="preserve">
+    <value>il manque `{close}` avant ceci</value>
+    <comment>unclosed-bracket: under where Cartable closes it; close</comment>
   </data>
   <data name="Inheritance" xml:space="preserve">
     <value>{keyword, select, class {En Race, l'héritage s'écrit avec `extends` : `class {name} extends {parent}`.} interface {En Race, l'héritage s'écrit avec `extends` : `interface {name} extends {parent}`.} other {Seule une classe ou une interface hérite : les autres types partagent un comportement par des interfaces, comme dans `{keyword} {name} implements {parent}`.}}</value>
@@ -207,8 +227,16 @@
     <comment>invalid-pattern</comment>
   </data>
   <data name="DeclareWithEquals" xml:space="preserve">
-    <value>Race déclare un nom avec `is`, pas `=` : écrivez `{head} is ...`. `=` donne une nouvelle valeur à un nom déclaré avec `mut`.</value>
-    <comment>invalid-declaration: head</comment>
+    <value>Race déclare un nom avec `is`, pas `=`</value>
+    <comment>invalid-declaration: head, the name and its type; value, the value or ...</comment>
+  </data>
+  <data name="DeclareWithEquals_help" xml:space="preserve">
+    <value>écrivez `{head} is {value}`</value>
+    <comment>invalid-declaration: what to write; head, value</comment>
+  </data>
+  <data name="DeclareWithEquals_note" xml:space="preserve">
+    <value>`=` change la valeur d'un nom déclaré avec `mut`</value>
+    <comment>invalid-declaration: why</comment>
   </data>
   <data name="Elif" xml:space="preserve">
     <value>Race écrit `else if`, pas `elif`.</value>
@@ -418,12 +446,24 @@
     <value>un nombre</value>
     <comment>phrase</comment>
   </data>
-  <data name="ErrorLabel" xml:space="preserve">
-    <value>erreur[{slug}]</value>
-    <comment>the label of an error: slug is its name, such as declare-with-is, the same in every language</comment>
+  <data name="DiagnosticLabel" xml:space="preserve">
+    <value>{severity, select, warning {avertissement[{slug}]} other {erreur[{slug}]}}</value>
+    <comment>the label of a diagnostic: severity is error or warning; slug is its name, such as invalid-declaration, the same in every language</comment>
   </data>
   <data name="DiagnosticHeader" xml:space="preserve">
     <value>{label} : {message}</value>
-    <comment>the first line of a diagnostic: label is ErrorLabel, message the message of the diagnostic</comment>
+    <comment>the first line of a diagnostic: label is DiagnosticLabel, message the message of the diagnostic</comment>
+  </data>
+  <data name="DiagnosticHelp" xml:space="preserve">
+    <value>aide : {help}</value>
+    <comment>a line under the source of a diagnostic: help says what to write</comment>
+  </data>
+  <data name="DiagnosticNote" xml:space="preserve">
+    <value>note : {note}</value>
+    <comment>a line under the source of a diagnostic: note says why, or lists the lines of a repeated message</comment>
+  </data>
+  <data name="SameErrorOnLines" xml:space="preserve">
+    <value>{count, plural, one {la même erreur à la ligne {lines}} other {la même erreur sur # autres lignes : {lines}}}</value>
+    <comment>the note of a message that comes back in the file: count, how many times; lines, their numbers</comment>
   </data>
 </root>

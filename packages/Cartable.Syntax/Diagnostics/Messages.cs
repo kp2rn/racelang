@@ -4,13 +4,17 @@ using System.Resources;
 namespace Cartable.Syntax;
 
 /// <summary>
-/// The texts of the compiler's messages in every language: <c>Resources/Messages.resx</c> in
-/// English, and a satellite assembly for each translation, chosen by <c>cartable --lang</c>, <c>CARTABLE_LANG</c> or the system.
-/// Each text is an ICU MessageFormat template (<see cref="Languages.Format"/>).
+/// The texts of the compiler's messages in every language: <c>Resources/Messages.resx</c> in English, and a satellite
+/// assembly for each translation, chosen by <c>cartable --lang</c>, <c>CARTABLE_LANG</c> or the system. Each text is an
+/// ICU MessageFormat template (<see cref="Languages.Format"/>). A message is its key, what is wrong; it may have parts,
+/// the keys <c>Key_help</c>, what to write, <c>Key_note</c>, why, and <c>Key_label</c>, what its second place shows.
 /// </summary>
 internal static class Messages
 {
     internal static readonly ResourceManager Resources = new("Cartable.Syntax.Resources.Messages", typeof(Messages).Assembly);
+
+    /// <summary>The parts a message may have, each the suffix of its key.</summary>
+    internal static readonly string[] Parts = ["help", "note", "label"];
 
     /// <summary>The template of a message, in a language or else in English.</summary>
     public static string Template(MessageId message, CultureInfo culture) =>
@@ -20,6 +24,20 @@ internal static class Messages
     /// <summary>A message in a language, its holes filled with its arguments in that language.</summary>
     public static string Format(MessageId message, CultureInfo culture, IEnumerable<MessageArgument> arguments) =>
         Languages.Format(Template(message, culture), culture, [.. Values(arguments, culture)]);
+
+    /// <summary>
+    /// A part of a message in a language, <c>help</c>, <c>note</c> or <c>label</c>, its holes filled with the arguments
+    /// of the message; null when the message has no such part.
+    /// </summary>
+    public static string? FormatPart(
+        MessageId message,
+        string part,
+        CultureInfo culture,
+        IEnumerable<MessageArgument> arguments
+    ) =>
+        Resources.GetString($"{message}_{part}", culture) is { } template
+            ? Languages.Format(template, culture, [.. Values(arguments, culture)])
+            : null;
 
     /// <summary>
     /// The values of the holes of a message: the text of each argument and, for a phrase, its gender in the language

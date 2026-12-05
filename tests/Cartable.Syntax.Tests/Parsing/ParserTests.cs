@@ -346,8 +346,8 @@ public sealed class ParserTests
 
     // Each habit gives one error, which shows the declaration to write.
     [Theory]
-    [InlineData("total: float = 0.0", "invalid-declaration", "write `total: float is ...`")]
-    [InlineData("mut total = 0", "invalid-declaration", "write `mut total is ...`")]
+    [InlineData("total: float = 0.0", "invalid-declaration", "write `total: float is 0.0`")]
+    [InlineData("mut total = 0", "invalid-declaration", "write `mut total is 0`")]
     [InlineData("let mut count = 0", "invalid-declaration", "write `mut count is ...`.")]
     [InlineData("var step = 2", "invalid-declaration", "write `step is ...`, or `mut step is ...`")]
     [InlineData("def greet(name):\n    pass", "invalid-function", "write `fn greet()`")]
@@ -356,9 +356,10 @@ public sealed class ParserTests
     [InlineData("ratio is float(\n    done,\n)", "invalid-call", "write `done as float`")]
     public void Declaration_habits_of_other_languages(string source, string code, string fix)
     {
-        var diagnostic = Assert.Single(Parse($"private fn f()\n    {source.Replace("\n", "\n    ")}\n").Diagnostics);
+        var text = $"private fn f()\n    {source.Replace("\n", "\n    ")}\n";
+        var diagnostic = Assert.Single(Parse(text).Diagnostics);
         Assert.Equal(code, diagnostic.Slug);
-        Assert.Contains(fix, diagnostic.GetMessage());
+        Assert.Contains(fix, DiagnosticFormatter.Format(diagnostic, text, "main.race", CultureInfo.GetCultureInfo("en")));
     }
 
     // A value quoted over several lines shows on one: a line break and the spaces after it are one space.

@@ -40,7 +40,11 @@ public sealed class LanguageTests : CartableRunner
         var (code, output, error) = CartableOn(French, "fmt", Folder);
         Assert.Equal(ExitCode.Failure, code);
         Assert.StartsWith("erreur[invalid-declaration] : Race déclare un nom avec `is`, pas `=`", error);
-        Assert.Matches(@"^erreur : 1 fichier laissé tel quel car il a des erreurs, 2 déjà formatés \(\d+,\d\d s\)\n$", output);
+        Assert.Matches(
+            @"^erreur : 1 fichier laissé tel quel car il a des erreurs, 2 déjà formatés \(\d+,\d\d s\)\n"
+                + @"Lancez cartable explain invalid-declaration pour savoir pourquoi\.\n$",
+            output
+        );
     }
 
     // The order: --lang, then CARTABLE_LANG, then the system; a tag falls back to its language.

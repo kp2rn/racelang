@@ -134,17 +134,26 @@ internal sealed partial class Parser
             Report(code, habitSpan, message, ("word", habitWord), ("head", head));
 
         GreenToken isKeyword;
+        TextSpan? equals = null;
         if (CurrentKind == EqualsToken)
         {
-            // A Python and JavaScript habit: `total: int = 0`.
+            // A Python and JavaScript habit: `total: int = 0`, reported with its value once it is read.
             if (habit is null)
-                Report(DiagnosticCatalog.InvalidDeclaration, CurrentSpan, MessageId.DeclareWithEquals, ("head", head));
+                equals = CurrentSpan;
             Skip();
             isKeyword = Missing(IsKeyword);
         }
         else
             isKeyword = Expect(IsKeyword);
         var (value, newLine) = ParseValue();
+        if (equals is { } span)
+            Report(
+                DiagnosticCatalog.InvalidDeclaration,
+                span,
+                MessageId.DeclareWithEquals,
+                ("head", head),
+                ("value", Shown(value))
+            );
         return GreenFactory.VariableStatement(modifier, binding, type, isKeyword, value, newLine);
     }
 

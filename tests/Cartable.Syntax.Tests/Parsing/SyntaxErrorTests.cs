@@ -45,7 +45,7 @@ public sealed class SyntaxErrorTests
         );
 
         var culture = CultureInfo.GetCultureInfo(language);
-        var actual = string.Join("\n", tree.Diagnostics.Select(d => DiagnosticFormatter.Format(d, text, file, culture)));
+        var actual = DiagnosticFormatter.Format(tree.Diagnostics, text, file, culture);
         var expected = Path.ChangeExtension(file, language == "en" ? ".txt" : $".{language}.txt");
         Expected.Match(Path.Combine("tests", "errors", expected), actual);
     }

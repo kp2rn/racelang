@@ -9,12 +9,7 @@ error[invalid-pattern]: Expected `=>` between the pattern and its value, as in `
   |
 6 |         err Failure e => 0.0
   |                    ^
-
-error[invalid-pattern]: Expected `=>` between the pattern and its value, as in `0 => "zero"`.
- --> 50-match-arm-habits.race:7:18  3021
-  |
-7 |         s: Square else return => s.side
-  |                  ^
+  = note: the same error on line 7
 
 error[invalid-pattern]: An arm starts with its pattern, without `case`: write `0 => "zero"`.
  --> 50-match-arm-habits.race:8:9  3021

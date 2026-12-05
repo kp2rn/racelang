@@ -77,13 +77,16 @@ fn main()
 
 ```text
 $ cartable fmt .
-error[invalid-declaration]: Race declares a name with `is`, not `=`: write `mut total: float is ...`. `=` gives a new value to a name declared with `mut`.
+error[invalid-declaration]: Race declares a name with `is`, not `=`
  --> total.race:2:22  3015
   |
 2 |     mut total: float = 0.0
   |                      ^
+  = help: write `mut total: float is 0.0`
+  = note: `=` changes the value of a name declared with `mut`
 
 error: 1 file with errors left unchanged, 1 already formatted (0.15s)
+Run cartable explain invalid-declaration to learn why.
 ```
 
 `invalid-declaration` is the name of the error, and `3015` its code. `cartable explain` takes either and shows why the

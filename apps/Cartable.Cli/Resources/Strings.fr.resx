@@ -234,6 +234,10 @@ Les fichiers sont réécrits sur place. Un fichier qui a des erreurs est laissé
     <value>Lancez {command} pour {count, plural, one {le formater} other {les formater}}.</value>
     <comment>after cartable fmt --check: command is cartable fmt, count the number of files to format</comment>
   </data>
+  <data name="HintExplain" xml:space="preserve">
+    <value>Lancez {command} pour savoir pourquoi.</value>
+    <comment>after cartable fmt found errors: command is cartable explain and the slug of the first error</comment>
+  </data>
   <data name="MarkSuccess" xml:space="preserve">
     <value>ok :</value>
     <comment>the mark of a success where no check mark shows</comment>

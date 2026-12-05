@@ -50,7 +50,7 @@ Three properties hold at every step:
 | Folder | Content |
 |--------|---------|
 | `Text/` | `TextSpan`, and `DisplayWidth`, the columns a text takes on screen |
-| `Diagnostics/` | `DiagnosticCatalog`, every diagnostic, a rule of Race, with its slug, its code from the digit of its category and a number, and its severity, each one explained in `Resources/Explanations.resx`; `Diagnostic` (an entry of the catalog, a message key and its arguments, a span); the messages (`MessageId`, `Messages`); and `DiagnosticFormatter`, the one layout of an error, as styled pieces |
+| `Diagnostics/` | `DiagnosticCatalog`, every diagnostic, a rule of Race, with its slug, its code from the digit of its category and a number, and its severity, each one explained in `Resources/Explanations.resx`; `Diagnostic` (an entry of the catalog, a message key and its arguments, a span, and a second place if any); the messages (`MessageId`, `Messages`), each with its parts, what to write, why and the label of its second place; and `DiagnosticFormatter`, the one layout of an error, as styled pieces, which shows a message that comes back in a file once |
 | `Localization/` | `Languages`: the languages Cartable speaks and how a template is written in each (ICU MessageFormat, CLDR) |
 | `Resources/` | `Messages.resx`, the English text of every message, and `Explanations.resx`, the explanation of every diagnostic, each with its French translation beside it (`.fr.resx`) |
 | `Lexing/` | `Lexer` (partial by topic: numbers, text, punctuation) and `Layout` |

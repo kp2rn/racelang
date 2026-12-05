@@ -3,12 +3,7 @@ error[invalid-lambda]: A lambda starts with `lambda`: `lambda x => x * 2`.
   |
 4 |     print([1, 2, 3] |> map(x => x * 2))
   |                            ^
-
-error[invalid-lambda]: A lambda starts with `lambda`: `lambda x => x * 2`.
- --> 34-lambda-keyword.race:5:46  3017
-  |
-5 |     print([1, 2, 3] |> zip([4, 5, 6]) |> map((a, b) => a + b))
-  |                                              ^
+  = note: the same error on line 5
 
 error[unexpected-token]: Expected a name, found `(`.
  --> 34-lambda-keyword.race:6:53  3011

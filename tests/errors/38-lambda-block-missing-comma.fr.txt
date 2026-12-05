@@ -3,15 +3,4 @@ erreur[missing-comma] : Une virgule `,` est attendue entre ces deux éléments.
   |
 7 |         1
   |         ^
-
-erreur[missing-comma] : Une virgule `,` est attendue entre ces deux éléments.
-  --> 38-lambda-block-missing-comma.race:12:9  3010
-   |
-12 |         lambda y =>
-   |         ^
-
-erreur[missing-comma] : Une virgule `,` est attendue entre ces deux éléments.
-  --> 38-lambda-block-missing-comma.race:18:9  3010
-   |
-18 |         b: 1,
-   |         ^
+  = note : la même erreur sur 2 autres lignes : 12, 18

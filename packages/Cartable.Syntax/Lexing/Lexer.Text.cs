@@ -167,8 +167,17 @@ internal sealed partial class Lexer
         {
             var next = text.IndexOf('\n', line) + 1;
             var content = text.AsSpan(line, next - 1 - line).TrimEnd('\r');
+            // The second place is the closing `"""`, whose indentation sets the margin.
             if (content.Length - content.TrimStart(' ').Length < indentation && !content.IsWhiteSpace())
-                Report(DiagnosticCatalog.InvalidText, line, content.Length, MessageId.MultilineTextIndentation);
+                diagnostics.Add(
+                    new Diagnostic(
+                        DiagnosticCatalog.InvalidText,
+                        MessageId.MultilineTextIndentation,
+                        [],
+                        new TextSpan(line, content.Length),
+                        new TextSpan(position, 3)
+                    )
+                );
             line = next;
         }
     }

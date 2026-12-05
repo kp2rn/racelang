@@ -46,21 +46,49 @@ public sealed class DiagnosticFormatterTests
         Expected.Match(Path.Combine("tests", "Cartable.Syntax.Tests", "Expected", "diagnostic-layouts.txt"), text.ToString());
     }
 
-    // The slug and the message, then the place, `path:line:column` counted from 1, and the code.
+    // The slug and the message, then the place, `path:line:column` counted from 1, and the code; the source line marked
+    // below, then what to write and why, each on a line of its own.
     [Fact]
-    public void A_diagnostic_starts_with_its_message_then_its_place_and_code()
+    public void A_diagnostic_says_what_is_wrong_where_then_what_to_write_and_why()
     {
-        const string source = "private fn main()\n    total: int = 0\n";
+        const string source = "fn main()\n    total: int = 0\n";
         var diagnostic = Assert.Single(SyntaxTree.Parse(source).Diagnostics);
         Assert.Equal(
             [
-                "error[invalid-declaration]: Race declares a name with `is`, not `=`: write `total: int is ...`. `=` gives a "
-                    + "new value to a name declared with `mut`.",
+                "error[invalid-declaration]: Race declares a name with `is`, not `=`",
                 $" --> main.race:2:16  {DiagnosticCatalog.InvalidDeclaration.Code}",
+                "  |",
+                "2 |     total: int = 0",
+                "  |                ^",
+                "  = help: write `total: int is 0`",
+                "  = note: `=` changes the value of a name declared with `mut`",
             ],
             DiagnosticFormatter
                 .Layout(diagnostic, source, "main.race", CultureInfo.GetCultureInfo("en"))
-                .Take(2)
+                .Select(line => line.ToString())
+        );
+    }
+
+    // A second place has its own line, marked with `-` and its label; lines between the two places are cut.
+    [Fact]
+    public void A_second_place_is_marked_with_its_label()
+    {
+        const string source = "fn main()\n    total is sum([1, 2, 3]\n        + 4\n\n    average is total / 3\n";
+        var diagnostic = Assert.Single(SyntaxTree.Parse(source).Diagnostics);
+        Assert.Equal(
+            [
+                "error[unclosed-bracket]: this `(` is never closed",
+                $" --> main.race:2:17  {DiagnosticCatalog.UnclosedBracket.Code}",
+                "  |",
+                "2 |     total is sum([1, 2, 3]",
+                "  |                 ^",
+                "...",
+                "5 |     average is total / 3",
+                "  |     ------- `)` is missing before this",
+                "  = help: add `)` where the expression ends",
+            ],
+            DiagnosticFormatter
+                .Layout(diagnostic, source, "main.race", CultureInfo.GetCultureInfo("en"))
                 .Select(line => line.ToString())
         );
     }

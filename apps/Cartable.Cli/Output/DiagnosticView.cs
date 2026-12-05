@@ -1,4 +1,4 @@
-using System.Globalization;
+using System.Collections.Immutable;
 using Cartable.Syntax;
 using Spectre.Console;
 
@@ -10,14 +10,13 @@ namespace Cartable.Cli.Output;
 /// </summary>
 internal static class DiagnosticView
 {
-    public static void Write(IAnsiConsole console, Diagnostic diagnostic, string text, string path)
+    public static void Write(IAnsiConsole console, ImmutableArray<DiagnosticLine> lines)
     {
-        var lines = DiagnosticFormatter.Layout(diagnostic, text, path, CultureInfo.CurrentUICulture);
-        for (var i = 0; i < lines.Length; i++)
+        foreach (var line in lines)
         {
-            (string, Style)[] pieces = [.. lines[i].Pieces.Select(piece => (piece.Text, StyleOf(piece.Style)))];
-            // The message reads the way the language does; the location and the source are code.
-            if (i == 0)
+            (string, Style)[] pieces = [.. line.Pieces.Select(piece => (piece.Text, StyleOf(piece.Style)))];
+            // The message, a help and a note read the way the language does; the location and the source are code.
+            if (line.Pieces.Any(piece => piece.Style is DiagnosticStyle.Message or DiagnosticStyle.Note))
                 console.WriteParts(pieces);
             else
                 console.WriteCode(pieces);
@@ -29,9 +28,9 @@ internal static class DiagnosticView
         style switch
         {
             DiagnosticStyle.Error => Theme.Error,
+            DiagnosticStyle.Warning => Theme.Attention,
             DiagnosticStyle.Message => Theme.Strong,
             DiagnosticStyle.Gutter => Theme.Frame,
-            DiagnosticStyle.Marks => Theme.Error,
             DiagnosticStyle.Code => Theme.Muted,
             _ => Theme.Plain,
         };

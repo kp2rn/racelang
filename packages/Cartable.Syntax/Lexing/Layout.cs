@@ -44,8 +44,8 @@ internal static class Layout
             if (token.Kind == EndOfFileToken)
             {
                 while (blocks.Count > 0)
-                    EndBlock();
-                CloseBrackets(0);
+                    EndBlock(null);
+                CloseBrackets(0, null);
                 if (lineOpen)
                     Add(NewLineToken);
                 for (; indents.Count > 1; indents.Pop())
@@ -83,7 +83,7 @@ internal static class Layout
                     && StartsStatement(tokens, i)
                     && width <= brackets[Outside()].LineIndentation
                 )
-                    CloseBrackets(Outside());
+                    CloseBrackets(Outside(), new TextSpan(start, token.Text.Length));
 
                 // A block ends at the first line that is no deeper than the line of its "=>", or that starts with a comma.
                 // The line goes on inside the bracket around the block, unless it is no deeper than the line that opened
@@ -96,9 +96,9 @@ internal static class Layout
                     && (width <= block.Base || token.Kind == CommaToken)
                 )
                 {
-                    EndBlock();
+                    EndBlock(new TextSpan(start, token.Text.Length));
                     if (token.Kind != CommaToken && width <= brackets[Outside()].LineIndentation)
-                        CloseBrackets(Outside());
+                        CloseBrackets(Outside(), new TextSpan(start, token.Text.Length));
                 }
 
                 if (startsBlock)
@@ -151,11 +151,11 @@ internal static class Layout
             }
 
             if (EndsBlock(token.Kind))
-                EndBlock();
+                EndBlock(new TextSpan(start, token.Text.Length));
             else if (IsCommaAfterBlock(i))
             {
                 Report(DiagnosticCatalog.InvalidLambda, start, token.Text.Length, MessageId.CommaInLambdaBlock);
-                EndBlock();
+                EndBlock(new TextSpan(start, token.Text.Length));
             }
             output.Add(token);
             lineOpen = true;
@@ -197,10 +197,11 @@ internal static class Layout
                     && (IsCloser(tokens[i + 1].Kind) || Indentation(tokens[i + 1]).Length <= block.Base)
             );
 
-        // Ends the innermost lambda's block, with the brackets left open in it. The line around it goes on.
-        void EndBlock()
+        // Ends the innermost lambda's block, with the brackets left open in it, at the token that ends it. The line
+        // around it goes on.
+        void EndBlock(TextSpan? closedAt)
         {
-            CloseBrackets(Outside());
+            CloseBrackets(Outside(), closedAt);
             var block = blocks.Pop();
             Add(NewLineToken);
             for (; indents.Count > block.Levels; indents.Pop())
@@ -209,9 +210,9 @@ internal static class Layout
         }
 
         // The brackets still open when a statement starts, at the end of a lambda's block or at the end of the file,
-        // were never closed: report them from the first one given and close them with empty tokens, so that the parser
-        // sees whole expressions.
-        void CloseBrackets(int first)
+        // were never closed: report them from the first one given, with the token where they close as second place,
+        // and close them with empty tokens, so that the parser sees whole expressions.
+        void CloseBrackets(int first, TextSpan? closedAt)
         {
             foreach (var open in brackets.Skip(first))
             {
@@ -221,13 +222,14 @@ internal static class Layout
                     OpenBracketToken => "]",
                     _ => "}",
                 };
-                Report(
-                    DiagnosticCatalog.UnclosedBracket,
-                    open.Position,
-                    1,
-                    MessageId.UnclosedBracket,
-                    ("open", open.Token.Text),
-                    ("close", close)
+                diagnostics.Add(
+                    new Diagnostic(
+                        DiagnosticCatalog.UnclosedBracket,
+                        MessageId.UnclosedBracket,
+                        [("open", open.Token.Text), ("close", close)],
+                        new TextSpan(open.Position, 1),
+                        closedAt
+                    )
                 );
             }
             for (; brackets.Count > first; brackets.RemoveAt(brackets.Count - 1))

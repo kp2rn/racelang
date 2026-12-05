@@ -263,6 +263,9 @@ internal sealed partial class Parser
             Enumerable.Range(0, node.SlotCount).Select(node.GetSlot).OfType<GreenElement>();
     }
 
+    // A node quoted in a help, which fits on one line: its source when it is short, else `...`.
+    static string Shown(GreenNode node) => Text(node) is { Length: > 0 and <= 40 } text && !text.Contains('\n') ? text : "...";
+
     // A name. A keyword in its place is reported, then read as the name, so that it is one error.
     GreenToken ExpectName()
     {

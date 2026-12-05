@@ -151,15 +151,21 @@ public sealed class FmtCommandTests : CartableRunner
         Assert.Equal(DiagnosticFormatter.Format(diagnostic, source, file) + "\n", Cartable("fmt", file).Error);
     }
 
-    // A generated file can hold thousands of errors: the first 20 are shown, then how many are left.
+    // A generated file can hold thousands of errors: the first 20 are shown, then how many are left. Errors that differ
+    // count one each; the same error on 25 lines is one, with a note that lists the first others.
     [Fact]
     public void A_file_shows_its_first_20_errors_then_counts_the_others()
     {
-        var file = Write("main.race", string.Concat(Enumerable.Repeat("private const X is 1;\n", 25)));
+        var file = Write("main.race", string.Concat(Enumerable.Range(0, 25).Select(i => $"private const X is 1 {i}\n")));
         var (code, _, error) = Cartable("fmt", file);
         Assert.Equal(ExitCode.Failure, code);
-        Assert.Equal(20, error.Split("error[unexpected-character]").Length - 1);
+        Assert.Equal(20, error.Split("error[unexpected-token]").Length - 1);
         Assert.EndsWith($"5 more errors in {file} are not shown.\n", error);
+
+        Write("main.race", string.Concat(Enumerable.Repeat("private const X is 1;\n", 25)));
+        var same = Cartable("fmt", file).Error;
+        Assert.Equal(1, same.Split("error[unexpected-character]").Length - 1);
+        Assert.Contains("= note: the same error on 24 other lines: 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, ...\n", same);
     }
 
     [Fact]

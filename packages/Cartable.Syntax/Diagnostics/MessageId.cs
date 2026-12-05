@@ -307,9 +307,20 @@ public enum MessageId
     /// <summary>A phrase inserted in other messages: “a number”.</summary>
     PhraseNumber,
 
-    /// <summary>The label of an error, with its slug: <c>error[invalid-declaration]</c>.</summary>
-    ErrorLabel,
+    /// <summary>
+    /// The label of a diagnostic, its severity and its slug: <c>error[invalid-declaration]</c>, <c>warning[...]</c>.
+    /// </summary>
+    DiagnosticLabel,
 
     /// <summary>The first line of a diagnostic, its label then its message: <c>error[invalid-declaration]: message</c>.</summary>
     DiagnosticHeader,
+
+    /// <summary>A line under the source that says what to write: <c>help: write `total is 0`</c>.</summary>
+    DiagnosticHelp,
+
+    /// <summary>A line under the source that says why, or where the same error comes back: <c>note: ...</c>.</summary>
+    DiagnosticNote,
+
+    /// <summary>The note of a message that comes back in the file with the same values: the other lines.</summary>
+    SameErrorOnLines,
 }

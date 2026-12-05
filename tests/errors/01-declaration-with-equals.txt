@@ -1,5 +1,7 @@
-error[invalid-declaration]: Race declares a name with `is`, not `=`: write `total: float is ...`. `=` gives a new value to a name declared with `mut`.
+error[invalid-declaration]: Race declares a name with `is`, not `=`
  --> 01-declaration-with-equals.race:4:18  3015
   |
 4 |     total: float = 0.0
   |                  ^
+  = help: write `total: float is 0.0`
+  = note: `=` changes the value of a name declared with `mut`

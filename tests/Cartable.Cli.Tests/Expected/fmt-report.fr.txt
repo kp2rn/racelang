@@ -4,12 +4,15 @@ exit 1
   non formaté  <folder>/messy.race
 erreur : 1 fichier laissé tel quel car il a des erreurs, 1 fichier non formaté, 1 déjà formaté (<time>)
 Lancez cartable fmt pour le formater.
+Lancez cartable explain invalid-declaration pour savoir pourquoi.
 --- stderr
-erreur[invalid-declaration] : Race déclare un nom avec `is`, pas `=` : écrivez `total: int is ...`. `=` donne une nouvelle valeur à un nom déclaré avec `mut`.
+erreur[invalid-declaration] : Race déclare un nom avec `is`, pas `=`
  --> <folder>/broken.race:2:16  3015
   |
 2 |     total: int = 0
   |                ^
+  = aide : écrivez `total: int is 0`
+  = note : `=` change la valeur d'un nom déclaré avec `mut`
 
 
 $ cartable fmt <folder>
@@ -17,23 +20,29 @@ exit 1
 --- stdout
   formaté      <folder>/messy.race
 erreur : 1 fichier laissé tel quel car il a des erreurs, 1 fichier formaté, 1 déjà formaté (<time>)
+Lancez cartable explain invalid-declaration pour savoir pourquoi.
 --- stderr
-erreur[invalid-declaration] : Race déclare un nom avec `is`, pas `=` : écrivez `total: int is ...`. `=` donne une nouvelle valeur à un nom déclaré avec `mut`.
+erreur[invalid-declaration] : Race déclare un nom avec `is`, pas `=`
  --> <folder>/broken.race:2:16  3015
   |
 2 |     total: int = 0
   |                ^
+  = aide : écrivez `total: int is 0`
+  = note : `=` change la valeur d'un nom déclaré avec `mut`
 
 
 $ cartable fmt <folder>
 exit 1
 --- stdout
 erreur : 1 fichier laissé tel quel car il a des erreurs, 2 déjà formatés (<time>)
+Lancez cartable explain invalid-declaration pour savoir pourquoi.
 --- stderr
-erreur[invalid-declaration] : Race déclare un nom avec `is`, pas `=` : écrivez `total: int is ...`. `=` donne une nouvelle valeur à un nom déclaré avec `mut`.
+erreur[invalid-declaration] : Race déclare un nom avec `is`, pas `=`
  --> <folder>/broken.race:2:16  3015
   |
 2 |     total: int = 0
   |                ^
+  = aide : écrivez `total: int is 0`
+  = note : `=` change la valeur d'un nom déclaré avec `mut`
 
 

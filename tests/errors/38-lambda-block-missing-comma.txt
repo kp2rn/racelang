@@ -3,15 +3,4 @@ error[missing-comma]: Expected `,` between these two elements.
   |
 7 |         1
   |         ^
-
-error[missing-comma]: Expected `,` between these two elements.
-  --> 38-lambda-block-missing-comma.race:12:9  3010
-   |
-12 |         lambda y =>
-   |         ^
-
-error[missing-comma]: Expected `,` between these two elements.
-  --> 38-lambda-block-missing-comma.race:18:9  3010
-   |
-18 |         b: 1,
-   |         ^
+  = note: the same error on 2 other lines: 12, 18

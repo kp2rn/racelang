@@ -3,6 +3,7 @@ erreur[invalid-member] : `static init` s'exécute une seule fois et n'a pas de p
   |
 4 |     static init()
   |                ^
+  = note : la même erreur à la ligne 17
 
 erreur[invalid-member] : `init` construit son propre type et n'a pas de résultat : supprimez-le, comme dans `public init(name: text)`.
  --> 44-init-mistakes.race:7:28  3025
@@ -20,10 +21,4 @@ erreur[invalid-block] : Un bloc n'a pas besoin de `:` à la fin de sa première 
   --> 44-init-mistakes.race:14:16  3008
    |
 14 |     static init:
-   |                ^
-
-erreur[invalid-member] : `static init` s'exécute une seule fois et n'a pas de parenthèses : écrivez `static init`.
-  --> 44-init-mistakes.race:17:16  3025
-   |
-17 |     static init(size: int)
    |                ^

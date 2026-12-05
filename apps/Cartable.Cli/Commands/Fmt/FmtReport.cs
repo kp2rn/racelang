@@ -25,13 +25,15 @@ internal static class FmtReport
                 terminal.Out.WriteParts((Label(UiText.FmtNotFormatted), Theme.Attention), (file.Path, Theme.Path));
                 break;
             case FileOutcome.HasErrors:
-                foreach (var diagnostic in file.Diagnostics.Take(ShownErrors))
-                    DiagnosticView.Write(terminal.Error, diagnostic, file.Text, file.Path);
-                if (file.Diagnostics.Length > ShownErrors)
+                // Each message once: the same one on other lines is a note of the first.
+                var errors = DiagnosticFormatter.Layout(file.Diagnostics, file.Text, file.Path, CultureInfo.CurrentUICulture);
+                foreach (var lines in errors.Take(ShownErrors))
+                    DiagnosticView.Write(terminal.Error, lines);
+                if (errors.Length > ShownErrors)
                     terminal.Error.WriteTemplate(
                         UiText.FmtMoreErrors,
                         Theme.Muted,
-                        ("count", file.Diagnostics.Length - ShownErrors, Theme.Muted),
+                        ("count", errors.Length - ShownErrors, Theme.Muted),
                         ("path", file.Path, Theme.Path)
                     );
                 break;
@@ -100,6 +102,13 @@ internal static class FmtReport
                 Theme.Muted,
                 ("command", "cartable fmt", Theme.Command),
                 ("count", notFormatted, Theme.Muted)
+            );
+        // Once a run, the way to the explanation of the first error.
+        if (files.SelectMany(file => file.Diagnostics).FirstOrDefault() is { } first)
+            terminal.Out.WriteTemplate(
+                UiText.HintExplain,
+                Theme.Muted,
+                ("command", $"cartable explain {first.Slug}", Theme.Command)
             );
     }
 
