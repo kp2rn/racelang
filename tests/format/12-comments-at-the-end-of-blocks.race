@@ -30,4 +30,10 @@ public class Box
     public fn f()
         pass
             // deeper than the block: in it
+public class Library
+    public fn first()
+        pass
+        /// The doc of second, as deep as the block above it: a doc comment goes with what it documents.
+    public fn second()
+        pass
 // the end of the file

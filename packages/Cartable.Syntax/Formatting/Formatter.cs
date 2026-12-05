@@ -34,6 +34,7 @@ public sealed partial class Formatter
     // ends it, and stays in it.
     readonly Stack<int> blockColumns = new();
     readonly List<(int Column, int Level)> endedBlocks = [];
+    int? elementLevel; // of the elements of the list whose closing bracket is being written, over several lines
     int level; // blocks open
     int? pendingIndent; // the indentation of the next line, when a list or a kept break sets it
     int lineIndent; // indentation of the current line
@@ -300,7 +301,10 @@ public sealed partial class Formatter
         }
         if (multiLine)
             BreakLine(bracketBase);
+        // A comment above the closing bracket and deeper than it is the end of the list, and stays with its elements.
+        elementLevel = multiLine ? bracketBase + 1 : null;
         WriteToken(close, Role.Close);
+        elementLevel = null;
         if (point)
             listSpans[list!] = (opening, tokenStart);
     }

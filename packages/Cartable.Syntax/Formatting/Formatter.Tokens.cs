@@ -108,8 +108,9 @@ public sealed partial class Formatter
     }
 
     // The comment lines and blank lines before a token that starts a line. A comment at least as deep as a block that
-    // ended before the token stays in that block, with the author's blank line above it; a doc comment, and any comment
-    // below one that does not stay, goes with the token, whose blank lines go before the first of them.
+    // ended before the token stays in that block, with the author's blank line above it, and so does one deeper than the
+    // closing bracket of a list over several lines, with its elements; a doc comment, and any comment below one that does
+    // not stay, goes with the token, whose blank lines go before the first of them.
     void WriteLeadingTrivia(GreenToken token, int indent)
     {
         var policy = nextBlankLines;
@@ -120,6 +121,7 @@ public sealed partial class Formatter
         var afterModuleDoc = false;
         var run = new List<GreenTrivia>();
         var (runLevel, column, deepest) = (indent, 0, int.MaxValue);
+        var own = token.LeadingTrivia is [.., { Kind: WhitespaceTrivia } spaces] ? spaces.Text.Length : 0;
 
         foreach (var trivia in token.LeadingTrivia.Append(null))
         {
@@ -127,13 +129,22 @@ public sealed partial class Formatter
             var commentLevel = indent;
             if (isComment)
             {
-                // The innermost block the comment is as deep as; it goes no deeper than the comment above it.
-                foreach (var ended in endedBlocks)
-                    if (trivia!.Kind == CommentTrivia && ended.Column <= column)
-                    {
-                        commentLevel = Math.Max(indent, Math.Min(ended.Level, deepest));
-                        break;
-                    }
+                // The innermost block the comment is as deep as, or else the list it is deeper than the bracket of; it
+                // goes no deeper than the comment above it.
+                var inside = -1;
+                if (trivia!.Kind == CommentTrivia)
+                {
+                    foreach (var ended in endedBlocks)
+                        if (ended.Column <= column)
+                        {
+                            inside = ended.Level;
+                            break;
+                        }
+                    if (inside < 0 && elementLevel is { } elements && column > own)
+                        inside = elements;
+                }
+                if (inside >= 0)
+                    commentLevel = Math.Max(indent, Math.Min(inside, deepest));
                 deepest = commentLevel;
             }
             // A run of doc lines ends at a blank line, another kind of comment or level, or the token.

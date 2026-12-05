@@ -1,0 +1,33 @@
+// A chain in the header of a block breaks nowhere, in its brackets too, as its last line would stand where the block
+// starts; its lists break. The block of a lambda in a header is lines of its own, where a chain breaks.
+private fn main()
+    if ready
+        pass
+    else if orders.values().filter(lambda order => order.paid and order.total > minimum_total_for_free_delivery_in_this_country).any()
+        pass
+    while (queue.peek().map(lambda item => item.priority_for_the_kitchen_of_this_restaurant).unwrap_or(0) > threshold and running)
+        queue.pop()
+    while orders.values().filter(lambda order => order.paid and order.total > minimum_total_for_free_delivery_in_this_city).any()
+        orders.pop()
+    if (orders.values().filter(lambda order => order.paid and order.total > minimum_total_for_free_delivery_in_this_big_city).any())
+        pass
+    match orders.values().filter(lambda order => order.paid and order.total > minimum_total_for_free_delivery_in_this_country).first()
+        some order => print(order)
+        none => pass
+    match code
+        n if n.digits().filter(lambda digit => digit > lowest_digit_for_this_check and digit < highest_digit_for_this_check_of_codes).any()
+            pass
+        _ => pass
+    lock shared_orders.values().filter(lambda order => order.paid and order.total > minimum_total_for_free_delivery_in_this_city).first()
+        pass
+    for order in orders.values().filter(lambda order => order.paid and order.total > minimum_total_for_free_delivery_in_this_city).sorted()
+        pass
+    if orders.any(lambda order =>
+        total is order.lines().filter(lambda line => line.paid and line.total > minimum_total_for_free_delivery).map(lambda line => line.total).sum()
+        return total > 0
+    )
+        pass
+
+public class Shop
+    public stock_value: decimal is initial_products.values().filter(lambda product => product.active).map(lambda product => product.value).sum()
+        private set

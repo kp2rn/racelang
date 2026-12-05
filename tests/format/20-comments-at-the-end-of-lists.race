@@ -1,0 +1,13 @@
+// A comment below the last element of a list over several lines, deeper than its closing bracket, stays with the
+// elements; one at the bracket goes with it.
+private fn main()
+    k(
+        x
+        // after the last element
+    )
+    m(
+        a,
+        b // why
+          // deeper than the bracket
+    // at the bracket
+    )

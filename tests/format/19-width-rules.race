@@ -1,0 +1,15 @@
+// Which point of a line too wide breaks: chains side by side are operands and do not break, their lists do; of lists
+// side by side, one after which the rest fits, the widest of those; a list of one element only when its element
+// fits or can break; never a point at the limit, nor type arguments in the block of a lambda.
+private fn summarize_the_orders(orders: Order[], customers: Map<text, Customer>, since: Instant, currency: text): (int, int, float, text)
+    total is order.lines().map(lambda line => line.cents).sum() + order.taxes().map(lambda tax => tax.cents).sum() + order.fees().map(lambda fee => fee.cents).sum() + order.tips().sum()
+    (key, value) is line.split_once("=") else fail BadLine(number: index + 1, line: line, reason: "the line has no equals sign in it")
+    total is compute_the_first_part(alpha_value, beta_value, gamma_value) + compute_the_second_part(alpha_value, beta_value, gamma_value)
+    message is describe(order) + summarize(order) + "a text long enough that no break of a call before it can make this line fit in any way"
+    print("a text that is far too long to fit on any line of its own, which a break of its call would only move one level deeper, so the call stays")
+    print(format_the_report(alpha, beta, gamma, delta, epsilon, zeta, eta, theta, iota, kappa, lambda_value, mu, nu, xi, omicron, rho, sigma))
+    x is aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa(1, 2)
+    run(lambda x =>
+        table: Map<text_with_a_long_name, Map<another_text_with_a_long_name, Map<the_third_type_with_a_long_name, integer>>> is none
+        return table
+    )

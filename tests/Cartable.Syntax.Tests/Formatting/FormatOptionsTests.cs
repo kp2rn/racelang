@@ -171,7 +171,8 @@ public sealed class FormatOptionsTests
     }
 
     // A text, a comment and a condition without brackets cannot break: their lines stay, each one a finding. A comment
-    // never makes the code before it break, and a list or a chain past the limit does not break either.
+    // never makes the code before it break; a list or a chain past the limit does not break, nor a list of one element
+    // whose element would still be too wide on a line of its own, as a text in its hole is.
     [Fact]
     public void What_no_rule_breaks_stays_and_is_a_finding()
     {
@@ -185,17 +186,14 @@ public sealed class FormatOptionsTests
             "        print(\"{compute(alpha, beta)}\")"
         );
         var formatted = Format(source, Width(30));
-        Assert.Equal(
-            source.Replace("print(\"{compute(alpha, beta)}\")", "print(\n            \"{compute(alpha, beta)}\",\n        )"),
-            formatted.Text
-        );
+        Assert.Equal(source, formatted.Text);
         Assert.Equal(
             [
                 "LineTooLong 1 `A_CONSTANT is f(x)` 48/30",
                 "LineTooLong 4 `nger than the limit\"` 50/30",
                 "LineTooLong 5 `ger than the limit` 48/30",
                 "LineTooLong 6 `a and delta` 41/30",
-                "LineTooLong 8 `eta)}\",` 37/30",
+                "LineTooLong 7 ` beta)}\")` 39/30",
             ],
             Describe(formatted)
         );
@@ -208,6 +206,28 @@ public sealed class FormatOptionsTests
         var formatted = Format(Lines("private const X is f(\"日本語日本\")"), Width(30));
         Assert.Equal(Lines("private const X is f(", "    \"日本語日本\",", ")"), formatted.Text);
         Assert.Empty(formatted.Findings);
+        // 🚀, U+1F680, is wide too: six of them take twelve columns.
+        Assert.Equal(
+            Lines("private const X is f(", "    \"🚀🚀🚀🚀🚀🚀\",", ")"),
+            Format(Lines("private const X is f(\"🚀🚀🚀🚀🚀🚀\")"), Width(30)).Text
+        );
+    }
+
+    // No layout follows these: the command checks the values of an .editorconfig before it makes its options.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(FormatOptions.MaxIndentSize + 1)]
+    public void An_indent_size_outside_its_range_is_refused(int size) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => new FormatOptions { IndentSize = size });
+
+    [Fact]
+    public void A_limit_below_1_is_refused()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new FormatOptions { MaxLineLength = 0 });
+        Assert.Throws<ArgumentOutOfRangeException>(() => new FormatOptions { MaxParameters = -1 });
+        Assert.Throws<ArgumentOutOfRangeException>(() => new FormatOptions { MaxNesting = 0 });
+        Assert.Null(new FormatOptions { MaxNesting = null }.MaxNesting);
     }
 
     [Fact]
@@ -261,8 +281,16 @@ public sealed class FormatOptionsTests
             "public class C",
             "    public fn g()",
             "        if a",
-            "            pass"
+            "            pass",
+            "",
+            "    public size: int",
+            "        get",
+            "            if a",
+            "                for x in xs",
+            "                    pass",
+            "            return 2"
         );
+        // The body of an accessor is the body of its function, as a function's own is: it counts no level.
         Assert.Equal(
             ["NestedTooDeep 4 `while` 3/2", "NestedTooDeep 9 `lambda` 3/2"],
             Describe(Format(source, new() { MaxNesting = 2 }))
