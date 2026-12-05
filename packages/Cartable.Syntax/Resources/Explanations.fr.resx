@@ -59,7 +59,7 @@
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
   <data name="category-rust" xml:space="preserve">
-    <value>Rust : génération, rustc et cargo, toolchain embarquée, exécution des programmes</value>
+    <value>Rust : génération, rustc et cargo, chaîne d'outils embarquée, exécution des programmes</value>
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
   <data name="category-interop" xml:space="preserve">
@@ -71,15 +71,15 @@
     <comment>the name of a category of the catalog of diagnostics</comment>
   </data>
   <data name="invalid-command-line" xml:space="preserve">
-    <value>La ligne de commande ne correspond pas à ce que cartable accepte : une commande ou une option qu'il n'a pas, une langue qu'il ne parle pas, un diagnostic qu'il ne connaît pas, ou une option sans sa valeur. Le message dit laquelle ; `cartable --help` liste les commandes, et `cartable &lt;commande&gt; --help` les options et les arguments de l'une d'elles.</value>
+    <value>La ligne de commande ne correspond pas à ce que cartable accepte : une commande ou une option inconnue, une langue qu'il ne parle pas, un diagnostic qu'il ne connaît pas, ou une option sans sa valeur. Le message précise de quoi il s'agit ; `cartable --help` liste les commandes, et `cartable &lt;commande&gt; --help` les options et les arguments de l'une d'elles.</value>
     <comment>the explanation of invalid-command-line: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-path" xml:space="preserve">
-    <value>Un chemin de la ligne de commande ne désigne aucun fichier ni dossier, ou un fichier dont le nom ne finit pas par `.race`. Un chemin relatif part du dossier courant. cartable refuse un fichier d'un autre langage plutôt que de le lire, et peut-être de le réécrire, comme du Race.</value>
+    <value>Un chemin de la ligne de commande ne désigne aucun fichier ni dossier, ou un fichier dont le nom ne finit pas par `.race`. Un chemin relatif part du dossier courant. cartable refuse un fichier d'un autre langage plutôt que de le lire comme du Race, au risque de le réécrire.</value>
     <comment>the explanation of invalid-path: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="file-access" xml:space="preserve">
-    <value>cartable n'a pas pu lire ou écrire un fichier : il n'en a peut-être pas le droit, ou un autre programme le tient. Le fichier reste tel quel ; le message donne la raison du système.</value>
+    <value>cartable n'a pas pu lire ou écrire un fichier : il n'en a peut-être pas le droit, ou un autre programme l'utilise. Le fichier reste tel quel ; le message donne la raison indiquée par le système.</value>
     <comment>the explanation of file-access: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="file-not-utf8" xml:space="preserve">
@@ -91,11 +91,11 @@
     <comment>the explanation of invalid-name: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-number" xml:space="preserve">
-    <value>Un nombre a les chiffres de sa base, avec `_` seulement entre deux chiffres pour les grouper : `1_000_000`, `0xFF`, `0b1010`, `0o755`. Un nombre à virgule a des chiffres des deux côtés de son point, pour que `1.` ne se lise jamais comme le début d'un appel de méthode : `1.0`. Un nombre n'a pas de suffixe de type : son type vient du contexte, ou d'une conversion comme `10 as u8`.</value>
+    <value>Un nombre s'écrit avec les chiffres de sa base, avec `_` seulement entre deux chiffres pour les grouper : `1_000_000`, `0xFF`, `0b1010`, `0o755`. Un nombre à virgule a des chiffres de part et d'autre du point, pour que `1.` ne se lise jamais comme le début d'un appel de méthode : `1.0`. Un nombre n'a pas de suffixe de type : son type vient du contexte, ou d'une conversion comme `10 as u8`.</value>
     <comment>the explanation of invalid-number: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-text" xml:space="preserve">
-    <value>Un texte s'écrit entre guillemets doubles et se termine sur sa ligne, et tout texte est interpolé : `{total}` insère une valeur, et `{price:.2}` la met en forme, comme en Rust. Une accolade qui appartient au texte se double, `{{` et `}}` ; les échappements sont `\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'` et `\u{20AC}`. Un caractère est une lettre entre apostrophes : `'a'`. Un texte sur plusieurs lignes commence à la ligne qui suit son `"""` et se termine par `"""` seul sur une ligne, dont l'indentation est retirée de chaque ligne.</value>
+    <value>Un texte s'écrit entre guillemets doubles et se termine sur sa ligne, et tout texte est interpolé : un emplacement, `{total}`, insère la valeur d'une expression, `{price:.2}` la met en forme, comme en Rust, et l'emplacement se termine par son `}`. Une accolade qui appartient au texte se double, `{{` et `}}` ; les échappements sont `\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'` et `\u{20AC}`. Un caractère est une lettre entre apostrophes : `'a'`. Un texte sur plusieurs lignes commence à la ligne qui suit son `"""` et se termine par `"""` seul sur une ligne, dont l'indentation est retirée de chaque ligne.</value>
     <comment>the explanation of invalid-text: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-regex" xml:space="preserve">
@@ -103,11 +103,11 @@
     <comment>the explanation of invalid-regex: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="unexpected-character" xml:space="preserve">
-    <value>Ce caractère ne commence ni un nom, ni un nombre, ni un opérateur, ni un texte. Race n'a pas de `;`, pas de `\` pour continuer une ligne, et ses commentaires commencent par `//`. Un retour chariot (U+000D) est refusé partout, dans un commentaire ou un texte aussi, sauf suivi d'un saut de ligne : seul, un éditeur peut l'afficher comme une fin de ligne, que Race ne voit pas.</value>
+    <value>Ce caractère ne commence ni un nom, ni un nombre, ni un opérateur, ni un texte. Race n'a pas de `;`, pas de `\` pour continuer une ligne, et ses commentaires commencent par `//`. Un retour chariot (U+000D) est refusé partout, dans un commentaire ou un texte aussi, sauf s'il est suivi d'un saut de ligne : isolé, il peut apparaître comme une fin de ligne dans un éditeur, alors que Race n'en voit pas.</value>
     <comment>the explanation of unexpected-character: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="text-direction" xml:space="preserve">
-    <value>Certains caractères Unicode changent le sens du texte autour d'eux (U+202A à U+202E, U+2066 à U+2069). Dans un commentaire ou un littéral, ils peuvent faire afficher le code dans un autre ordre que celui que le compilateur lit (Trojan Source). Supprimez-les ; un texte qui en a besoin écrit son échappement, comme `\u{202E}`.</value>
+    <value>Certains caractères Unicode changent le sens du texte autour d'eux (U+202A à U+202E, U+2066 à U+2069). Dans un commentaire ou un littéral, ils peuvent faire afficher le code dans un autre ordre que celui que le compilateur lit (Trojan Source). Supprimez-les ; si un texte en a besoin, écrivez-le sous forme d'échappement, comme `\u{202E}`.</value>
     <comment>the explanation of text-direction: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-indentation" xml:space="preserve">
@@ -119,7 +119,7 @@
     <comment>the explanation of invalid-block: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="unclosed-bracket" xml:space="preserve">
-    <value>Une `(`, `[` ou `{` se ferme avant que l'instruction suivante commence. Cartable la ferme à cet endroit pour continuer, et désigne le crochet resté ouvert.</value>
+    <value>Un `(`, `[` ou `{` se referme avant le début de l'instruction suivante. Cartable le referme à cet endroit pour poursuivre la lecture, et montre celui qui est resté ouvert.</value>
     <comment>the explanation of unclosed-bracket: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="missing-comma" xml:space="preserve">
@@ -127,11 +127,11 @@
     <comment>the explanation of missing-comma: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="unexpected-token" xml:space="preserve">
-    <value>Le code ici ne correspond à aucune forme que Race connaît : le message nomme ce qui était attendu et ce qui a été trouvé. La plupart des erreurs ont la leur, qui dit comment les corriger ; celle-ci vient souvent d'un mot qui manque juste avant, sur cette ligne ou sur celle du dessus.</value>
+    <value>Le code à cet endroit ne correspond à aucune forme que Race connaît : le message nomme ce qui était attendu et ce qui a été trouvé. La plupart des fautes ont leur propre diagnostic, qui explique comment les corriger ; celui-ci vient souvent d'un mot manquant juste avant, sur cette ligne ou la précédente.</value>
     <comment>the explanation of unexpected-token: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="nesting-too-deep" xml:space="preserve">
-    <value>Blocs, expressions, types et motifs s'imbriquent sur 128 niveaux au plus, comptés ensemble. Un bloc compte un niveau, et une expression, un type ou un motif un de plus que ce qui le contient : un bloc, des parenthèses, crochets ou accolades, un emplacement de texte, un type avec arguments, ou un opérateur qui s'imbrique sur sa droite, comme `not`, un signe, `**` et `else`. Ainsi une constante tient 127 parenthèses l'une dans l'autre, et une instruction dans une fonction 126. Au-delà, Cartable saute la construction et signale la première : aucun programme n'en a besoin, et elle ferait déborder la pile du compilateur. Nommez-en une partie, avec une variable, une fonction ou un alias de type.</value>
+    <value>Blocs, expressions, types et motifs s'imbriquent sur 128 niveaux au plus, comptés ensemble. Un bloc compte un niveau, et une expression, un type ou un motif un de plus que ce qui le contient : un bloc, des parenthèses, crochets ou accolades, un emplacement de texte, un type avec arguments, ou un opérateur qui s'imbrique sur sa droite, comme `not`, un signe, `**` et `else`. Ainsi une constante peut contenir 127 parenthèses imbriquées, et une instruction dans une fonction 126. Au-delà, Cartable ignore la construction et signale la première qui dépasse : aucun programme n'en a besoin, et elle ferait déborder la pile du compilateur. Nommez-en une partie, avec une variable, une fonction ou un alias de type.</value>
     <comment>the explanation of nesting-too-deep: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="code-outside-function" xml:space="preserve">
@@ -139,19 +139,19 @@
     <comment>the explanation of code-outside-function: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-declaration" xml:space="preserve">
-    <value>Race déclare un nom avec `is` : `total is 0`, `mut count: int is 0` pour un nom dont la valeur change, `const LIMIT is 10`, un champ `total: int is price * quantity`, une valeur par défaut `port: int is 80`. Aucun mot ne précède une variable, ni `let` ni `var`, et un type suit le nom, après `:`. `=` ne fait que changer la valeur d'un nom déclaré avec `mut` : une déclaration et un changement ne se ressemblent jamais.</value>
+    <value>Race déclare un nom avec `is` : `total is 0`, `mut count: int is 0` pour un nom dont la valeur change, `const LIMIT is 10`, un champ `total: int is price * quantity`, une valeur par défaut `port: int is 80`. Ni `let` ni `var` ne précède une variable : `mut`, `shared` ou `atomic` le peuvent, pour dire comment sa valeur change. Un type suit le nom, après `:`. `=` ne fait que changer la valeur d'un nom déclaré avec `mut` : une déclaration et une affectation ne se confondent jamais.</value>
     <comment>the explanation of invalid-declaration: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-function" xml:space="preserve">
-    <value>Une fonction se déclare avec `fn`, ses paramètres entre parenthèses, même quand elle n'en a aucun, chacun avec son type après son nom, puis le type de son résultat après `:` : `fn total(items: Item[]): int`. Une méthode atteint son objet par `self`, qu'elle ne déclare pas, et un constructeur est un `init`.</value>
+    <value>Une fonction se déclare avec `fn`, ses paramètres entre parenthèses, même quand elle n'en a aucun, chacun avec son type après son nom, puis le type de son résultat après `:` : `fn total(items: Item[]): int`. Une méthode accède à son objet par `self`, sans le déclarer, et un constructeur est un `init`.</value>
     <comment>the explanation of invalid-function: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-lambda" xml:space="preserve">
-    <value>Une lambda commence par `lambda`, puis ses paramètres, chacun un nom avec un type facultatif, puis `=&gt;` et sa valeur : `lambda x =&gt; x * 2`, `lambda a, b =&gt; a + b`, `lambda item: Item =&gt; item.sku`. Les paramètres n'ont ni parenthèses, ni valeur par défaut, ni virgule finale. Entre crochets, une lambda dont le `=&gt;` finit la ligne prend un bloc, et la virgule qui suit le bloc commence la ligne suivante.</value>
+    <value>Une lambda commence par `lambda`, puis ses paramètres, chacun un nom avec un type facultatif, puis `=&gt;` et sa valeur : `lambda x =&gt; x * 2`, `lambda a, b =&gt; a + b`, `lambda item: Item =&gt; item.sku`. Les paramètres n'ont ni parenthèses, ni valeur par défaut, ni virgule finale. Entre parenthèses ou crochets, une lambda dont le `=&gt;` finit la ligne prend un bloc, et la virgule qui suit le bloc commence la ligne suivante.</value>
     <comment>the explanation of invalid-lambda: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-call" xml:space="preserve">
-    <value>Un appel nomme sa fonction et ses arguments entre parenthèses : `connect(host, port: 9000)`, un argument nommé avec `:`, comme un champ. Un type se construit en l'appelant, `Dog("Rex")`, et une valeur se convertit avec `as`, `n as float`, jamais en appelant un type intégré ; lire un nombre dans un texte peut échouer, cela a donc sa propre fonction, `int.parse(text)`.</value>
+    <value>Un appel nomme sa fonction et ses arguments entre parenthèses : `connect(host, port: 9000)`, un argument nommé avec `:`, comme un champ. Un type se construit en l'appelant, `Dog("Rex")`, et une valeur se convertit avec `as`, `n as float`, jamais en appelant un type intégré ; la lecture d'un nombre dans un texte pouvant échouer, elle a sa propre fonction, `int.parse(text)`.</value>
     <comment>the explanation of invalid-call: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-operator" xml:space="preserve">
@@ -159,7 +159,7 @@
     <comment>the explanation of invalid-operator: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-if" xml:space="preserve">
-    <value>Un `if` commence une instruction avec son bloc ; `else if` et `else` la continuent, alignés sur lui, et il n'y a pas de `elif`. `a if condition else b` est une valeur : il a donc toujours son `else`, car ce qui est déclaré a toujours une valeur.</value>
+    <value>Un `if` commence une instruction avec son bloc ; `else if` et `else` la continuent, alignés sur lui, et il n'y a pas de `elif`. `a if condition else b` est une valeur : elle a donc toujours son `else`, pour avoir une valeur dans tous les cas.</value>
     <comment>the explanation of invalid-if: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-pattern" xml:space="preserve">
@@ -167,7 +167,7 @@
     <comment>the explanation of invalid-pattern: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-error-handling" xml:space="preserve">
-    <value>Race n'a pas d'exceptions. Une fonction qui peut échouer le dit dans sa signature, `fn find(sku: text): Product ! NotFound`, et sort avec une erreur par `fail`. L'appelant traite le résultat : `match` avec `ok` et `err e =&gt;`, `else` pour remplacer un échec par une valeur, ou `try` devant une expression pour le transmettre. Il n'y a ni `throw`, ni `raise`, ni bloc `try`.</value>
+    <value>Race n'a pas d'exceptions. Une fonction qui peut échouer le dit dans sa signature, `fn find(sku: text): Product ! NotFound`, et signale un échec par `fail`. L'appelant traite le résultat : `match` avec `ok` et `err e =&gt;`, `else` pour remplacer un échec par une valeur, ou `try` devant une expression pour le transmettre. Il n'y a ni `throw`, ni `raise`, ni bloc `try`.</value>
     <comment>the explanation of invalid-error-handling: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-import" xml:space="preserve">
@@ -179,7 +179,7 @@
     <comment>the explanation of invalid-inheritance: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-member" xml:space="preserve">
-    <value>Un membre d'un type est un champ, `name: Type`, avec sa valeur après `is` s'il en a une ; une méthode, `fn` ; ou un constructeur, `init(paramètres)` avec son bloc, sans résultat, ou `static init`, sans parenthèses. Une propriété calculée à chaque lecture a un bloc `get` sous sa ligne de champ, et un bloc `set(value)` quand on peut l'écrire ; un champ qui ne fait que restreindre qui l'écrit prend un `private set` seul.</value>
+    <value>Un membre d'un type est un champ, `name: Type`, avec sa valeur après `is` s'il en a une ; une méthode, `fn` ; ou un constructeur, `init(paramètres)` avec son bloc, sans résultat, ou `static init`, sans parenthèses. Une propriété calculée à chaque lecture a un bloc `get` sous sa ligne de champ, et un bloc `set(value)` quand on peut l'écrire ; un champ dont on veut seulement restreindre l'écriture prend un `private set` seul. Aucun d'eux ne se trouve au niveau du fichier.</value>
     <comment>the explanation of invalid-member: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="internal-error" xml:space="preserve">

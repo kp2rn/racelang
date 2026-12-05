@@ -3,4 +3,4 @@ error[invalid-block]: this line opens a block, but no line is indented under it
   |
 5 |     if n > 2
   |             ^
-  = help: indent the lines of the block by 4 spaces, or write `pass` for an empty block
+  = help: indent the lines of the block under this line, or write `pass` for an empty block

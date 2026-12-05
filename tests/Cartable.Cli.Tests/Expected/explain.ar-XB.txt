@@ -4,7 +4,7 @@ exit 0
 invalid-declaration  3014
 error
 
-Race declares a name with `is`: `total is 0`, `mut count: int is 0` for a name whose value changes, `const LIMIT is 10`, a field `total: int is price * quantity`, a default `port: int is 80`. No word comes before a variable, neither `let` nor `var`, and a type follows the name, after `:`. `=` only changes the value of a name declared with `mut`, so a declaration and a change never look alike.
+Race declares a name with `is`: `total is 0`, `mut count: int is 0` for a name whose value changes, `const LIMIT is 10`, a field `total: int is price * quantity`, a default `port: int is 80`. Neither `let` nor `var` comes before a variable: `mut`, `shared` or `atomic` may, to say how its value changes. A type follows the name, after `:`. `=` only changes the value of a name declared with `mut`, so that a declaration and an assignment never look alike.
 
 Wrong:
     total: float = 0.0

@@ -18,8 +18,9 @@ terms, never the fix nor another language: `invalid-<construct>` for a construct
 `invalid-declaration`, and the problem itself otherwise, such as `unclosed-bracket`. Its code, such as `3014`, is the
 digit of its category, its family, then a number given in order within it. The output shows
 `error[invalid-declaration]`, and `cartable explain` and the [reference](../diagnostics.md) take either. A slug is never
-translated. From the first release on, a slug and a code are never renamed nor given to another diagnostic, and an
-entry that Cartable stops reporting stays in the catalog.
+translated. From the first release on, a slug and a code are never renamed nor given to another diagnostic, even
+once Cartable stops reporting it: the entry then stays in the catalog, marked as retired. Until that release, an entry
+no longer reported leaves the catalog.
 
 The severity, error or warning, belongs to the entry and shows in its label, never in its code. An error makes a command
 fail; the warnings of the style family, what the formatter finds and cannot fix, fail only `cartable fmt --check`

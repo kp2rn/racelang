@@ -404,7 +404,7 @@ public type Embedding is f32[DIM]
 
 ### 4.5 The entry point
 
-`private fn main()`, or `private fn main() ! ErrorType`, is the entry point. If `main` fails, standard error gets
+`fn main()`, or `fn main() ! ErrorType`, is the entry point. If `main` fails, standard error gets
 `error: ` and the message, the trace, then each cause with its own trace (section 11), and the exit code is 1. A
 `PyError` adds the Python traceback after its trace (section 14).
 

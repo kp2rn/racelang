@@ -3,4 +3,4 @@ error[invalid-block]: Race marks blocks by indentation, not braces
   |
 3 | private fn main() {
   |                   ^
-  = help: remove the braces and indent the lines of the block by 4 spaces
+  = help: remove the braces and indent the lines of the block under its header

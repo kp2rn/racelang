@@ -50,8 +50,8 @@ cartable fmt
 Code: `1002`. Severity: error.
 
 A path on the command line names no file and no folder, or a file whose name does not end with `.race`. A relative path
-starts from the current folder. cartable refuses a file of another language rather than read it, and maybe rewrite it,
-as Race.
+starts from the current folder. cartable refuses a file of another language rather than read it as Race, and maybe
+rewrite it.
 
 Wrong:
 
@@ -71,8 +71,8 @@ cartable fmt src
 
 Code: `2001`. Severity: error.
 
-cartable could not read or write a file: it may lack the permission, or another program may hold the file. The file is
-left as it was; the message gives the reason of the system.
+cartable could not read or write a file: it may lack the permission, or another program may be using the file. The file
+is left as it was; the message gives the reason the system gave.
 
 ### `file-not-utf8`
 
@@ -110,10 +110,10 @@ cafe is 1
 
 Code: `3002`. Severity: error.
 
-A number has the digits of its base, with `_` only between two digits to group them: `1_000_000`, `0xFF`, `0b1010`,
-`0o755`. A floating-point number has digits on both sides of its point, so that `1.` never reads like the start of a
-method call: `1.0`. A number has no type suffix: its type comes from the context, or from a conversion such as `10 as
-u8`.
+A number is written with the digits of its base, with `_` only between two digits to group them: `1_000_000`, `0xFF`,
+`0b1010`, `0o755`. A floating-point number has digits on both sides of its point, so that `1.` never reads like the
+start of a method call: `1.0`. A number has no type suffix: its type comes from the context, or from a conversion such
+as `10 as u8`.
 
 Wrong:
 
@@ -131,11 +131,11 @@ limit is 1_000
 
 Code: `3003`. Severity: error.
 
-Text is written between double quotes and ends on its line, and every text is interpolated: `{total}` inserts a value,
-and `{price:.2}` formats it, as in Rust. A brace that belongs to the text is doubled, `{{` and `}}`; the escapes are
-`\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'` and `\u{20AC}`. A character is one letter between single quotes: `'a'`. Text
-over several lines starts on the line after its `"""` and ends with `"""` alone on a line, whose indentation is removed
-from every line.
+Text is written between double quotes and ends on its line, and every text is interpolated: a hole, `{total}`, inserts
+the value of one expression, `{price:.2}` formats it, as in Rust, and the hole ends with its `}`. A brace that belongs
+to the text is doubled, `{{` and `}}`; the escapes are `\n`, `\r`, `\t`, `\0`, `\\`, `\"`, `\'` and `\u{20AC}`. A
+character is one letter between single quotes: `'a'`. Text over several lines starts on the line after its `"""` and
+ends with `"""` alone on a line, whose indentation is removed from every line.
 
 Wrong:
 
@@ -176,7 +176,7 @@ Code: `3005`. Severity: error.
 
 This character starts no name, number, operator or text. Race has no `;`, no `\` to continue a line, and its comments
 start with `//`. A carriage return (U+000D) is refused anywhere, in a comment or a text too, unless a line feed follows
-it: alone, an editor may show it as the end of a line, which Race does not see.
+it: a carriage return alone may show in an editor as the end of a line, which Race does not see.
 
 Wrong:
 
@@ -196,7 +196,7 @@ Code: `3006`. Severity: error.
 
 Some Unicode characters change the direction of the text around them (U+202A to U+202E, U+2066 to U+2069). In a comment
 or a literal, they can make an editor show code in another order than the one the compiler reads (Trojan Source). Remove
-them; text that needs one writes its escape, such as `\u{202E}`.
+them; text that needs one writes it as an escape, such as `\u{202E}`.
 
 Right:
 
@@ -344,9 +344,9 @@ fn main()
 Code: `3014`. Severity: error.
 
 Race declares a name with `is`: `total is 0`, `mut count: int is 0` for a name whose value changes, `const LIMIT is 10`,
-a field `total: int is price * quantity`, a default `port: int is 80`. No word comes before a variable, neither `let`
-nor `var`, and a type follows the name, after `:`. `=` only changes the value of a name declared with `mut`, so a
-declaration and a change never look alike.
+a field `total: int is price * quantity`, a default `port: int is 80`. Neither `let` nor `var` comes before a variable:
+`mut`, `shared` or `atomic` may, to say how its value changes. A type follows the name, after `:`. `=` only changes the
+value of a name declared with `mut`, so that a declaration and an assignment never look alike.
 
 Wrong:
 
@@ -450,7 +450,7 @@ if a and b
 Code: `3019`. Severity: error.
 
 An `if` starts a statement with its block; `else if` and `else` continue it, lined up with it, and there is no `elif`.
-`a if condition else b` is a value, so it always has its `else`: what is declared always has a value.
+`a if condition else b` is a value, so it always has its `else`, to have a value in every case.
 
 Wrong:
 
@@ -561,7 +561,7 @@ Code: `3024`. Severity: error.
 A member of a type is a field, `name: Type`, with its value after `is` if any; a method, `fn`; or a constructor,
 `init(parameters)` with its block, which has no result, or `static init`, which has no parentheses. A property computed
 at each read has a `get` block under its field line, and a `set(value)` block when it can be written; a field that only
-restricts who writes it takes a bare `private set`.
+restricts who writes it takes a bare `private set`. None of them stands at the top of a file.
 
 Wrong:
 

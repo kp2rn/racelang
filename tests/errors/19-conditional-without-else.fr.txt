@@ -3,4 +3,4 @@ erreur[invalid-if] : cette valeur conditionnelle n'a pas de `else`
   |
 5 |     label is "big" if n > 2
   |                            ^
-  = aide : écrivez `"big" if n > 2 else ...`, avec une valeur pour quand la condition est fausse
+  = aide : écrivez `"big" if n > 2 else ...`, avec la valeur à prendre quand la condition est fausse

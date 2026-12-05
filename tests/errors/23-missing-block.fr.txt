@@ -3,4 +3,4 @@ erreur[invalid-block] : cette ligne ouvre un bloc, mais aucune ligne n'est inden
   |
 5 |     if n > 2
   |             ^
-  = aide : indentez de 4 espaces les lignes du bloc, ou écrivez `pass` pour un bloc vide
+  = aide : indentez les lignes du bloc sous cette ligne, ou écrivez `pass` pour un bloc vide

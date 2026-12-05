@@ -13,7 +13,7 @@ error[invalid-indentation]: this line is indented with a tab
   |
 2 |  pass
   | ^
-  = help: indent with spaces, 4 per level
+  = help: indent with spaces
 
 === an error at the end of the file
 error[unclosed-bracket]: this `(` is never closed
