@@ -378,6 +378,22 @@
     <value>écrivez `public init(...)`</value>
     <comment>invalid-member, what to write</comment>
   </data>
+  <data name="InitOutsideType" xml:space="preserve">
+    <value>cet `init` est hors de tout type</value>
+    <comment>invalid-member, what is wrong: no hole</comment>
+  </data>
+  <data name="InitOutsideType_help" xml:space="preserve">
+    <value>déplacez-le dans le corps de sa classe, de sa struct ou de son record</value>
+    <comment>invalid-member, what to write</comment>
+  </data>
+  <data name="MemberWordAtTop" xml:space="preserve">
+    <value>`{word}` marque un membre d'un type, pas une déclaration du fichier</value>
+    <comment>invalid-member, what is wrong: word, the modifier as written</comment>
+  </data>
+  <data name="MemberWordAtTop_help" xml:space="preserve">
+    <value>supprimez `{word}`</value>
+    <comment>invalid-member, what to write</comment>
+  </data>
   <data name="ExpectedType" xml:space="preserve">
     <value>il faut un type ici, pas {found}</value>
     <comment>unexpected-token, what is wrong: found, the token or a phrase</comment>
@@ -420,6 +436,18 @@
   </data>
   <data name="DeclareWithEquals_note" xml:space="preserve">
     <value>`=` change la valeur d'un nom déclaré avec `mut`</value>
+    <comment>invalid-declaration, why</comment>
+  </data>
+  <data name="FileVariable" xml:space="preserve">
+    <value>Race n'a pas de variables au niveau du fichier</value>
+    <comment>invalid-declaration, what is wrong: head, the name and its type; value, the value or ...</comment>
+  </data>
+  <data name="FileVariable_help" xml:space="preserve">
+    <value>écrivez `const {head} is {value}`</value>
+    <comment>invalid-declaration, what to write</comment>
+  </data>
+  <data name="FileVariable_note" xml:space="preserve">
+    <value>une variable vit dans une fonction, comme `fn main()`</value>
     <comment>invalid-declaration, why</comment>
   </data>
   <data name="Elif" xml:space="preserve">

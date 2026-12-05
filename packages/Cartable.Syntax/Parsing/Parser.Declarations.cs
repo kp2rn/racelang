@@ -20,7 +20,7 @@ internal sealed partial class Parser
                 {
                     ModuleKeyword => GreenFactory.ModuleDeclaration(Eat(), ParsePath(), ExpectNewLine()),
                     UseKeyword => ParseUse(),
-                    _ => ParseMember(),
+                    _ => ParseMember(topLevel: true),
                 }
             );
             afterError = diagnostics.Count > errors;
@@ -129,10 +129,11 @@ internal sealed partial class Parser
         Peek(1) == ColonToken
         && (CurrentKind == IdentifierToken || AtKeywordName() && StartsType(Peek(2)) && !IsModifier(Peek(2)));
 
-    // Items and members share one rule: P2 checks which declarations are valid where. Spec 4.2: a declaration without
-    // a visibility is private.
-    GreenNode ParseMember()
+    // Items and members share one rule: P2 checks which declarations are valid where, but for what the top of a file
+    // cannot hold (ReportMemberAtTop). Spec 4.2: a declaration without a visibility is private.
+    GreenNode ParseMember(bool topLevel = false)
     {
+        var first = index;
         var modifiers = new List<GreenElement>();
         while (IsModifier(CurrentKind) && !AtField())
             modifiers.Add(Eat());
@@ -164,9 +165,11 @@ internal sealed partial class Parser
         var declaration = field || extend || init || StartsDeclaration(CurrentKind);
         if (declaration)
             strayCodeReported = false;
+        if (topLevel && !field)
+            ReportMemberAtTop(modifiers, first, init);
 
         if (field)
-            return ParseField(list);
+            return ParseField(list, topLevel);
         if (init)
             return ParseInit(list, modifiers.Any(modifier => modifier.Kind == StaticKeyword));
         if (extend)
@@ -245,6 +248,36 @@ internal sealed partial class Parser
     }
 
     bool IsInit => Current is { Kind: IdentifierToken, Text: "init" };
+
+    // Spec 4: the top of a file holds constants, type aliases, functions, types and extensions. An `init` belongs in a
+    // type, and so do the words that only a member takes; `static`, `abstract`, `sealed` and `partial` also start a
+    // class. A field there is reported by ParseField.
+    void ReportMemberAtTop(List<GreenElement> modifiers, int first, bool init)
+    {
+        if (init)
+        {
+            Report(DiagnosticCatalog.InvalidMember, CurrentSpan, MessageId.InitOutsideType);
+            return;
+        }
+        var typeFollows = CurrentKind is StructKeyword or RecordKeyword or ClassKeyword or EnumKeyword or InterfaceKeyword;
+        for (var i = 0; i < modifiers.Count; i++)
+            if (
+                modifiers[i].Kind
+                    is VirtualKeyword
+                        or OverrideKeyword
+                        or ReadonlyKeyword
+                        or LazyKeyword
+                        or SharedKeyword
+                        or AtomicKeyword
+                        or ProtectedKeyword
+                || !typeFollows && modifiers[i].Kind is StaticKeyword or AbstractKeyword or SealedKeyword or PartialKeyword
+            )
+            {
+                var word = ((GreenToken)modifiers[i]).Text;
+                Report(DiagnosticCatalog.InvalidMember, SpanOf(first + i), MessageId.MemberWordAtTop, ("word", word));
+                return;
+            }
+    }
 
     // `public Dog(name: text)` of C# and its block, or an `init` without parentheses and its block.
     bool AtOtherConstructor() =>
@@ -444,13 +477,18 @@ internal sealed partial class Parser
 
     // A stored field and a computed property have one shape: P2 tells them apart by what the value
     // reads. A `match` value ends with its arms, so the line break is optional.
-    GreenNode ParseField(GreenNode? modifiers)
+    GreenNode ParseField(GreenNode? modifiers, bool topLevel = false)
     {
+        // A field at the top of a file is a variable: reported before the name is read, then with its declaration.
+        var variable = topLevel ? ReportFirst(DiagnosticCatalog.InvalidDeclaration, CurrentSpan, MessageId.FileVariable) : -1;
         var name = ExpectName();
         var type = GreenFactory.TypeAnnotation(Eat(), ParseType());
         var head = Words(modifiers) + name.Text + Text(type);
         if (CurrentKind is not (IsKeyword or EqualsToken or FatArrowToken))
+        {
+            Fill(variable, ("head", name.Text + Text(type)), ("value", "..."));
             return FinishField(modifiers, name, type, null, ExpectNewLine());
+        }
         int reported;
         GreenToken isKeyword;
         if (CurrentKind == FatArrowToken)
@@ -465,6 +503,7 @@ internal sealed partial class Parser
         var errors = diagnostics.Count;
         var (value, newLine) = ParseValue();
         FillDeclaration(reported, head, value, errors);
+        FillDeclaration(variable, name.Text + Text(type), value, errors);
         return FinishField(modifiers, name, type, GreenFactory.DefaultValueClause(isKeyword, value), newLine);
     }
 

@@ -1,0 +1,12 @@
+// expect: invalid-declaration:FileVariable invalid-member:InitOutsideType invalid-member:MemberWordAtTop
+// What the top of a file cannot hold: a variable, a constructor, and a word that only a member takes.
+LIMIT: int is 10
+
+init(limit: int)
+    pass
+
+static fn helper()
+    pass
+
+fn main()
+    print(LIMIT)
