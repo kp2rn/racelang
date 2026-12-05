@@ -155,7 +155,6 @@ public sealed class EditorConfigTests : CartableRunner
     [InlineData("trim_trailing_whitespace = True")]
     [InlineData("indent_size = 16")]
     [InlineData("tab_width = 8")]
-    [InlineData("cartable_unknown = anything")]
     public void A_value_that_cartable_honours_or_a_key_of_another_tool_is_no_problem(string pair) =>
         Assert.Empty(SettingsOf("main.race", (".editorconfig", $"[*.race]\n{pair}\n")).Problems);
 
@@ -197,6 +196,47 @@ public sealed class EditorConfigTests : CartableRunner
         var problem = Assert.Single(SettingsOf("main.race").Problems);
         var (key, value) = (pair.Split(" = ")[0], pair.Split(" = ")[1]);
         Assert.Equal(new SettingsProblem(path, 4, SettingsProblemKind.Value, key, value), problem);
+    }
+
+    // A limit with too many digits for a number is told so; a key with the prefix of Cartable that it does not read is a
+    // typo, never ignored, whatever its value.
+    [Theory]
+    [InlineData("max_line_length = 2147483648", nameof(SettingsProblemKind.TooLarge))]
+    [InlineData("cartable_max_nesting = 99999999999", nameof(SettingsProblemKind.TooLarge))]
+    [InlineData("max_line_length = 0", nameof(SettingsProblemKind.Value))]
+    [InlineData("cartable_max_nestng = 3", nameof(SettingsProblemKind.UnknownKey))]
+    [InlineData("cartable_max_nestng = unset", nameof(SettingsProblemKind.UnknownKey))]
+    public void A_number_too_large_and_an_unknown_key_of_cartable_are_problems(string pair, string kind)
+    {
+        var path = Write(".editorconfig", $"[*.race]\n{pair}\n");
+        var (key, value) = (pair.Split(" = ")[0], pair.Split(" = ")[1]);
+        Assert.Equal(
+            [new SettingsProblem(path, 2, Enum.Parse<SettingsProblemKind>(kind), key, value)],
+            SettingsOf("main.race").Problems
+        );
+    }
+
+    // A folder gives the same settings whether its files are named or searched. `.EditorConfig` is the .editorconfig
+    // where the system reads names in any case, as Windows and macOS do, and another file where it does not.
+    [Fact]
+    public void A_folder_gives_the_same_settings_whether_its_files_are_named_or_searched()
+    {
+        Write(Path.Combine("project", ".EditorConfig"), "[*.race]\nindent_size = 2\n");
+        var file = Write(Path.Combine("project", "a.race"), "private fn main()\n    pass\n");
+        var searched = Cartable("fmt", "--check", Path.Combine(Folder, "project")).Code;
+        Assert.Equal(searched, Cartable("fmt", "--check", file).Code);
+        Assert.Equal(OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? ExitCode.Failure : ExitCode.Success, searched);
+    }
+
+    // A link named .editorconfig that leads nowhere is no file, as for the system: named or searched, the folder has none.
+    [Fact]
+    public void A_dangling_link_named_editorconfig_is_no_editorconfig()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Links need Unix: Windows asks for rights to link.");
+        File.CreateSymbolicLink(Path.Combine(Folder, ".editorconfig"), Path.Combine(Folder, "missing"));
+        var file = Write("a.race", "private fn main()\n    pass\n");
+        Assert.Equal(ExitCode.Success, Cartable("fmt", "--check", Folder).Code);
+        Assert.Equal(ExitCode.Success, Cartable("fmt", "--check", file).Code);
     }
 
     // What the line meant to set is unknown, so no file below it is formatted.
@@ -247,7 +287,7 @@ public sealed class EditorConfigTests : CartableRunner
         Assert.Equal(ExitCode.Failure, code);
         Assert.Equal(
             $"{Path.Combine(Folder, "crlf", ".editorconfig")}:2: `end_of_line = crlf` cannot apply: the lines of a Race file "
-                + "end with LF. Write `end_of_line = lf` in a `[*.race]` section.\n",
+                + "end with LF. Write `end_of_line = lf` in a `[*.race]` section at the end of the file.\n",
             error
         );
         Assert.Contains("2 files left unchanged by their .editorconfig, 1 file formatted", output);

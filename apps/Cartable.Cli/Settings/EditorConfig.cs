@@ -13,16 +13,15 @@ namespace Cartable.Cli.Settings;
 /// </summary>
 internal sealed class EditorConfig
 {
-    /// <summary>The most spaces of a level: more would make lines that no screen shows.</summary>
-    public const int MaxIndentSize = 16;
-
     // The .editorconfig files of each folder, the closest first; and the glob of each section name, made once, as the
     // files of a project repeat their sections, `[*]` and `[*.race]`.
     readonly Dictionary<string, List<EditorConfigFile>> chains = [];
     readonly Dictionary<string, Glob> globs = [];
 
-    // Whether a folder holds an .editorconfig, for the folders that the search of the files has listed: a look on the
-    // disk for each folder of a run of many folders took a tenth of its time.
+    // Whether a folder may hold an .editorconfig, for the folders that the search of the files has listed: a look on the
+    // disk for each folder of a run of many folders took a tenth of its time. The listing compares names in any case, as
+    // Windows and macOS do, and only a folder that surely holds none is spared the look, which reads the name as the
+    // system does: a folder then gives the same settings whether its files are named or searched.
     readonly Dictionary<string, bool> listed = [];
 
     /// <summary>What the search of the files learned: whether a folder, by its full path, holds an <c>.editorconfig</c>.</summary>
@@ -54,7 +53,7 @@ internal sealed class EditorConfig
         if (chains.TryGetValue(directory, out var chain))
             return chain;
         var path = Path.Combine(directory, ".editorconfig");
-        var file = (listed.TryGetValue(directory, out var exists) ? exists : File.Exists(path)) ? Read(path) : null;
+        var file = (!listed.TryGetValue(directory, out var maybe) || maybe) && File.Exists(path) ? Read(path) : null;
         var parent = Path.GetDirectoryName(directory);
         var above = file is { IsRoot: true } || parent is null ? [] : ChainOf(parent);
         chain = file is null ? above : [file, .. above];
@@ -98,7 +97,9 @@ internal sealed class EditorConfig
     };
 
     // The keys that Cartable reads: those of Fixed, which it checks, the spaces of a level and the limits. A value that
-    // it cannot honour is a problem, and `unset` gives the default back; every other key is for other tools.
+    // it cannot honour is a problem, and `unset` gives the default back. A key with the prefix of Cartable that it does
+    // not know is a problem whatever its value: a typo must not set nothing in silence. Every other key is for other
+    // tools.
     static (FormatOptions Options, List<SettingsProblem> Problems) Resolve(
         Dictionary<string, (string Value, string File, int Line)> values
     )
@@ -108,8 +109,13 @@ internal sealed class EditorConfig
         foreach (var (key, (written, file, line)) in values)
         {
             var value = written.ToLowerInvariant();
-            if (value != "unset" && !Apply(ref options, key, value))
-                problems.Add(new(file, line, SettingsProblemKind.Value, key, written));
+            var problem =
+                key.StartsWith("cartable_", StringComparison.Ordinal) && key is not (MaxParameters or MaxNesting)
+                    ? SettingsProblemKind.UnknownKey
+                : value == "unset" ? null
+                : Apply(ref options, key, value);
+            if (problem is { } kind)
+                problems.Add(new(file, line, kind, key, written));
         }
         return (
             options,
@@ -117,32 +123,37 @@ internal sealed class EditorConfig
         );
     }
 
-    // Whether Cartable honours the value of a key: a key of Fixed must have the value of a Race file, and a size or a
-    // limit is taken, a limit being a number or `off`.
-    static bool Apply(ref FormatOptions options, string key, string value)
+    const string MaxParameters = "cartable_max_parameters";
+    const string MaxNesting = "cartable_max_nesting";
+
+    // What is wrong with the value of a key, if anything: a key of Fixed must have the value of a Race file, and a size
+    // or a limit is taken, a limit being a number or `off`. A number of digits too large for a limit is told so.
+    static SettingsProblemKind? Apply(ref FormatOptions options, string key, string value)
     {
         var number = Whole(value);
         switch (key)
         {
             case var _ when Fixed.TryGetValue(key, out var only):
-                return value == only;
+                return value == only ? null : SettingsProblemKind.Value;
             case "indent_size":
-                if (number is not { } size || size > MaxIndentSize)
-                    return false;
+                if (number is not { } size || size > FormatOptions.MaxIndentSize)
+                    return SettingsProblemKind.Value;
                 options = options with { IndentSize = size };
-                return true;
-            case "max_line_length" or "cartable_max_parameters" or "cartable_max_nesting":
+                return null;
+            case "max_line_length" or MaxParameters or MaxNesting:
                 if (number is null && value != "off")
-                    return false;
+                    return value.Length > 0 && value.All(char.IsAsciiDigit) && value.Any(digit => digit != '0')
+                        ? SettingsProblemKind.TooLarge
+                        : SettingsProblemKind.Value;
                 options = key switch
                 {
                     "max_line_length" => options with { MaxLineLength = number },
-                    "cartable_max_parameters" => options with { MaxParameters = number },
+                    MaxParameters => options with { MaxParameters = number },
                     _ => options with { MaxNesting = number },
                 };
-                return true;
+                return null;
             default:
-                return true;
+                return null;
         }
     }
 

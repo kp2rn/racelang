@@ -4,12 +4,14 @@ exit 1
 <FSI>error:<PDI> <FSI>2 files left unchanged by their .editorconfig<PDI> <FSI>(<time>)<PDI>
 --- stderr
 <FSI><folder>/broken/.editorconfig<PDI>:<FSI>1<PDI>: this line is not a `[section]`, a `key = value` pair or a comment, so what it sets is unknown.
-<FSI><folder>/.editorconfig<PDI>:<FSI>2<PDI>: `indent_style = <FSI>tab<PDI>` cannot apply: Race indents with spaces, never with tabs. Write `indent_style = space` in a `[*.race]` section.
-<FSI><folder>/.editorconfig<PDI>:<FSI>3<PDI>: `indent_size = <FSI>40<PDI>` cannot apply: a level of indentation takes 1 to 16 spaces. Write `indent_size = 4`, or the spaces you want, in a `[*.race]` section.
+<FSI><folder>/.editorconfig<PDI>:<FSI>2<PDI>: `indent_style = <FSI>tab<PDI>` cannot apply: Race indents with spaces, never with tabs. Write `indent_style = space` in a `[*.race]` section at the end of the file.
+<FSI><folder>/.editorconfig<PDI>:<FSI>3<PDI>: `indent_size = <FSI>40<PDI>` cannot apply: a level of indentation takes 1 to 16 spaces. Write `indent_size = 4`, or the spaces you want, in a `[*.race]` section at the end of the file.
 <FSI><folder>/.editorconfig<PDI>:<FSI>4<PDI>: `max_line_length = <FSI>wide<PDI>` cannot apply: write a number of columns, such as `max_line_length = 128`, or `off`.
-<FSI><folder>/.editorconfig<PDI>:<FSI>5<PDI>: `end_of_line = <FSI>crlf<PDI>` cannot apply: the lines of a Race file end with LF. Write `end_of_line = lf` in a `[*.race]` section.
-<FSI><folder>/.editorconfig<PDI>:<FSI>6<PDI>: `charset = <FSI>latin1<PDI>` cannot apply: a Race file is UTF-8 text. Write `charset = utf-8` in a `[*.race]` section.
-<FSI><folder>/.editorconfig<PDI>:<FSI>7<PDI>: `insert_final_newline = <FSI>false<PDI>` cannot apply: a Race file ends with a line break. Write `insert_final_newline = true` in a `[*.race]` section.
-<FSI><folder>/.editorconfig<PDI>:<FSI>8<PDI>: `trim_trailing_whitespace = <FSI>false<PDI>` cannot apply: a Race file has no space at the end of a line. Write `trim_trailing_whitespace = true` in a `[*.race]` section.
+<FSI><folder>/.editorconfig<PDI>:<FSI>5<PDI>: `end_of_line = <FSI>crlf<PDI>` cannot apply: the lines of a Race file end with LF. Write `end_of_line = lf` in a `[*.race]` section at the end of the file.
+<FSI><folder>/.editorconfig<PDI>:<FSI>6<PDI>: `charset = <FSI>latin1<PDI>` cannot apply: a Race file is UTF-8 text. Write `charset = utf-8` in a `[*.race]` section at the end of the file.
+<FSI><folder>/.editorconfig<PDI>:<FSI>7<PDI>: `insert_final_newline = <FSI>false<PDI>` cannot apply: a Race file ends with a line break. Write `insert_final_newline = true` in a `[*.race]` section at the end of the file.
+<FSI><folder>/.editorconfig<PDI>:<FSI>8<PDI>: `trim_trailing_whitespace = <FSI>false<PDI>` cannot apply: a Race file has no space at the end of a line. Write `trim_trailing_whitespace = true` in a `[*.race]` section at the end of the file.
 <FSI><folder>/.editorconfig<PDI>:<FSI>9<PDI>: `<FSI>cartable_max_parameters<PDI> = <FSI>many<PDI>` cannot apply: write a whole number, 1 or more, or `off`.
+<FSI><folder>/.editorconfig<PDI>:<FSI>10<PDI>: `<FSI>cartable_max_nesting<PDI> = <FSI>99999999999<PDI>` is too large a number: write `off` for no limit.
+<FSI><folder>/.editorconfig<PDI>:<FSI>11<PDI>: Cartable has no key `<FSI>cartable_max_depth<PDI>`; it reads `cartable_max_parameters` and `cartable_max_nesting`.
 
