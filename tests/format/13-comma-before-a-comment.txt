@@ -1,0 +1,18 @@
+// The comma after the last element of a list goes before the comment that ends its line.
+public class Thermometer
+    public celsius: float
+        get
+            return 1.0
+        set(
+            value, // in degrees
+        )
+            pass
+
+private fn main()
+    f(
+        a, // first
+    )
+    xs is [
+        1,
+        2,   // two
+    ]

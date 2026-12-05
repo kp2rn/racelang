@@ -40,6 +40,7 @@ public sealed partial class Formatter
     int anchor; // indentation of the line where the current expression started, for chain lines
     bool atLineStart = true;
     bool mustBreak; // the last token ended with a comment
+    int commentAt; // where that comment starts in the output, with the spaces before it
     Role previous = Role.Layout;
     BlankLines nextBlankLines = BlankLines.None;
 
@@ -255,9 +256,15 @@ public sealed partial class Formatter
             if (multiLine)
                 BreakLine(bracketBase + 1);
             Write(children[i], owner);
-            // Parentheses around one pattern or one type are no tuple: a comma there is an error.
+            // Parentheses around one pattern or one type are no tuple: a comma there is an error. The comma goes before a
+            // comment that ends the element's line.
             if (multiLine && i == children.Count - 1 && (i > 0 || owner is not (TuplePattern or TupleType)))
-                WriteToken(new GreenToken(CommaToken, ",", [], []), Role.Comma);
+            {
+                if (mustBreak && !atLineStart)
+                    output.Insert(commentAt, ',');
+                else
+                    WriteToken(new GreenToken(CommaToken, ",", [], []), Role.Comma);
+            }
         }
         if (multiLine)
             BreakLine(bracketBase);
