@@ -138,6 +138,16 @@ public sealed class FmtCommandTests : CartableRunner
         Assert.Equal(source, File.ReadAllText(file));
     }
 
+    // The hint names the first error that teaches a rule: `unexpected-token` names none, and alone it gives no hint.
+    [Fact]
+    public void The_hint_explains_the_first_error_that_teaches_a_rule()
+    {
+        var file = Write("main.race", "private fn main()\n    x is 1 2\n    y: int = 2\n");
+        Assert.Contains("cartable explain invalid-declaration", Cartable("fmt", file).Output);
+        Write("main.race", "private fn main()\n    x is 1 2\n");
+        Assert.DoesNotContain("cartable explain", Cartable("fmt", file).Output);
+    }
+
     // A file or a pipe is never wrapped: a source line of 1,617 columns shows as its window, and a message that quotes
     // a call of 1,200 columns is one line.
     [Theory]

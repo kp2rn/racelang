@@ -103,8 +103,13 @@ internal static class FmtReport
                 ("command", "cartable fmt", Theme.Command),
                 ("count", notFormatted, Theme.Muted)
             );
-        // Once a run, the way to the explanation of the first error.
-        if (files.SelectMany(file => file.Diagnostics).FirstOrDefault() is { } first)
+        // Once a run, the way to the explanation of the first error that teaches a rule: `unexpected-token` names none.
+        if (
+            files
+                .SelectMany(file => file.Diagnostics)
+                .FirstOrDefault(diagnostic => diagnostic.Descriptor != DiagnosticCatalog.UnexpectedToken) is
+            { } first
+        )
             terminal.Out.WriteTemplate(
                 UiText.HintExplain,
                 Theme.Muted,
