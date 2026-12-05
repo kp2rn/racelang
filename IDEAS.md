@@ -5,7 +5,6 @@ it would fit.
 
 | Idea | Phase |
 |------|-------|
-| A maximum line width enforced by `cartable fmt`, with rules for wrapping long conditions and calls (moved from P1: `cartable fmt` keeps the author's line breaks) | after step 4 |
 | Raw strings for Windows paths (moved from P1: paths work with `/` or `\\`) | P8 |
 | `cartable fmt` parses the text it writes again, to check that it reads as its source: about half the time of formatting a file that changes. Make the check cheaper if that time matters | any time |
 | Lexing and parsing are bound by their allocations (the lexer copies the text of each number, for one): allocate less if they must be faster | any time |

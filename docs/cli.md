@@ -7,7 +7,7 @@ For people who run `cartable`: its commands, its options, the language of its me
 
 | Command | What it does |
 |---------|--------------|
-| `cartable fmt [--check] [<paths>...]` | Formats `.race` files in their canonical layout (spec 3.5), in place. Folders are searched recursively for `.race` files, in any case, skipping those whose name starts with a dot and links to folders; the default path is the current folder. A file with errors, or one that is not UTF-8, is left unchanged and reported. A symbolic link is formatted through, and a file keeps its permissions. With `--check`, nothing changes and the command fails if a file is not in canonical form. |
+| `cartable fmt [--check] [<paths>...]` | Formats `.race` files in their canonical layout (spec 3.5), in place, with the [settings](#settings) of their `.editorconfig`. Folders are searched recursively for `.race` files, in any case, skipping those whose name starts with a dot and links to folders; the default path is the current folder. A file with errors, or one that is not UTF-8, is left unchanged and reported. A symbolic link is formatted through, and a file keeps its permissions. With `--check`, nothing changes and the command fails if a file is not in canonical form. |
 | `cartable explain <diagnostic>` | Explains a diagnostic: what happened, why, and how to fix it, with an example. Takes its name, `invalid-declaration`, or its code, `3014`, in any case. [diagnostics.md](diagnostics.md) lists them all. |
 
 `cartable run` is planned ([roadmap](roadmap.md)).
@@ -19,6 +19,37 @@ For people who run `cartable`: its commands, its options, the language of its me
 | `-h`, `--help` | Shows the usage, the commands, the options and the exit codes. |
 | `--version` | Shows the version of `cartable`, the configuration and the commit it was built from: `cartable 0.1.0-alpha.1 (release, 1a2b3c4)`. |
 | `--lang <en\|fr>` | The language of the messages; it works with every command. It takes a BCP 47 tag, which falls back to its language: `fr-CA` gives French. |
+
+## Settings
+
+`cartable fmt` takes its settings from the `.editorconfig` files of each `.race` file, as every editor that follows
+[EditorConfig](https://editorconfig.org) does: the file of its folder and of each folder above it, up to one with
+`root = true`, a closer file and a later section winning. Keys and values are read in any case, `unset` gives a key
+its default back, and the keys that are not below belong to other tools.
+
+| Key | Default | What it sets |
+|-----|---------|--------------|
+| `indent_size` | `4` | The spaces of a level of indentation, from 1 to 16. |
+| `max_line_length` | `128` | The widest line, in columns on screen, or `off`. A wider line is broken at its lists and chains ([spec 3.5](spec/race-v0.md#35-canonical-form)); what no rule breaks, such as a long text or comment, stays. |
+| `cartable_max_parameters` | `7` | The most parameters of a function or an `init`, or `off`. |
+| `cartable_max_nesting` | `5` | The most blocks nested inside a function, or `off`: the block of an `if`, `else`, `for`, `while`, `parallel`, `lock`, lambda or `match` arm, and the arms of a `match`, count one level each. |
+
+`cartable fmt` does not report yet what goes over a limit: a line that stays too wide, a function with too many
+parameters, a block nested too deep.
+
+A Race file is indented with spaces, ends its lines with LF, is UTF-8, and ends with one line break and no spaces at
+the end of a line. `indent_style`, `end_of_line`, `charset`, `insert_final_newline` and `trim_trailing_whitespace`
+may only say so: `space`, `lf`, `utf-8`, `true` and `true`. Another value, or one that a key of the table does not
+take, would have the editor and `cartable fmt` undo each other: `cartable fmt` leaves the `.race` files that it
+governs unchanged, says where it is and what to write, and fails. So does a line of an `.editorconfig` that is no
+section, pair or comment, and an `.editorconfig` that cannot be read. A project whose other files differ gives Race
+a section of its own:
+
+```ini
+[*.race]
+end_of_line = lf
+max_line_length = 100
+```
 
 ## Messages
 
@@ -56,7 +87,7 @@ comments, `5` names, `6` types, `7` control flow, `8` ownership, `9` concurrency
 | Code | Meaning |
 |------|---------|
 | `0` | Success: no error. |
-| `1` | A problem was found: an error in a file, a file that could not be read or written, or, with `--check`, a file to format. |
+| `1` | A problem was found: an error in a file, a file that could not be read or written, an `.editorconfig` that cannot apply, or, with `--check`, a file to format. |
 | `2` | The command line is wrong, an error of the family `1`: an unknown command or option, a path that does not exist, an unknown code for `cartable explain`. |
 | `101` | A bug in `cartable`, an error of the family `F`: please report it at <https://github.com/kp2rn/racelang/issues>. `cartable fmt` reports it on the file, which it leaves unchanged, and formats the next ones. |
 
