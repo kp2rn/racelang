@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Cartable.Cli.Tests" />
+    <InternalsVisibleTo Include="Cartable.Benchmarks" />
   </ItemGroup>
 
   <ItemGroup>

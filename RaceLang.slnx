@@ -2,6 +2,9 @@
   <Folder Name="/apps/">
     <Project Path="apps/Cartable.Cli/Cartable.Cli.csproj" />
   </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Cartable.Benchmarks/Cartable.Benchmarks.csproj" />
+  </Folder>
   <Folder Name="/packages/">
     <Project Path="packages/Cartable.Syntax.Generator/Cartable.Syntax.Generator.csproj" />
     <Project Path="packages/Cartable.Syntax/Cartable.Syntax.csproj" />

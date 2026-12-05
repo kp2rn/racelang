@@ -55,4 +55,4 @@ note that lists its other lines, while the `// expect:` line names every error.
   `.python-version` (`uv python install`). The dev container and CI have all three. The programs that call Python run
   only with `CARTABLE_PYTHON_EXAMPLES=1`, where that CPython links and has numpy, pandas and matplotlib, as in the Linux
   job of CI: elsewhere they are skipped.
-- Fuzzing and benchmarks wait for later; `eng/smoke.py` prints the start-up time of the binary.
+- Fuzzing waits for later; speed is measured apart, by the benchmarks of [benchmarks/](../benchmarks/README.md).

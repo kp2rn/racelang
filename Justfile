@@ -117,6 +117,11 @@ sort:
 cartable *args:
     dotnet run --project apps/Cartable.Cli -- {{ args }}
 
+[group("benchmarks")]
+[doc("Run the benchmarks of cartable (benchmarks/README.md): a filter picks the families, the options of BenchmarkDotNet follow, such as --job short, or --runtimes nativeaot10.0 for Native AOT: just bench-cartable '*Lexer*'")]
+bench-cartable filter="*" *args:
+    dotnet run --project benchmarks/Cartable.Benchmarks --configuration Release -- --filter "{{ filter }}" {{ args }}
+
 [group("release")]
 [doc("Publish cartable with Native AOT for a platform into artifacts/, as a release does: just publish linux-x64")]
 publish rid:
