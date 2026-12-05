@@ -19,6 +19,9 @@ public static class DisplayWidth
     /// </example>
     public static int Of(ReadOnlySpan<char> text)
     {
+        // An ASCII character takes one column: most lines of code are ASCII, and cartable fmt measures every long line.
+        if (Ascii.IsValid(text))
+            return text.Length;
         var width = 0;
         foreach (var rune in text.EnumerateRunes())
             width += Of(rune);
