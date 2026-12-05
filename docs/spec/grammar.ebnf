@@ -161,7 +161,7 @@ not_expr        = "not" not_expr | comparison ;
 comparison      = fallback { comp_op fallback } | fallback "is" [ "not" ] pattern ;
 comp_op         = "==" | "!=" | "<" | "<=" | ">" | ">=" | "in" | "not" "in" ;
 (* A chain goes one way: "<" with "<=", or ">" with ">=". Any other second operator                 *)
-(* is the error comparison-chain-direction; the grammar accepts it and the parser reports it.       *)
+(* is the error invalid-operator; the grammar accepts it and the parser reports it.                 *)
 fallback        = bit_or [ "else" ( fail_expr | jump | fallback ) ] ;  (* x else y, x else fail e *)
 jump            = "return" [ expr ] | "break" | "continue" ;  (* only here: x else return 0 *)
 bit_or          = bit_xor { "|" bit_xor } ;
@@ -239,5 +239,5 @@ literal_pattern = [ "-" ] ( INT | FLOAT ) | CHAR | STRING | "true" | "false" ;
 (* 10. A typed pattern `IDENT ":" value_type` is read where a pattern is tested (a match arm, an `is`), *)
 (*    never where it declares names (var_stmt, for_stmt), and its type has no "!". A ":" that ends its *)
 (*    line is a block header's, and in a map key, a slice bound or a text hole it belongs to the     *)
-(*    bracket: ( ) allows a typed pattern. "err" alone or with "_" is the error `error-needs-name`;  *)
+(*    bracket: ( ) allows a typed pattern. "err" alone or with "_" is the error `invalid-pattern`;   *)
 (*    "ok" alone is a pattern.                                                                       *)

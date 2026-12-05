@@ -70,7 +70,7 @@ def check(cartable: Path) -> list[str]:
     found += expect("--lang en --help", run("--lang", "en", "--help"), 0, resource("HelpCommands"))
     found += expect("--lang fr --help", run("--lang", "fr", "--help"), 0, resource("HelpCommands", "fr"))
     found += expect("CARTABLE_LANG=fr --help", run("--help", language="fr"), 0, resource("HelpCommands", "fr"))
-    found += expect("an unknown command", run("--lang", "en", "build"), 2, "error[unknown-command]")
+    found += expect("an unknown command", run("--lang", "en", "build"), 2, "error[invalid-command-line]")
     found += expect("explain", run("--lang", "en", "explain", "invalid-declaration"), 0, "invalid-declaration")
     with tempfile.TemporaryDirectory() as temporary:
         folder = Path(temporary)

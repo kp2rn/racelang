@@ -502,7 +502,7 @@ internal sealed partial class Parser
         return TokenAt(at + 1).Kind == IndentToken;
     }
 
-    // `set(value)` with a block and no `get` with a block gives one `set-without-get`, on the `set`, unless an accessor
+    // `set(value)` with a block and no `get` with a block gives one `invalid-member`, on the `set`, unless an accessor
     // line is broken: one mistake, one error. An error in a body does not hide it. What P2 checks (two `get`, an `is`
     // value with a `get`) is not here.
     GreenNode ParseAccessors()

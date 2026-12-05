@@ -74,7 +74,7 @@ internal enum UiText
     /// <summary>Exit code 101.</summary>
     ExitBug,
 
-    /// <summary>The label of an error: slug is its name, such as unknown-command, the same in every language.</summary>
+    /// <summary>The label of an error: slug is its name, such as invalid-command-line, the same in every language.</summary>
     ErrorLabel,
 
     /// <summary>An error: label is ErrorLabel, message the text of the error.</summary>
