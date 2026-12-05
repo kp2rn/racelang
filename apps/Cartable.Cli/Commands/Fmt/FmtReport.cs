@@ -1,7 +1,10 @@
 using System.Globalization;
+using Cartable.Cli.Files;
 using Cartable.Cli.Localization;
 using Cartable.Cli.Output;
+using Cartable.Cli.Settings;
 using Cartable.Syntax;
+using Spectre.Console;
 
 namespace Cartable.Cli.Commands.Fmt;
 
@@ -44,6 +47,11 @@ internal static class FmtReport
                         ("path", file.Path, Theme.Path)
                     );
                 break;
+            // shortcut: shown without a name and a code until the catalog of diagnostics has entries for them.
+            case FileOutcome.BadSettings:
+                foreach (var problem in file.Settings ?? [])
+                    terminal.Error.WriteParts([.. Settings(problem)]);
+                break;
             case FileOutcome.Failed or FileOutcome.InternalError when file.Failure is (var code, var reason):
                 terminal.Error.WriteError(
                     code,
@@ -75,10 +83,11 @@ internal static class FmtReport
             return;
         }
         int Count(FileOutcome outcome) => files.Count(file => file.Outcome == outcome);
-        var (bugs, failed, errors, notFormatted, formatted, unchanged) = (
+        var (bugs, failed, errors, settings, notFormatted, formatted, unchanged) = (
             Count(FileOutcome.InternalError),
             Count(FileOutcome.Failed),
             Count(FileOutcome.HasErrors),
+            Count(FileOutcome.BadSettings),
             Count(FileOutcome.NotFormatted),
             Count(FileOutcome.Formatted),
             Count(FileOutcome.Unchanged)
@@ -88,6 +97,7 @@ internal static class FmtReport
             bugs > 0 ? Ui.Text(UiText.SummaryInternalErrors, ("count", bugs)) : null,
             failed > 0 ? Ui.Text(UiText.SummaryFailed, ("count", failed)) : null,
             errors > 0 ? Ui.Text(UiText.SummaryErrors, ("count", errors)) : null,
+            settings > 0 ? Ui.Text(UiText.SummarySettings, ("count", settings)) : null,
             notFormatted > 0 ? Ui.Text(UiText.SummaryNotFormatted, ("count", notFormatted)) : null,
             formatted > 0 ? Ui.Text(UiText.SummaryFormatted, ("count", formatted)) : null,
             unchanged == files.Count ? Ui.Text(UiText.SummaryUnchangedAlone, ("count", unchanged))
@@ -95,7 +105,7 @@ internal static class FmtReport
             : null,
         ];
         var seconds = elapsed.TotalSeconds.ToString("0.00", CultureInfo.CurrentCulture);
-        var problem = bugs + failed + errors + notFormatted > 0;
+        var problem = bugs + failed + errors + settings + notFormatted > 0;
         terminal.Out.WriteTemplate(
             UiText.SummaryLine,
             Theme.Plain,
@@ -122,6 +132,39 @@ internal static class FmtReport
                 Theme.Muted,
                 ("command", $"cartable explain {first.Slug}", Theme.Command)
             );
+    }
+
+    // `.editorconfig:3: ...`, with the number of the line as a text: a number would get the separators of thousands of
+    // the language.
+    static List<(string Text, Style Style)> Settings(SettingsProblem problem)
+    {
+        var path = SourceFiles.Display(problem.Path);
+        var line = problem.Line.ToString(CultureInfo.InvariantCulture);
+        return problem.Kind switch
+        {
+            SettingsProblemKind.Unreadable => Theme.Template(
+                UiText.SettingsCannotRead,
+                Theme.Strong,
+                ("path", path, Theme.Path),
+                ("reason", Ui.Text(problem.Reason ?? UiText.FmtIoError), Theme.Strong)
+            ),
+            SettingsProblemKind.InvalidLine => Theme.Template(
+                UiText.SettingsInvalidLine,
+                Theme.Strong,
+                ("path", path, Theme.Path),
+                ("line", line, Theme.Path)
+            ),
+            _ => Theme.Template(
+                UiText.SettingsValue,
+                Theme.Strong,
+                ("path", path, Theme.Path),
+                ("line", line, Theme.Path),
+                // The key chooses the branch of the template that explains it, and shows as a name.
+                ("key", new MessageKey(problem.Key), Theme.Command),
+                ("name", problem.Key, Theme.Command),
+                ("value", problem.Value, Theme.Command)
+            ),
+        };
     }
 
     // `  formatted      path`: the labels of the language padded to the widest on screen, so that the paths line up.

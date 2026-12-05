@@ -134,6 +134,18 @@ internal enum UiText
     /// <summary>After the first errors of a file that cartable fmt shows: count is the number of the others, path the file.</summary>
     FmtMoreErrors,
 
+    /// <summary>An .editorconfig that cartable fmt could not read: path is the file, reason why, as FmtAccessDenied.</summary>
+    SettingsCannotRead,
+
+    /// <summary>The reason of SettingsCannotRead for an .editorconfig whose bytes are not UTF-8.</summary>
+    SettingsNotUtf8,
+
+    /// <summary>A line of an .editorconfig that is no section, pair or comment: path is the file, line its number.</summary>
+    SettingsInvalidLine,
+
+    /// <summary>A value of an .editorconfig that a .race file cannot follow: path, line, key, its name and its value.</summary>
+    SettingsValue,
+
     /// <summary>A part of the summary of cartable fmt: count is a number of files.</summary>
     SummaryInternalErrors,
 
@@ -142,6 +154,9 @@ internal enum UiText
 
     /// <summary>A part of the summary of cartable fmt: count is a number of files.</summary>
     SummaryErrors,
+
+    /// <summary>A part of the summary of cartable fmt: count is a number of files.</summary>
+    SummarySettings,
 
     /// <summary>A part of the summary of cartable fmt: count is a number of files.</summary>
     SummaryNotFormatted,

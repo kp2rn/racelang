@@ -1,0 +1,15 @@
+$ cartable fmt <folder>
+exit 1
+--- stdout
+error: 2 files left unchanged by their .editorconfig (<time>)
+--- stderr
+<folder>/broken/.editorconfig:1: this line is not a `[section]`, a `key = value` pair or a comment, so what it sets is unknown.
+<folder>/.editorconfig:2: `indent_style = tab` cannot apply: Race indents with spaces, never with tabs. Write `indent_style = space` in a `[*.race]` section.
+<folder>/.editorconfig:3: `indent_size = 40` cannot apply: a level of indentation takes 1 to 16 spaces. Write `indent_size = 4`, or the spaces you want, in a `[*.race]` section.
+<folder>/.editorconfig:4: `max_line_length = wide` cannot apply: write a number of columns, such as `max_line_length = 128`, or `off`.
+<folder>/.editorconfig:5: `end_of_line = crlf` cannot apply: the lines of a Race file end with LF. Write `end_of_line = lf` in a `[*.race]` section.
+<folder>/.editorconfig:6: `charset = latin1` cannot apply: a Race file is UTF-8 text. Write `charset = utf-8` in a `[*.race]` section.
+<folder>/.editorconfig:7: `insert_final_newline = false` cannot apply: a Race file ends with a line break. Write `insert_final_newline = true` in a `[*.race]` section.
+<folder>/.editorconfig:8: `trim_trailing_whitespace = false` cannot apply: a Race file has no space at the end of a line. Write `trim_trailing_whitespace = true` in a `[*.race]` section.
+<folder>/.editorconfig:9: `cartable_max_parameters = many` cannot apply: write a whole number, 1 or more, or `off`.
+

@@ -34,10 +34,10 @@ public sealed class ExitCodeTests : CartableRunner
     {
         string[] files = [.. "abc".Select(name => Write($"{name}.race", $"private fn  {name}()\n    pass\n"))];
         var (output, error) = (new StringWriter(), new StringWriter());
-        var code = FmtCommand.Run(Terminal.ForWriters(output, error), [Folder], check, tree =>
+        var code = FmtCommand.Run(Terminal.ForWriters(output, error), [Folder], check, (tree, options) =>
             tree.Text.Contains("b()", StringComparison.Ordinal)
                 ? throw new InvalidOperationException("a bug")
-                : Formatter.Format(tree)
+                : Formatter.Format(tree, options)
         );
         Assert.Equal(ExitCode.InternalError, code);
         Assert.Contains($"error[internal-error]: cannot format {files[1]}: internal error", error.ToString());
