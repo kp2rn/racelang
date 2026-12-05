@@ -316,5 +316,11 @@ public enum MessageId
     DiagnosticNote,
 
     /// <summary>The note of a message that comes back in the file with the same values: the other lines.</summary>
-    SameErrorOnLines,
+    RepeatedOnLines,
+
+    /// <summary>One more number in the list of lines of <see cref="RepeatedOnLines"/>: <c>2, 3</c>.</summary>
+    LineListNext,
+
+    /// <summary>The end of a list of lines that goes on: <c>2, 3, ...</c>.</summary>
+    LineListMore,
 }
