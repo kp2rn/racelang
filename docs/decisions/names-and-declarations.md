@@ -11,13 +11,14 @@ not declared is an error that suggests `total is 0`.
 A name uses only ASCII letters, digits and `_`, in every version. Names that look alike but differ, such as a Latin `a`
 and a Cyrillic `а`, can hide what code does, and a name that not everyone can type narrows who can work on the code.
 
-Every item and member states its visibility first, `public`, `internal`, `protected` or `private`: a default would be a
-choice nobody made. This rule is deferred with everything outside the [core](scope-of-the-first-version.md): until five
-outside users have given feedback, an item with no visibility word is private, and the reader still reads `private`.
+An item or a member may state its visibility first, `public`, `internal`, `protected` or `private`. Without one it is
+private, the narrowest: leaving the word out never shares anything by mistake, and the most common case costs no word.
+`private` stays accepted, and the formatter leaves it as written.
 
 **Rejected.** `x = 1` as a declaration, as in Python: a typo creates a variable, and block scope cannot map cleanly to
 Rust. `let` and `var`: two unrelated words. `def x as 1`: a word that carries nothing, which Python developers read as
 the start of a function. `=` for constants and defaults: `x = 1` would mean two things, depending on the line. A word
-such as `matches` for the pattern test: longer, and C# developers already read `x is Pattern` as a test.
+such as `matches` for the pattern test: longer, and C# developers already read `x is Pattern` as a test. A visibility
+word on every declaration: a word on every line for the most common case, and the first error a newcomer met.
 
 Replaces: 0003, 0018, 0020, 0034, 0043, 0046.

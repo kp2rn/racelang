@@ -34,8 +34,8 @@ use_tail        = "as" IDENT                                    (* use std.time.
                 | "." "{" use_name { "," use_name } [ "," ] "}"   (* use std.time.{now, Instant} *) ;
 use_name        = IDENT [ "as" IDENT ] ;
 
-item            = visibility ( const_decl | alias_decl | fn_decl | type_decl | extend_decl ) ;
-visibility      = "public" | "internal" | "protected" | "private" ;   (* "protected": a member of a class *)
+item            = [ visibility ] ( const_decl | alias_decl | fn_decl | type_decl | extend_decl ) ;
+visibility      = "public" | "internal" | "protected" | "private" ;   (* none is "private"; "protected": a member of a class *)
 
 const_decl      = "const" IDENT [ ":" type ] "is" expr NEWLINE ;
 alias_decl      = "type" IDENT [ generic_params ] "is" type NEWLINE ;
@@ -59,9 +59,9 @@ type_head       = IDENT [ generic_params ] [ implements ] NEWLINE ;
 implements      = "implements" named_type { "," named_type } ;
 members         = INDENT member { member } DEDENT ;
 
-member          = visibility [ "static" ] [ overriding ] [ modifier ] ( field | fn_decl | init_decl | const_decl )
+member          = [ visibility ] [ "static" ] [ overriding ] [ modifier ] ( field | fn_decl | init_decl | const_decl )
                 | "static" "init" block                          (* runs once: no visibility, no parameters *)
-                | visibility "abstract" fn_signature NEWLINE      (* in an abstract class: race-v0.md 10.8 *)
+                | [ visibility ] "abstract" fn_signature NEWLINE  (* in an abstract class: race-v0.md 10.8 *)
                 | "pass" NEWLINE ;
 overriding      = "virtual" | [ "sealed" ] "override" ;          (* a method or a property of a class *)
 init_decl       = "init" param_list [ "!" value_type ] block ;   (* the constructor: race-v0.md 10.4, note 6 *)

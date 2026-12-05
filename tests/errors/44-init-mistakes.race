@@ -1,9 +1,6 @@
-// expect: missing-visibility unexpected-token:StaticInitParentheses unexpected-token:InitResult expected-block header-colon unexpected-token:StaticInitParentheses
-// A constructor states its visibility, has no parentheses when static, no result, and a block.
+// expect: unexpected-token:StaticInitParentheses unexpected-token:InitResult expected-block header-colon unexpected-token:StaticInitParentheses
+// A constructor has no parentheses when static, no result, and a block.
 public class Dog
-    init(name: text)
-        pass
-
     static init()
         pass
 

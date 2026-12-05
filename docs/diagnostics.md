@@ -13,7 +13,7 @@ its phase.
 | `1` | The command line | P1 | 7 |
 | `2` | Files and projects | P1 | 2 |
 | `3` | Lexical structure and layout | P1 | 25 |
-| `4` | Syntax | P1 | 42 |
+| `4` | Syntax | P1 | 41 |
 | `5` | RaceDoc | P2 | 17 |
 | `6` | Names, scopes, modules and visibility | P2 | 0 |
 | `7` | Types and inference | P2 | 1 |
@@ -838,35 +838,14 @@ Wrong:
 Right:
 
 ```race
-private const THREE is 1 + 2
-```
-
-#### `missing-visibility`
-
-Code: `4302`. Severity: error. Status: implemented (P1).
-
-Every declaration states who may use it, `private`, `internal` or `public`, or `protected` for a member of a class,
-because Race has no default visibility: the choice is made, never assumed.
-
-Wrong:
-
-```race
-fn main()
-    pass
-```
-
-Right:
-
-```race
-private fn main()
-    pass
+const THREE is 1 + 2
 ```
 
 #### `code-outside-function`
 
 Code: `4303`. Severity: error. Status: implemented (P1).
 
-Statements run inside a function. A program starts with `private fn main()`, which holds the statements to run.
+Statements run inside a function. A program starts with `fn main()`, which holds the statements to run.
 
 Wrong:
 
@@ -877,7 +856,7 @@ print(1)
 Right:
 
 ```race
-private fn main()
+fn main()
     print(1)
 ```
 
@@ -1142,8 +1121,7 @@ total is 0
 
 Code: `4503`. Severity: error. Status: implemented (P1).
 
-Race declares a function with `fn`, its visibility, and the type of each parameter, without a `:` at the end of the
-line.
+Race declares a function with `fn` and the type of each parameter, without a `:` at the end of the line.
 
 Wrong:
 
@@ -1155,7 +1133,7 @@ def greet(name):
 Right:
 
 ```race
-private fn greet(name: text)
+fn greet(name: text)
     pass
 ```
 

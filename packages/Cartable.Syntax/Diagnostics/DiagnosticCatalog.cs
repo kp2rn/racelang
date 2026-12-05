@@ -315,15 +315,11 @@ public static class DiagnosticCatalog
 
     /// <summary><c>expected-declaration</c></summary>
     public static DiagnosticDescriptor ExpectedDeclaration { get; } =
-        Reported(Declarations, 0x01, "expected-declaration", "1 + 2", "private const THREE is 1 + 2");
-
-    /// <summary><c>missing-visibility</c></summary>
-    public static DiagnosticDescriptor MissingVisibility { get; } =
-        Reported(Declarations, 0x02, "missing-visibility", "fn main()\n    pass", "private fn main()\n    pass");
+        Reported(Declarations, 0x01, "expected-declaration", "1 + 2", "const THREE is 1 + 2");
 
     /// <summary><c>code-outside-function</c></summary>
     public static DiagnosticDescriptor CodeOutsideFunction { get; } =
-        Reported(Declarations, 0x03, "code-outside-function", "print(1)", "private fn main()\n    print(1)");
+        Reported(Declarations, 0x03, "code-outside-function", "print(1)", "fn main()\n    print(1)");
 
     /// <summary><c>expected-type</c></summary>
     public static DiagnosticDescriptor ExpectedType { get; } =
@@ -415,7 +411,7 @@ public static class DiagnosticCatalog
 
     /// <summary><c>python-def</c></summary>
     public static DiagnosticDescriptor PythonDef { get; } =
-        Reported(Habits, 0x03, "python-def", "def greet(name):\n    pass", "private fn greet(name: text)\n    pass");
+        Reported(Habits, 0x03, "python-def", "def greet(name):\n    pass", "fn greet(name: text)\n    pass");
 
     /// <summary><c>python-import</c></summary>
     public static DiagnosticDescriptor PythonImport { get; } =
@@ -635,7 +631,6 @@ public static class DiagnosticCatalog
             ComparisonChainDirection,
             NestingTooDeep,
             ExpectedDeclaration,
-            MissingVisibility,
             CodeOutsideFunction,
             ExpectedType,
             ReservedWord,

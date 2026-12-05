@@ -334,12 +334,8 @@
     <value>A file holds `module` and `use` lines, then declarations: functions, types, constants. Statements belong inside a function.</value>
     <comment>the explanation of expected-declaration: what happened, why, how to fix it</comment>
   </data>
-  <data name="missing-visibility" xml:space="preserve">
-    <value>Every declaration states who may use it, `private`, `internal` or `public`, or `protected` for a member of a class, because Race has no default visibility: the choice is made, never assumed.</value>
-    <comment>the explanation of missing-visibility: what happened, why, how to fix it</comment>
-  </data>
   <data name="code-outside-function" xml:space="preserve">
-    <value>Statements run inside a function. A program starts with `private fn main()`, which holds the statements to run.</value>
+    <value>Statements run inside a function. A program starts with `fn main()`, which holds the statements to run.</value>
     <comment>the explanation of code-outside-function: what happened, why, how to fix it</comment>
   </data>
   <data name="expected-type" xml:space="preserve">
@@ -375,7 +371,7 @@
     <comment>the explanation of let-and-var: what happened, why, how to fix it</comment>
   </data>
   <data name="python-def" xml:space="preserve">
-    <value>Race declares a function with `fn`, its visibility, and the type of each parameter, without a `:` at the end of the line.</value>
+    <value>Race declares a function with `fn` and the type of each parameter, without a `:` at the end of the line.</value>
     <comment>the explanation of python-def: what happened, why, how to fix it</comment>
   </data>
   <data name="python-import" xml:space="preserve">

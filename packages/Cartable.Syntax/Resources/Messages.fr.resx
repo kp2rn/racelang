@@ -158,10 +158,6 @@
     <value>Ce `{open}` n'est jamais refermé : ajoutez `{close}` à la fin de l'expression.</value>
     <comment>unclosed-bracket: open, close</comment>
   </data>
-  <data name="MissingVisibility" xml:space="preserve">
-    <value>Chaque déclaration commence par sa visibilité, qui n'a pas de valeur par défaut : écrivez `private {head}` pour la garder privée, ou `internal` ou `public` pour la partager.</value>
-    <comment>missing-visibility: head</comment>
-  </data>
   <data name="Inheritance" xml:space="preserve">
     <value>{keyword, select, class {En Race, l'héritage s'écrit avec `extends` : `class {name} extends {parent}`.} interface {En Race, l'héritage s'écrit avec `extends` : `interface {name} extends {parent}`.} other {Seule une classe ou une interface hérite : les autres types partagent un comportement par des interfaces, comme dans `{keyword} {name} implements {parent}`.}}</value>
     <comment>inheritance: keyword (class, interface, struct, record, enum), name, parent</comment>
@@ -175,15 +171,15 @@
     <comment>python-import: module, name</comment>
   </data>
   <data name="PythonDef" xml:space="preserve">
-    <value>Les fonctions se déclarent avec `fn` et leur visibilité : écrivez `private fn {name}()`.</value>
+    <value>Les fonctions se déclarent avec `fn` : écrivez `fn {name}()`.</value>
     <comment>python-def: name</comment>
   </data>
   <data name="CodeOutsideFunction" xml:space="preserve">
-    <value>Les instructions vont dans une fonction : déplacez cette ligne dans `private fn main()`, qui s'exécute au démarrage du programme.</value>
+    <value>Les instructions vont dans une fonction : déplacez cette ligne dans `fn main()`, qui s'exécute au démarrage du programme.</value>
     <comment>code-outside-function</comment>
   </data>
   <data name="ExpectedDeclaration" xml:space="preserve">
-    <value>Une déclaration est attendue, trouvé : {found}. Un fichier contient des lignes `use`, puis des déclarations comme `private fn main()`, `private const LIMIT is 10` ou `private struct Point`.</value>
+    <value>Une déclaration est attendue, trouvé : {found}. Un fichier contient des lignes `use`, puis des déclarations comme `fn main()`, `const LIMIT is 10` ou `struct Point`.</value>
     <comment>expected-declaration: found</comment>
   </data>
   <data name="WriteInit" xml:space="preserve">

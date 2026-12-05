@@ -112,9 +112,6 @@ public enum MessageId
     /// <summary><c>unclosed-bracket</c></summary>
     UnclosedBracket,
 
-    /// <summary><c>missing-visibility</c></summary>
-    MissingVisibility,
-
     /// <summary><c>inheritance</c></summary>
     Inheritance,
 
