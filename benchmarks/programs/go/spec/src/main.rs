@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! go of pyperformance (../pyperformance/bm_go), ported line by line: a Go player that searches with
 //! UCT and random playouts. Race keeps an object in one place, where the Python links squares, nodes

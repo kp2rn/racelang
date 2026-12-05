@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! The pandas demo, examples/28-pandas-best-trade/main.race, timed as every version is: pandas
 //! reads the CSV, the double loop runs as native code.

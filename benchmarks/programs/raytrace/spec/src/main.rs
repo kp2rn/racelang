@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! raytrace of pyperformance (../pyperformance/bm_raytrace), ported line by line: a simple
 //! raytracer, copyright Callum and Tony Garnock-Jones, 2008, under the MIT license (its text is in

@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! richards of pyperformance (../pyperformance/bm_richards), ported line by line: the Richards
 //! benchmark, after the BCPL of Martin Richards (1981) and the Java of Mario Wolczko. Race keeps an

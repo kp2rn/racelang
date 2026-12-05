@@ -1,4 +1,4 @@
-// Written by hand: the Rust that the compiler must emit for main.race.
+// Written by hand: the Rust that Cartable must emit for main.race.
 
 //! nbody of pyperformance (../pyperformance/bm_nbody), ported line by line: the N-body program of the
 //! Computer Language Benchmarks Game, contributed by Kevin Carson, modified by Tupteq, Fredrik
