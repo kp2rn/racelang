@@ -1,6 +1,13 @@
-erreur[invalid-import] : Race importe avec `.` uniquement : `use std.fs`, `use std.time.{now, Instant}`.
+erreur[invalid-import] : Race importe avec `.`, pas `:`
  --> 33-import-colon.race:3:8  3023
   |
 3 | use std:fs
   |        ^
-  = note : la même erreur à la ligne 4
+  = aide : écrivez `use std.fs`
+
+erreur[invalid-import] : Race importe avec `.`, pas `:`
+ --> 33-import-colon.race:4:13  3023
+  |
+4 | use std.time:{now, Instant}
+  |             ^
+  = aide : écrivez `use std.time.{now, Instant}`

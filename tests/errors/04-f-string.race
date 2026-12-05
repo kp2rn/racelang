@@ -1,4 +1,4 @@
-// expect: invalid-text:FString
+// expect: invalid-text:TextPrefix
 // A Python habit: the `f` of f-strings.
 private fn main()
     name is "Ada"

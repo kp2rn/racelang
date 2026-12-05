@@ -1,5 +1,7 @@
-error[invalid-operator]: A chain of comparisons goes one way: write `low < x and x > high`.
+error[invalid-operator]: this chain of comparisons changes direction
  --> 16-chained-comparison.race:4:20  3019
   |
 4 |     return low < x > high
   |                    ^
+  = help: write `low < x and x > high`
+  = note: a chain goes one way: `<` with `<=`, or `>` with `>=`

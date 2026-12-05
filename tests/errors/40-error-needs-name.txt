@@ -1,5 +1,6 @@
-error[invalid-pattern]: An `err` arm names the error: write `err e =>`, or `err e: OutOfStock =>` for one class.
+error[invalid-pattern]: this `err` does not name its error
  --> 40-error-needs-name.race:6:9  3021
   |
 6 |         err => print("failed")
   |         ^^^
+  = help: write `err e`, or `err e: OutOfStock` to match one class

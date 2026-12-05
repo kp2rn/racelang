@@ -1,5 +1,6 @@
-erreur[invalid-indentation] : Cette ligne n'est alignée sur aucun bloc englobant : donnez-lui l'indentation du bloc auquel elle appartient.
+erreur[invalid-indentation] : cette ligne ne s'aligne sur aucun bloc qui l'entoure
  --> 24-misaligned-line.race:6:7  3007
   |
 6 |       print("done")
   |       ^^^^^
+  = aide : donnez-lui l'indentation du bloc auquel elle appartient

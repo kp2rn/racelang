@@ -1,5 +1,6 @@
-error[invalid-block]: A block needs no `:` at the end of its first line: remove it, the indentation starts the block.
+error[invalid-block]: Race opens a block with indentation, not `:`
  --> 02-colon-after-header.race:4:22  3008
   |
 4 |     for n in range(3):
   |                      ^
+  = help: remove the `:`

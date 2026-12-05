@@ -1,6 +1,8 @@
-error[invalid-error-handling]: Race has no `try` block: handle an error with `match` and `err e =>`, or with `else`.
+error[invalid-error-handling]: Race has no `try` block
  --> 48-try-catch.race:4:5  3022
   |
 4 |     try {
   |     ^^^
+  = help: handle the error with `match` and `err e =>`, or with `else`
+  = note: Race has no exceptions: a call that can fail gives a result
   = note: the same error on 2 other lines: 14, 25

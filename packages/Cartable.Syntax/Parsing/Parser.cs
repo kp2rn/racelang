@@ -263,6 +263,21 @@ internal sealed partial class Parser
             Enumerable.Range(0, node.SlotCount).Select(node.GetSlot).OfType<GreenElement>();
     }
 
+    // The source of the tokens from one index to another, without the trivia before the first one and after the last.
+    string Source(int from, int to)
+    {
+        var source = new System.Text.StringBuilder();
+        for (var i = from; i < to; i++)
+        {
+            if (i > from)
+                source.AppendJoin("", tokens[i].LeadingTrivia.Select(trivia => trivia.Text));
+            source.Append(tokens[i].Text);
+            if (i < to - 1)
+                source.AppendJoin("", tokens[i].TrailingTrivia.Select(trivia => trivia.Text));
+        }
+        return source.ToString();
+    }
+
     // A node quoted in a help, which fits on one line: its source when it is short, else `...`.
     static string Shown(GreenNode node) => Text(node) is { Length: > 0 and <= 40 } text && !text.Contains('\n') ? text : "...";
 
@@ -367,6 +382,21 @@ internal sealed partial class Parser
         if (diagnostics is [.., var last] && last.Span.Start == span.Start)
             return;
         diagnostics.Add(new Diagnostic(code, message, [.. arguments], span));
+    }
+
+    // An error that claims its place before what it quotes is read, so that nothing read meanwhile takes the place:
+    // reported now, its arguments given by Fill once they are known. -1 when an error is at its place already.
+    int ReportFirst(DiagnosticDescriptor code, TextSpan span, MessageId message)
+    {
+        var count = diagnostics.Count;
+        Report(code, span, message);
+        return diagnostics.Count > count ? count : -1;
+    }
+
+    void Fill(int reported, params ReadOnlySpan<MessageArgument> arguments)
+    {
+        if (reported >= 0)
+            diagnostics[reported] = diagnostics[reported] with { Arguments = [.. arguments] };
     }
 
     // A token as a message shows it: its text in backticks, or a phrase for a token without text of its own.

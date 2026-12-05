@@ -1,5 +1,6 @@
-error[invalid-pattern]: Expected a pattern, found `=>`: a value such as `0` or `"GET"`, a name, `_`, a variant such as `Done(id)`, or `some v`.
+error[invalid-pattern]: expected a pattern, found `=>`
  --> 28-missing-pattern.race:6:9  3021
   |
 6 |         => print("no pattern")
   |         ^^
+  = note: a pattern is a value such as `0` or `"GET"`, a name, `_`, a variant such as `Done(id)`, or `some v`

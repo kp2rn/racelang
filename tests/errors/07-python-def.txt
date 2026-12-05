@@ -1,5 +1,6 @@
-error[invalid-function]: Functions are declared with `fn`: write `fn greet()`.
+error[invalid-function]: Race declares a function with `fn`, not `def`
  --> 07-python-def.race:3:1  3016
   |
 3 | def greet(name):
   | ^^^
+  = help: write `fn greet(...)`, with a type for each parameter

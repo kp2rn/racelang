@@ -1,5 +1,7 @@
-error[invalid-operator]: `=` changes the value of a variable, in a statement of its own: to compare two values, write `==`.
+error[invalid-operator]: Race compares with `==`, not `=`
  --> 17-equals-in-condition.race:5:10  3019
   |
 5 |     if n = 3
   |          ^
+  = help: write `==`
+  = note: `=` changes the value of a variable, in a statement of its own

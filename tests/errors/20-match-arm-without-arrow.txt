@@ -1,5 +1,6 @@
-error[invalid-pattern]: Expected `=>` between the pattern and its value, as in `0 => "zero"`.
+error[invalid-pattern]: this arm has no `=>` after its pattern
  --> 20-match-arm-without-arrow.race:5:10  3021
   |
 5 |         0 "zero"
   |          ^
+  = help: write `=>` after the pattern, as in `0 => "zero"`

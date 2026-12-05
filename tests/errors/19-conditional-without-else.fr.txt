@@ -1,5 +1,6 @@
-erreur[invalid-if] : Une valeur conditionnelle a besoin d'une valeur pour quand la condition est fausse : écrivez `a if condition else b`.
+erreur[invalid-if] : cette valeur conditionnelle n'a pas de `else`
  --> 19-conditional-without-else.race:5:28  3020
   |
 5 |     label is "big" if n > 2
   |                            ^
+  = aide : écrivez `"big" if n > 2 else ...`, avec une valeur pour quand la condition est fausse

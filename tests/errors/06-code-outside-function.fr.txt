@@ -1,5 +1,6 @@
-erreur[code-outside-function] : Les instructions vont dans une fonction : déplacez cette ligne dans `fn main()`, qui s'exécute au démarrage du programme.
+erreur[code-outside-function] : cette instruction est hors de toute fonction
  --> 06-code-outside-function.race:3:1  3014
   |
 3 | print("Starting")
   | ^^^^^
+  = aide : déplacez-la dans `fn main()`, qui s'exécute au démarrage du programme

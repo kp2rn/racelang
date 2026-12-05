@@ -26,6 +26,6 @@ $ cartable explain 0000
 exit 2
 --- stdout
 --- stderr
-erreur[invalid-command-line] : « 0000 » n'est pas un diagnostic de Cartable : docs/diagnostics.md les liste.  1001
+erreur[invalid-command-line] : `0000` n'est pas un diagnostic de Cartable : docs/diagnostics.md les liste  1001
 Lancez cartable explain --help pour voir ce qu'elle accepte.
 

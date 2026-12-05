@@ -1,5 +1,6 @@
-error[invalid-declaration]: A property takes its value with `is`: `total: int is price * quantity`.
+error[invalid-declaration]: a field takes its value with `is`, not `=>`
  --> 36-property-arrow.race:6:23  3015
   |
 6 |     public total: int => price * quantity
   |                       ^^
+  = help: write `total: int is price * quantity`

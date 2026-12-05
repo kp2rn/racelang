@@ -19,7 +19,7 @@ public sealed class ExitCodeTests : CartableRunner
         var error = new StringWriter();
         var code = CartableApp.Run(["fmt", file], Terminal.ForWriters(new BrokenWriter(), error));
         Assert.Equal(ExitCode.InternalError, code);
-        Assert.Contains("error[internal-error]: cartable stopped on an internal error.", error.ToString());
+        Assert.Contains("error[internal-error]: cartable stopped on an internal error", error.ToString());
         Assert.Contains(CartableApp.IssuesUrl, error.ToString());
         Assert.Contains("InvalidOperationException: the output is broken", error.ToString());
     }

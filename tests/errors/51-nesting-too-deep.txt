@@ -1,5 +1,6 @@
-error[nesting-too-deep]: This is nested more than 128 deep: give a part of it a name, with a variable or a function.
+error[nesting-too-deep]: this is nested more than 128 levels deep
  --> 51-nesting-too-deep.race:3:148  3013
   |
 3 | ...((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((a + b)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))...
   |                                                                          ^
+  = help: give a part of it a name, with a variable or a function

@@ -1,5 +1,7 @@
-erreur[invalid-function] : Une fonction liste ses paramètres entre parenthèses, même quand elle n'en a aucun : `fn main()`.
+erreur[invalid-function] : cette fonction n'a pas de parenthèses
  --> 32-function-parentheses.race:3:16  3016
   |
 3 | private fn main
   |                ^
+  = aide : écrivez `fn main()`
+  = note : une fonction liste ses paramètres entre parenthèses, même quand elle n'en a aucun

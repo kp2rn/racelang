@@ -1,5 +1,6 @@
-erreur[invalid-function] : Les fonctions se déclarent avec `fn` : écrivez `fn greet()`.
+erreur[invalid-function] : Race déclare une fonction avec `fn`, pas `def`
  --> 07-python-def.race:3:1  3016
   |
 3 | def greet(name):
   | ^^^
+  = aide : écrivez `fn greet(...)`, avec un type pour chaque paramètre

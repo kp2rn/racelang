@@ -1,5 +1,7 @@
-erreur[invalid-operator] : Une chaîne de comparaisons va dans un seul sens : écrivez `low < x and x > high`.
+erreur[invalid-operator] : cette chaîne de comparaisons change de sens
  --> 16-chained-comparison.race:4:20  3019
   |
 4 |     return low < x > high
   |                    ^
+  = aide : écrivez `low < x and x > high`
+  = note : une chaîne va dans un seul sens : `<` avec `<=`, ou `>` avec `>=`

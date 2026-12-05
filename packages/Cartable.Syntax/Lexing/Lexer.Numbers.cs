@@ -15,22 +15,23 @@ internal sealed partial class Lexer
             position += 2;
             SkipWord();
             if (!PrefixedNumber().IsMatch(text.AsSpan(start, position - start)))
-            {
-                var message = text[start + 1] switch
-                {
-                    'x' => MessageId.InvalidHexadecimalNumber,
-                    'b' => MessageId.InvalidBinaryNumber,
-                    _ => MessageId.InvalidOctalNumber,
-                };
                 Report(
                     DiagnosticCatalog.InvalidNumber,
                     start,
                     position - start,
-                    message,
+                    MessageId.InvalidNumber,
                     ("number", text[start..position]),
+                    MessageArgument.Key(
+                        "base",
+                        text[start + 1] switch
+                        {
+                            'x' => "hexadecimal",
+                            'b' => "binary",
+                            _ => "octal",
+                        }
+                    ),
                     ("prefix", text[start..(start + 2)])
                 );
-            }
             return IntLiteralToken;
         }
 
@@ -65,9 +66,29 @@ internal sealed partial class Lexer
         SkipWord();
         var number = text[start..position];
         if (position > end)
-            Report(DiagnosticCatalog.InvalidNumber, start, number.Length, MessageId.NumberSuffix, ("number", number));
+        {
+            // `10u8` is `10 as u8`; a suffix that is no type, such as the `L` of `10L`, is only dropped.
+            var (digits, suffix) = (text[start..end], text[end..position]);
+            var isType = SyntaxFacts.IsPredefinedType(SyntaxFacts.GetKeywordKind(suffix));
+            Report(
+                DiagnosticCatalog.InvalidNumber,
+                start,
+                number.Length,
+                MessageId.NumberSuffix,
+                ("number", number),
+                ("fixed", isType ? $"{digits} as {suffix}" : digits)
+            );
+        }
         else if (!DecimalNumber().IsMatch(number))
-            Report(DiagnosticCatalog.InvalidNumber, start, number.Length, MessageId.InvalidDecimalNumber, ("number", number));
+            Report(
+                DiagnosticCatalog.InvalidNumber,
+                start,
+                number.Length,
+                MessageId.InvalidNumber,
+                ("number", number),
+                MessageArgument.Key("base", "decimal"),
+                ("prefix", "")
+            );
         return kind;
     }
 

@@ -30,44 +30,54 @@ internal sealed partial class Parser
     }
 
     // `.` is the only separator; the last segment of the path is what is imported. A `:` of earlier
-    // Race is reported once, then read as the `.`, so that the line still gives a whole tree.
+    // Race is reported once, with the line as it reads with `.`, and read as the `.`, so that the line still gives a
+    // whole tree.
     GreenNode ParseUse()
     {
         var use = Eat();
         var python = Current is { Kind: IdentifierToken, Text: "python" } && AtName(1) ? Eat() : null;
-        var reported = false;
+        TextSpan? colon = null;
         var parts = new List<GreenElement> { ExpectName() };
         while (CurrentKind is DotToken or ColonToken && AtName(1))
         {
-            parts.Add(ReadUseSeparator(ref reported));
+            parts.Add(ReadUseSeparator(ref colon));
             parts.Add(ExpectName());
         }
         var path = GreenFactory.Path(List(parts));
         var alias = CurrentKind == AsKeyword ? ParseAlias() : null;
         var selection =
             alias is null && CurrentKind is DotToken or ColonToken && Peek(1) == OpenBraceToken
-                ? ParseUseSelection(ref reported)
+                ? ParseUseSelection(ref colon)
                 : null;
+        if (colon is { } span)
+        {
+            var written = Text(path) + (alias is null ? "" : " " + Text(alias)) + (selection is null ? "" : Text(selection));
+            Report(
+                DiagnosticCatalog.InvalidImport,
+                span,
+                MessageId.ImportColon,
+                ("fixed", "use " + (python is null ? "" : "python ") + written.Replace(':', '.'))
+            );
+        }
         return GreenFactory.UseDeclaration(use, python, path, alias, selection, ExpectNewLine());
     }
 
     GreenNode ParseAlias() => GreenFactory.Alias(Eat(), ExpectName());
 
-    GreenNode ParseUseSelection(ref bool reported) =>
+    GreenNode ParseUseSelection(ref TextSpan? colon) =>
         GreenFactory.UseSelection(
-            ReadUseSeparator(ref reported),
+            ReadUseSeparator(ref colon),
             Eat(),
             ParseSeparated(ParseUseName, CloseBraceToken),
             Expect(CloseBraceToken)
         );
 
-    GreenToken ReadUseSeparator(ref bool reported)
+    // A separator of a path: a `.`, or the `:` of earlier Race, whose first place is kept for the error of the line.
+    GreenToken ReadUseSeparator(ref TextSpan? colon)
     {
         if (CurrentKind == DotToken)
             return Eat();
-        if (!reported)
-            Report(DiagnosticCatalog.InvalidImport, CurrentSpan, MessageId.ImportColon);
-        reported = true;
+        colon ??= CurrentSpan;
         Skip();
         return Missing(DotToken);
     }
@@ -198,9 +208,16 @@ internal sealed partial class Parser
                 // The parent comes first: after the interfaces, it is reported once and skipped.
                 if (CurrentKind == ExtendsKeyword && extends is null)
                 {
-                    Report(DiagnosticCatalog.InvalidInheritance, CurrentSpan, MessageId.ExtendsFirst);
+                    var (span, from) = (CurrentSpan, index);
                     while (CurrentKind is not (NewLineToken or EndOfFileToken))
                         Skip();
+                    var head = keyword.Text + " " + name.Text + (generics is null ? "" : Text(generics));
+                    Report(
+                        DiagnosticCatalog.InvalidInheritance,
+                        span,
+                        MessageId.ExtendsFirst,
+                        ("fixed", $"{head} {Source(from, index)}{(implements is null ? "" : " " + Text(implements))}")
+                    );
                 }
                 var body = ParseTypeBody(keyword.Kind);
                 return GreenFactory.TypeDeclaration(list, keyword, name, generics, extends, implements, body);
@@ -248,9 +265,10 @@ internal sealed partial class Parser
         var parameters = CurrentKind == OpenParenToken ? ParseParameterList() : null;
         if (CurrentKind == ColonToken && Peek(1) != NewLineToken || CurrentKind == ArrowToken)
         {
-            Report(DiagnosticCatalog.InvalidMember, CurrentSpan, MessageId.InitResult);
+            var (span, from) = (CurrentSpan, index);
             while (CurrentKind is not (BangToken or NewLineToken or EndOfFileToken))
                 Skip();
+            Report(DiagnosticCatalog.InvalidMember, span, MessageId.InitResult, ("result", Source(from, index)));
         }
         var errorType = CurrentKind == BangToken ? GreenFactory.ErrorClause(Eat(), ParseValueType()) : null;
         return GreenFactory.InitDeclaration(modifiers, init, parameters, errorType, ParseBlock());
@@ -355,7 +373,14 @@ internal sealed partial class Parser
         if (TokenAt(index + 1).Text == "__init__")
             Report(DiagnosticCatalog.InvalidMember, CurrentSpan, MessageId.WriteInit);
         else
-            Report(DiagnosticCatalog.InvalidFunction, CurrentSpan, MessageId.PythonDef, ("name", TokenAt(index + 1).Text));
+            Report(
+                DiagnosticCatalog.InvalidFunction,
+                CurrentSpan,
+                MessageId.PythonDef,
+                ("word", Current.Text),
+                ("name", TokenAt(index + 1).Text),
+                MessageArgument.Key("parameters", Peek(3) == CloseParenToken ? "none" : "some")
+            );
     }
 
     GreenNode ParseFunction(GreenNode? modifiers, bool isAbstract)
@@ -363,7 +388,7 @@ internal sealed partial class Parser
         var fn = Eat();
         var name = ExpectName();
         var generics = ParseGenericParameters();
-        var parameters = ParseFunctionParameters();
+        var parameters = ParseFunctionParameters(name);
         var returnType = ParseReturnClause(ParseValueType);
         var errorType = CurrentKind == BangToken ? GreenFactory.ErrorClause(Eat(), ParseValueType()) : null;
         // A body is an indented block; a required interface method and an `abstract` one end with their line. P2
@@ -384,11 +409,16 @@ internal sealed partial class Parser
     }
 
     // Parentheses are always written: a missing list is reported, then read as an empty one.
-    GreenNode ParseFunctionParameters()
+    GreenNode ParseFunctionParameters(GreenToken name)
     {
         if (CurrentKind == OpenParenToken)
             return ParseParameterList();
-        Report(DiagnosticCatalog.InvalidFunction, new TextSpan(PreviousEnd(), 0), MessageId.FunctionParentheses);
+        Report(
+            DiagnosticCatalog.InvalidFunction,
+            new TextSpan(PreviousEnd(), 0),
+            MessageId.FunctionParentheses,
+            ("name", name.Text)
+        );
         return GreenFactory.ParameterList(Missing(OpenParenToken), List([]), Missing(CloseParenToken));
     }
 
@@ -400,9 +430,11 @@ internal sealed partial class Parser
             return GreenFactory.ReturnClause(Eat(), parseType());
         if (CurrentKind != ArrowToken)
             return null;
-        Report(DiagnosticCatalog.InvalidFunction, CurrentSpan, MessageId.ResultArrow);
+        var arrow = CurrentSpan;
         Skip();
-        return GreenFactory.ReturnClause(Missing(ColonToken), parseType());
+        var type = parseType();
+        Report(DiagnosticCatalog.InvalidFunction, arrow, MessageId.ResultArrow, ("type", Text(type)));
+        return GreenFactory.ReturnClause(Missing(ColonToken), type);
     }
 
     // A stored field and a computed property have one shape: P2 tells them apart by what the value
@@ -413,10 +445,18 @@ internal sealed partial class Parser
         var type = GreenFactory.TypeAnnotation(Eat(), ParseType());
         if (CurrentKind == FatArrowToken)
         {
-            // The old `total: int => e` is reported once, then read as `is`, so that the value is still read.
-            Report(DiagnosticCatalog.InvalidDeclaration, CurrentSpan, MessageId.PropertyArrow);
+            // The old `total: int => e` is read as `is`, so that the value is still read, then reported once, with it.
+            var arrow = CurrentSpan;
             Skip();
-            return ParseFieldValue(modifiers, name, type, Missing(IsKeyword));
+            var (value, newLine) = ParseValue();
+            Report(
+                DiagnosticCatalog.InvalidDeclaration,
+                arrow,
+                MessageId.PropertyArrow,
+                ("head", name.Text + Text(type)),
+                ("value", Shown(value))
+            );
+            return FinishField(modifiers, name, type, GreenFactory.DefaultValueClause(Missing(IsKeyword), value), newLine);
         }
         if (CurrentKind is IsKeyword or EqualsToken)
             return ParseFieldValue(modifiers, name, type, ExpectIs());

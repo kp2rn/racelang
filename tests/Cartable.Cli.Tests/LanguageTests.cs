@@ -71,7 +71,7 @@ public sealed class LanguageTests : CartableRunner
         var (code, _, error) = Cartable("--lang", "de", "fmt");
         Assert.Equal(ExitCode.Usage, code);
         Assert.StartsWith(
-            $"error[invalid-command-line]: 'de' is not a language of Cartable: choose en, fr.  {DiagnosticCatalog.InvalidCommandLine.Code}\n",
+            $"error[invalid-command-line]: `de` is not a language of Cartable: choose en, fr  {DiagnosticCatalog.InvalidCommandLine.Code}\n",
             error
         );
     }

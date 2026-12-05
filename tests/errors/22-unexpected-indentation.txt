@@ -1,5 +1,6 @@
-error[invalid-indentation]: This line is indented, but the line above does not start a block: remove the indentation.
+error[invalid-indentation]: this line is indented, but the line above opens no block
  --> 22-unexpected-indentation.race:5:9  3007
   |
 5 |         print(n)
   |         ^^^^^
+  = help: remove the indentation

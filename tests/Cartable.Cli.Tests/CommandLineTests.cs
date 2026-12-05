@@ -52,7 +52,7 @@ public sealed class CommandLineTests : CartableRunner
         var (code, _, error) = Cartable("build");
         Assert.Equal(ExitCode.Usage, code);
         Assert.StartsWith(
-            $"error[invalid-command-line]: 'build' is not a cartable command.  {DiagnosticCatalog.InvalidCommandLine.Code}\n",
+            $"error[invalid-command-line]: `build` is not a cartable command  {DiagnosticCatalog.InvalidCommandLine.Code}\n",
             error
         );
         Assert.Contains("Run cartable --help to see what it accepts.", error);

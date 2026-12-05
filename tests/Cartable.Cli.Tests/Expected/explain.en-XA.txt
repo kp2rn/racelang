@@ -26,6 +26,6 @@ $ cartable explain 0000
 exit 2
 --- stdout
 --- stderr
-éŕŕöŕ[invalid-command-line]··: '0000' îš ñöt à dîàgñöštîç öf Càŕtàblé: döçš/dîàgñöštîçš.md lîštš thém.·······················  1001
+éŕŕöŕ[invalid-command-line]··: `0000` îš ñöt à dîàgñöštîç öf Càŕtàblé: döçš/dîàgñöštîçš.md lîštš thém·······················  1001
 Rüñ cartable explain --help tö šéé whàt ît àççéptš.·········
 

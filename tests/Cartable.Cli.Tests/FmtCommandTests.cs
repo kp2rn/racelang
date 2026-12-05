@@ -198,7 +198,7 @@ public sealed class FmtCommandTests : CartableRunner
         var notes = Write("notes.txt", "// not Race\n");
         var (code, _, error) = Cartable("fmt", notes);
         Assert.Equal(ExitCode.Usage, code);
-        Assert.StartsWith($"error[invalid-path]: {notes}: not a .race file.", error);
+        Assert.StartsWith($"error[invalid-path]: {notes}: not a `.race` file", error);
         Assert.Equal("// not Race\n", File.ReadAllText(notes));
     }
 

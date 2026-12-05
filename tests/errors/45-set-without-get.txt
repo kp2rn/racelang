@@ -1,6 +1,7 @@
-error[invalid-member]: A property with `set` also has a `get`, or is a field with `private set`.
+error[invalid-member]: this property has a `set` but no `get`
  --> 45-set-without-get.race:7:9  3025
   |
 7 |         set(value)
   |         ^^^
+  = help: add a `get` block, or write `private set` for a field
   = note: the same error on line 11

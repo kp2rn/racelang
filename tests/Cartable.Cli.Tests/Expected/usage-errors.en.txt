@@ -28,28 +28,28 @@ $ cartable build
 exit 2
 --- stdout
 --- stderr
-error[invalid-command-line]: 'build' is not a cartable command.  1001
+error[invalid-command-line]: `build` is not a cartable command  1001
 Run cartable --help to see what it accepts.
 
 $ cartable fmt --fix
 exit 2
 --- stdout
 --- stderr
-error[invalid-command-line]: Unknown option '--fix'.  1001
+error[invalid-command-line]: `--fix` is not an option of this command  1001
 Run cartable fmt --help to see what it accepts.
 
 $ cartable fmt missing.race
 exit 2
 --- stdout
 --- stderr
-error[invalid-path]: missing.race: no such file or folder.  1002
+error[invalid-path]: missing.race: no such file or folder  1002
 Run cartable fmt --help to see what it accepts.
 
 $ cartable --lang de
 exit 2
 --- stdout
 --- stderr
-error[invalid-command-line]: 'de' is not a language of Cartable: choose en, fr.  1001
+error[invalid-command-line]: `de` is not a language of Cartable: choose en, fr  1001
 Run cartable --help to see what it accepts.
 
 $ cartable fmt --lang

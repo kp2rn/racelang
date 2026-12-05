@@ -1,11 +1,15 @@
-error[invalid-import]: Race imports with `use`: write `use python math` for a Python package. The standard library is under `std`, as in `use std.math`.
+error[invalid-import]: Race imports with `use`
  --> 05-python-import.race:3:1  3023
   |
 3 | import math
   | ^^^^^^
+  = help: write `use python math` for a Python package
+  = note: the standard library is under `std`, as in `use std.math`
 
-error[invalid-import]: Race imports with `use`: write `use python collections.Counter` to take a name from a Python package. The standard library is under `std`, as in `use std.time.now`.
+error[invalid-import]: Race imports with `use`
  --> 05-python-import.race:4:1  3023
   |
 4 | from collections import Counter
   | ^^^^
+  = help: write `use python collections.Counter` to take a name from a Python package
+  = note: the standard library is under `std`, as in `use std.time.now`

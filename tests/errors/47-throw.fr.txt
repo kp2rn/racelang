@@ -1,18 +1,24 @@
-erreur[invalid-error-handling] : Race quitte une fonction sur une erreur avec `fail`, pas `throw` : écrivez `fail NotFound(sku)`.
+erreur[invalid-error-handling] : Race sort sur une erreur avec `fail`, pas `throw`
  --> 47-throw.race:5:9  3022
   |
 5 |         throw new NotFound(sku)
   |         ^^^^^
+  = aide : écrivez `fail NotFound(sku)`
+  = note : Race n'a pas d'exceptions : une fonction qui peut échouer le dit avec `! E`
   = note : la même erreur à la ligne 8
 
-erreur[invalid-error-handling] : Race quitte une fonction sur une erreur avec `fail`, pas `raise` : écrivez `fail BadSku(sku)`.
+erreur[invalid-error-handling] : Race sort sur une erreur avec `fail`, pas `raise`
  --> 47-throw.race:7:9  3022
   |
 7 |         raise BadSku(sku) from cause
   |         ^^^^^
+  = aide : écrivez `fail BadSku(sku)`
+  = note : Race n'a pas d'exceptions : une fonction qui peut échouer le dit avec `! E`
 
-erreur[invalid-error-handling] : Race quitte une fonction sur une erreur avec `fail`, pas `raise` : écrivez `fail OutOfStock(sku)`.
+erreur[invalid-error-handling] : Race sort sur une erreur avec `fail`, pas `raise`
   --> 47-throw.race:10:14  3022
    |
 10 |         0 => raise OutOfStock(sku)
    |              ^^^^^
+   = aide : écrivez `fail OutOfStock(sku)`
+   = note : Race n'a pas d'exceptions : une fonction qui peut échouer le dit avec `! E`

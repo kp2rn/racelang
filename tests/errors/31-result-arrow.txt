@@ -1,5 +1,6 @@
-error[invalid-function]: Race writes the result type after `:`: `fn total(): int`.
+error[invalid-function]: Race writes a result type after `:`, not `->`
  --> 31-result-arrow.race:3:20  3016
   |
 3 | private fn total() -> int
   |                    ^^
+  = help: write `: int`

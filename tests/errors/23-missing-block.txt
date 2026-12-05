@@ -1,5 +1,6 @@
-error[invalid-block]: Expected an indented block after this line: indent the lines that belong to it by 4 spaces (write `pass` for an empty block).
+error[invalid-block]: this line opens a block, but no line is indented under it
  --> 23-missing-block.race:5:13  3008
   |
 5 |     if n > 2
   |             ^
+  = help: indent the lines of the block by 4 spaces, or write `pass` for an empty block

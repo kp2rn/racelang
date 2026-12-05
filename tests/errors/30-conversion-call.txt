@@ -1,5 +1,6 @@
-error[invalid-call]: Race converts a value with `as`: write `done as float`.
+error[invalid-call]: Race converts with `as`, not by calling `float`
  --> 30-conversion-call.race:5:14  3018
   |
 5 |     ratio is float(done) / 4.0
   |              ^^^^^^^^^^^
+  = help: write `done as float`

@@ -1,11 +1,11 @@
-erreur[unexpected-token] : Attendu : un nom, trouvé : `=>`.
+erreur[unexpected-token] : il faut un nom ici, pas `=>`
  --> 35-lambda-parameters.race:4:34  3011
   |
 4 |     print([1, 2, 3] |> map(lambda => 1))
   |                                  ^
   = note : la même erreur à la ligne 5
 
-erreur[unexpected-token] : Attendu : `=>`, trouvé : `is`.
+erreur[unexpected-token] : il faut `=>` ici, pas `is`
  --> 35-lambda-parameters.race:6:37  3011
   |
 6 |     print([1, 2, 3] |> map(lambda x is 1 => x))

@@ -33,7 +33,9 @@ internal sealed partial class Lexer
                 position - start,
                 length == 0 ? MessageId.EmptyChar : MessageId.LongChar,
                 ("char", text[start..position]),
-                ("count", length.ToString(CultureInfo.InvariantCulture))
+                ("count", length.ToString(CultureInfo.InvariantCulture)),
+                // The same content as text: `'ab'` is `"ab"`.
+                ("text", $"\"{text[(start + 1)..(position - 1)].Replace("\"", "\\\"", StringComparison.Ordinal)}\"")
             );
         return CharLiteralToken;
     }
@@ -65,7 +67,13 @@ internal sealed partial class Lexer
                         and not (>= 0xD800 and <= 0xDFFF)
             )
                 return;
-            Report(DiagnosticCatalog.InvalidText, start, position - start, MessageId.InvalidUnicodeEscape);
+            Report(
+                DiagnosticCatalog.InvalidText,
+                start,
+                position - start,
+                MessageId.InvalidUnicodeEscape,
+                ("escape", text[start..position])
+            );
             return;
         }
         if (position < text.Length && !IsLineBreak())
@@ -206,7 +214,8 @@ internal sealed partial class Lexer
                 spec.Length,
                 python ? MessageId.PythonFormatSpec : MessageId.InvalidFormatSpec,
                 ("spec", spec),
-                ("fixed", python ? spec[..^1] : spec)
+                ("fixed", python ? spec[..^1] : spec),
+                ("letter", spec[^1..])
             );
         }
         return FormatSpecToken;

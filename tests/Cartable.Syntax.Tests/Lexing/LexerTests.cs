@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using Cartable.Syntax.Green;
 using Xunit;
 using static Cartable.Syntax.SyntaxKind;
+using static Cartable.Syntax.Tests.DiagnosticText;
 
 namespace Cartable.Syntax.Tests;
 
@@ -315,7 +316,7 @@ public sealed class LexerTests
 
     [Fact]
     public void A_Python_format_gets_its_Race_spelling() =>
-        Assert.Contains("write `.2`", Lex("\"{x:.2f}\"").Diagnostics.Single().GetMessage());
+        Assert.Contains("write `.2`", Said(Lex("\"{x:.2f}\"").Diagnostics.Single()));
 
     [Fact]
     public void Unterminated_text_ends_with_its_line()
@@ -384,7 +385,7 @@ public sealed class LexerTests
         var diagnostic = Assert.Single(Lex(source).Diagnostics);
         Assert.Equal("unexpected-character", diagnostic.Slug);
         Assert.Equal(new TextSpan(at, 1), diagnostic.Span);
-        Assert.StartsWith("A carriage return alone", diagnostic.GetMessage(), StringComparison.Ordinal);
+        Assert.StartsWith("a carriage return alone", diagnostic.GetMessage(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -408,12 +409,9 @@ public sealed class LexerTests
     [Fact]
     public void A_text_direction_character_is_named_and_its_escape_is_fine()
     {
-        Assert.Contains("write the escape `\\u{202E}`", Lex("\"a\u202Eb\"").Diagnostics.Single().GetMessage());
+        Assert.Contains("write its escape `\\u{202E}`", Said(Lex("\"a\u202Eb\"").Diagnostics.Single()));
         Assert.Empty(Lex("\"a\\u{202E}b\"").Diagnostics);
-        Assert.Equal(
-            "The character U+202E cannot start a name, a number, an operator or a text literal.",
-            Lex("\u202E").Diagnostics.Single().GetMessage()
-        );
+        Assert.Equal("U+202E starts no name, number, operator or text", Lex("\u202E").Diagnostics.Single().GetMessage());
     }
 
     // Broken input must still end, and give back its source (checked by Lex).

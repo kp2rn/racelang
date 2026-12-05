@@ -1,5 +1,7 @@
-error[invalid-text]: This text has no closing `"` on its line. For text over several lines, use `"""`.
+error[invalid-text]: this text has no closing `"` on its line
  --> 25-unterminated-text.race:4:11  3003
   |
 4 |     print("Hello)
   |           ^
+  = help: add `"` where the text ends
+  = note: text over several lines takes `"""`

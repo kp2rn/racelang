@@ -1,5 +1,7 @@
-erreur[invalid-text] : Tout texte est interpolé en Race : supprimez le `f` avant le guillemet.
+erreur[invalid-text] : Race n'a pas besoin de `f` avant un texte
  --> 04-f-string.race:5:11  3003
   |
 5 |     print(f"Hello, {name}!")
   |           ^
+  = aide : supprimez le `f`
+  = note : tout texte est interpolé en Race

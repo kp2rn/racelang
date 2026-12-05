@@ -1,5 +1,6 @@
-erreur[invalid-regex] : Race n'a pas de drapeau `g` : la méthode dit combien de correspondances vous voulez, `find` pour la première et `find_all` pour toutes.
+erreur[invalid-regex] : Race n'a pas de drapeau `g`
  --> 29-regex-global-flag.race:5:21  3004
   |
 5 |     codes is /\d{3}/g.find_all(line)
   |                     ^
+  = note : `find` donne la première correspondance et `find_all` toutes

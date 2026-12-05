@@ -1,5 +1,6 @@
-erreur[invalid-pattern] : Une branche `err` nomme l'erreur : écrivez `err e =>`, ou `err e: OutOfStock =>` pour une seule classe.
+erreur[invalid-pattern] : ce `err` ne nomme pas son erreur
  --> 40-error-needs-name.race:6:9  3021
   |
 6 |         err => print("failed")
   |         ^^^
+  = aide : écrivez `err e`, ou `err e: OutOfStock` pour une seule classe
