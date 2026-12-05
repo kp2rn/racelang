@@ -70,7 +70,7 @@ internal sealed partial class Lexer
                 {
                     ";" => MessageId.NoSemicolon,
                     "\\" => MessageId.NoLineContinuation,
-                    "#" => MessageId.HashComment,
+                    "#" => Peek(1) == '[' ? MessageId.Attribute : MessageId.HashComment,
                     _ => MessageId.UnexpectedCharacter,
                 },
                 ("character", shown)

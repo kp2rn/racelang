@@ -230,6 +230,14 @@
     <value>Race comments start with `//`, not `#`</value>
     <comment>unexpected-character, what is wrong: no hole</comment>
   </data>
+  <data name="Attribute" xml:space="preserve">
+    <value>Race has no attributes such as `#[...]`</value>
+    <comment>unexpected-character, what is wrong: no hole</comment>
+  </data>
+  <data name="Attribute_help" xml:space="preserve">
+    <value>remove it</value>
+    <comment>unexpected-character, what to write</comment>
+  </data>
   <data name="UnexpectedCharacter" xml:space="preserve">
     <value>{character} starts no name, number, operator or text</value>
     <comment>unexpected-character, what is wrong: character, in backticks, or its code point when it is invisible</comment>
@@ -310,6 +318,22 @@
     <value>`{close}` is missing before this</value>
     <comment>unclosed-bracket, the label of the second place</comment>
   </data>
+  <data name="UnclosedBracketComment" xml:space="preserve">
+    <value>this `{open}` is never closed</value>
+    <comment>unclosed-bracket, what is wrong: as UnclosedBracket, when `//` ends the line of the bracket</comment>
+  </data>
+  <data name="UnclosedBracketComment_help" xml:space="preserve">
+    <value>add `{close}` where the expression ends</value>
+    <comment>unclosed-bracket, what to write</comment>
+  </data>
+  <data name="UnclosedBracketComment_note" xml:space="preserve">
+    <value>`//` starts a comment, which runs to the end of its line</value>
+    <comment>unclosed-bracket, why</comment>
+  </data>
+  <data name="UnclosedBracketComment_label" xml:space="preserve">
+    <value>`{close}` is missing before this</value>
+    <comment>unclosed-bracket, the label of the second place</comment>
+  </data>
   <data name="Inheritance" xml:space="preserve">
     <value>{keyword, select, class {Race inherits with `extends`} interface {Race inherits with `extends`} other {only a class or an interface has a parent}}</value>
     <comment>invalid-inheritance, what is wrong: keyword, class, interface, struct, record or enum; name; parent, as written</comment>
@@ -346,6 +370,14 @@
     <value>the standard library is under `std`, as in `use std.time.now`</value>
     <comment>invalid-import, why</comment>
   </data>
+  <data name="OtherImport" xml:space="preserve">
+    <value>Race imports with `use`</value>
+    <comment>invalid-import, what is wrong: no hole</comment>
+  </data>
+  <data name="OtherImport_note" xml:space="preserve">
+    <value>the standard library is under `std`, as in `use std.fs`, and a Python package comes with `use python`</value>
+    <comment>invalid-import, why</comment>
+  </data>
   <data name="PythonDef" xml:space="preserve">
     <value>Race declares a function with `fn`, not `{word}`</value>
     <comment>invalid-function, what is wrong: word, the word written, such as def; name; parameters, none or some</comment>
@@ -354,20 +386,36 @@
     <value>{parameters, select, none {write `fn {name}()`} other {write `fn {name}(...)`, with a type for each parameter}}</value>
     <comment>invalid-function, what to write</comment>
   </data>
+  <data name="MethodWithoutFn" xml:space="preserve">
+    <value>Race declares a method with `fn`</value>
+    <comment>invalid-function, what is wrong: name, the name of the method</comment>
+  </data>
+  <data name="MethodWithoutFn_help" xml:space="preserve">
+    <value>write `fn` before `{name}`</value>
+    <comment>invalid-function, what to write</comment>
+  </data>
+  <data name="SelfParameter" xml:space="preserve">
+    <value>a method reaches `self` without declaring it</value>
+    <comment>invalid-function, what is wrong: no hole</comment>
+  </data>
+  <data name="SelfParameter_help" xml:space="preserve">
+    <value>remove `self` from the parameters</value>
+    <comment>invalid-function, what to write</comment>
+  </data>
   <data name="CodeOutsideFunction" xml:space="preserve">
     <value>this statement is outside any function</value>
-    <comment>code-outside-function, what is wrong: no hole</comment>
+    <comment>code-outside-function, what is wrong: where, file or type</comment>
   </data>
   <data name="CodeOutsideFunction_help" xml:space="preserve">
-    <value>move it into `fn main()`, which runs when the program starts</value>
+    <value>{where, select, type {move it into a method of this type} other {move it into `fn main()`, which runs when the program starts}}</value>
     <comment>code-outside-function, what to write</comment>
   </data>
   <data name="ExpectedDeclaration" xml:space="preserve">
     <value>expected a declaration, found {found}</value>
-    <comment>unexpected-token, what is wrong: found, the token or a phrase such as the end of the line</comment>
+    <comment>unexpected-token, what is wrong: found, the token or a phrase such as the end of the line; where, file or type</comment>
   </data>
   <data name="ExpectedDeclaration_note" xml:space="preserve">
-    <value>a file holds `use` lines, then declarations such as `fn main()`, `const LIMIT is 10` or `struct Point`</value>
+    <value>{where, select, type {a type holds fields, properties, methods and constructors} other {a file holds `use` lines, then declarations such as `fn main()`, `const LIMIT is 10` or `struct Point`}}</value>
     <comment>unexpected-token, why</comment>
   </data>
   <data name="WriteInit" xml:space="preserve">
@@ -438,6 +486,30 @@
     <value>`=` changes the value of a name declared with `mut`</value>
     <comment>invalid-declaration, why</comment>
   </data>
+  <data name="ShareWord" xml:space="preserve">
+    <value>Race shares a declaration with `public`, not `{word}`</value>
+    <comment>invalid-declaration, what is wrong: word, export or pub</comment>
+  </data>
+  <data name="ShareWord_help" xml:space="preserve">
+    <value>write `public` in place of `{word}`</value>
+    <comment>invalid-declaration, what to write</comment>
+  </data>
+  <data name="ImplBlock" xml:space="preserve">
+    <value>Race adds methods to a type with `extend`, not `impl`</value>
+    <comment>invalid-declaration, what is wrong: head, the type, then `implements` and the interface if any</comment>
+  </data>
+  <data name="ImplBlock_help" xml:space="preserve">
+    <value>write `extend {head}`</value>
+    <comment>invalid-declaration, what to write</comment>
+  </data>
+  <data name="FieldWord" xml:space="preserve">
+    <value>Race declares a field without `{word}`</value>
+    <comment>invalid-declaration, what is wrong: word, var, let or val</comment>
+  </data>
+  <data name="FieldWord_help" xml:space="preserve">
+    <value>remove `{word}`</value>
+    <comment>invalid-declaration, what to write</comment>
+  </data>
   <data name="FileVariable" xml:space="preserve">
     <value>Race has no variables at the top of a file</value>
     <comment>invalid-declaration, what is wrong: head, the name and its type; value, the value or ...</comment>
@@ -494,6 +566,26 @@
     <value>write `{value} as {type}`</value>
     <comment>invalid-call, what to write</comment>
   </data>
+  <data name="ParseText" xml:space="preserve">
+    <value>Race reads a number from text with `{type}.parse`</value>
+    <comment>invalid-call, what is wrong: type, int, float or decimal; value, the text as written or ...</comment>
+  </data>
+  <data name="ParseText_help" xml:space="preserve">
+    <value>write `{type}.parse({value})`</value>
+    <comment>invalid-call, what to write</comment>
+  </data>
+  <data name="ParseText_note" xml:space="preserve">
+    <value>reading can fail, so its result is `{type}?`</value>
+    <comment>invalid-call, why</comment>
+  </data>
+  <data name="TypeArguments" xml:space="preserve">
+    <value>Race writes type arguments in a type, not in a value</value>
+    <comment>invalid-call, what is wrong: no hole</comment>
+  </data>
+  <data name="TypeArguments_help" xml:space="preserve">
+    <value>declare the name with its type, as in `counts: Map&lt;text, int&gt; is '{}'`</value>
+    <comment>invalid-call, what to write</comment>
+  </data>
   <data name="ResultArrow" xml:space="preserve">
     <value>Race writes a result type after `:`, not `-&gt;`</value>
     <comment>invalid-function, what is wrong: type, the result type as written</comment>
@@ -528,6 +620,38 @@
   </data>
   <data name="LambdaKeyword_help" xml:space="preserve">
     <value>write `lambda {parameters} =&gt; {body}`</value>
+    <comment>invalid-lambda, what to write</comment>
+  </data>
+  <data name="LambdaParentheses" xml:space="preserve">
+    <value>a lambda takes its parameters without parentheses</value>
+    <comment>invalid-lambda, what is wrong: parameters, as written without parentheses; body, the value or ...</comment>
+  </data>
+  <data name="LambdaParentheses_help" xml:space="preserve">
+    <value>write `lambda {parameters} =&gt; {body}`</value>
+    <comment>invalid-lambda, what to write</comment>
+  </data>
+  <data name="LambdaWithoutParameter" xml:space="preserve">
+    <value>this lambda has no parameter</value>
+    <comment>invalid-lambda, what is wrong: no hole</comment>
+  </data>
+  <data name="LambdaWithoutParameter_note" xml:space="preserve">
+    <value>a lambda takes one parameter or more, before its `=&gt;`</value>
+    <comment>invalid-lambda, why</comment>
+  </data>
+  <data name="LambdaTrailingComma" xml:space="preserve">
+    <value>the parameters of a lambda end without a comma</value>
+    <comment>invalid-lambda, what is wrong: no hole</comment>
+  </data>
+  <data name="LambdaTrailingComma_help" xml:space="preserve">
+    <value>remove the `,`</value>
+    <comment>invalid-lambda, what to write</comment>
+  </data>
+  <data name="LambdaDefault" xml:space="preserve">
+    <value>a parameter of a lambda has no default value</value>
+    <comment>invalid-lambda, what is wrong: default, the default as written</comment>
+  </data>
+  <data name="LambdaDefault_help" xml:space="preserve">
+    <value>remove `{default}`</value>
     <comment>invalid-lambda, what to write</comment>
   </data>
   <data name="Throw" xml:space="preserve">
@@ -786,6 +910,14 @@
     <value>write `{keyword}` alone on its line and indent its block under it</value>
     <comment>invalid-member, what to write</comment>
   </data>
+  <data name="AccessorType" xml:space="preserve">
+    <value>`{keyword}` takes no type: its property has one</value>
+    <comment>invalid-member, what is wrong: keyword, get or set</comment>
+  </data>
+  <data name="AccessorType_help" xml:space="preserve">
+    <value>write `{keyword}`</value>
+    <comment>invalid-member, what to write</comment>
+  </data>
   <data name="GetWithoutBlock" xml:space="preserve">
     <value>this `get` has no block</value>
     <comment>invalid-member, what is wrong: no hole</comment>
@@ -800,10 +932,10 @@
   </data>
   <data name="SetWithoutGet" xml:space="preserve">
     <value>this property has a `set` but no `get`</value>
-    <comment>invalid-member, what is wrong: no hole</comment>
+    <comment>invalid-member, what is wrong: where, interface or type</comment>
   </data>
   <data name="SetWithoutGet_help" xml:space="preserve">
-    <value>add a `get` block, or write `private set` for a field</value>
+    <value>{where, select, interface {add a `get` block} other {add a `get` block, or write `private set` for a field}}</value>
     <comment>invalid-member, what to write</comment>
   </data>
   <data name="PhraseEndOfLine" xml:space="preserve">

@@ -1,4 +1,4 @@
-// expect: invalid-pattern:PatternNameFirst invalid-pattern:ExpectedArrow invalid-pattern:ExpectedArrow invalid-pattern:PatternCase invalid-pattern:ExpectedPattern
+// expect: invalid-pattern:PatternNameFirst invalid-pattern:PatternNameFirst invalid-pattern:ExpectedArrow invalid-pattern:PatternCase invalid-pattern:ExpectedPattern
 // An arm is a pattern, then `=>`: no `case`, and the name comes before its type.
 private fn area(shape: Shape): float
     return match shape

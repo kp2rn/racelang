@@ -80,6 +80,9 @@ public enum MessageId
     HashComment,
 
     /// <summary><c>unexpected-character</c></summary>
+    Attribute,
+
+    /// <summary><c>unexpected-character</c></summary>
     UnexpectedCharacter,
 
     /// <summary><c>unexpected-character</c></summary>
@@ -103,6 +106,9 @@ public enum MessageId
     /// <summary><c>unclosed-bracket</c></summary>
     UnclosedBracket,
 
+    /// <summary><c>unclosed-bracket</c></summary>
+    UnclosedBracketComment,
+
     /// <summary><c>invalid-inheritance</c></summary>
     Inheritance,
 
@@ -112,8 +118,17 @@ public enum MessageId
     /// <summary><c>invalid-import</c></summary>
     PythonFromImport,
 
+    /// <summary><c>invalid-import</c></summary>
+    OtherImport,
+
     /// <summary><c>invalid-function</c></summary>
     PythonDef,
+
+    /// <summary><c>invalid-function</c></summary>
+    MethodWithoutFn,
+
+    /// <summary><c>invalid-function</c></summary>
+    SelfParameter,
 
     /// <summary><c>code-outside-function</c></summary>
     CodeOutsideFunction,
@@ -146,6 +161,15 @@ public enum MessageId
     DeclareWithEquals,
 
     /// <summary><c>invalid-declaration</c></summary>
+    ShareWord,
+
+    /// <summary><c>invalid-declaration</c></summary>
+    ImplBlock,
+
+    /// <summary><c>invalid-declaration</c></summary>
+    FieldWord,
+
+    /// <summary><c>invalid-declaration</c></summary>
     FileVariable,
 
     /// <summary><c>invalid-if</c></summary>
@@ -162,6 +186,18 @@ public enum MessageId
 
     /// <summary><c>invalid-lambda</c></summary>
     LambdaKeyword,
+
+    /// <summary><c>invalid-lambda</c></summary>
+    LambdaParentheses,
+
+    /// <summary><c>invalid-lambda</c></summary>
+    LambdaWithoutParameter,
+
+    /// <summary><c>invalid-lambda</c></summary>
+    LambdaTrailingComma,
+
+    /// <summary><c>invalid-lambda</c></summary>
+    LambdaDefault,
 
     /// <summary><c>invalid-error-handling</c></summary>
     Throw,
@@ -180,6 +216,12 @@ public enum MessageId
 
     /// <summary><c>invalid-call</c>: value, type</summary>
     ConvertWithAs,
+
+    /// <summary><c>invalid-call</c></summary>
+    ParseText,
+
+    /// <summary><c>invalid-call</c></summary>
+    TypeArguments,
 
     /// <summary><c>invalid-function</c></summary>
     ResultArrow,
@@ -270,6 +312,9 @@ public enum MessageId
 
     /// <summary><c>invalid-member</c></summary>
     AccessorArrow,
+
+    /// <summary><c>invalid-member</c></summary>
+    AccessorType,
 
     /// <summary><c>invalid-member</c></summary>
     GetWithoutBlock,

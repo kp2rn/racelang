@@ -1,4 +1,4 @@
-// expect: invalid-member:SetWithoutValue invalid-member:AccessorArrow invalid-block:BracesBlock invalid-member:GetParentheses invalid-block:HeaderColon invalid-block:HeaderColon invalid-member:SetParameter invalid-member:SetParameter unexpected-token:LineShouldEnd invalid-member:AccessorArrow invalid-member:GetWithoutBlock
+// expect: invalid-member:SetWithoutValue invalid-member:AccessorArrow invalid-block:BracesBlock invalid-member:GetParentheses invalid-block:HeaderColon invalid-block:HeaderColon invalid-member:SetParameter invalid-member:SetParameter invalid-member:AccessorType invalid-member:AccessorArrow invalid-member:GetWithoutBlock
 // The habits of C# and Python in `get` and `set`: one error each, and the properties are still read.
 public class Habits
     public a: int

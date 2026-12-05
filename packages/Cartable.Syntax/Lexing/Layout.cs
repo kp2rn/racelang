@@ -12,7 +12,8 @@ namespace Cartable.Syntax;
 /// </summary>
 internal static class Layout
 {
-    readonly record struct OpenBracket(GreenToken Token, int Position, int Line, int LineIndentation);
+    // Commented: a `//` comment after it took a closer into its text, as `7 // 2)` does.
+    readonly record struct OpenBracket(GreenToken Token, int Position, int Line, int LineIndentation, bool Commented = false);
 
     // The block of a lambda inside brackets. Its lines are deeper than Base; the rest is what was open around it: the
     // brackets, the levels of indentation and the logical line that goes on after the block.
@@ -173,6 +174,8 @@ internal static class Layout
                 brackets.RemoveAt(brackets.Count - 1);
             else if (token is { Kind: StringEndToken, Text: "" })
                 brokenTextLine = line;
+            if (brackets is [.., var innermost] && token.TrailingTrivia.Any(SwallowsCloser))
+                brackets[^1] = innermost with { Commented = true };
         }
         return (output.ToImmutable(), diagnostics.ToImmutable());
 
@@ -237,7 +240,9 @@ internal static class Layout
             diagnostics.Add(
                 new Diagnostic(
                     DiagnosticCatalog.UnclosedBracket,
-                    MessageId.UnclosedBracket,
+                    brackets.Skip(first).Any(open => open.Commented)
+                        ? MessageId.UnclosedBracketComment
+                        : MessageId.UnclosedBracket,
                     [("open", brackets[first].Token.Text), ("close", close)],
                     new TextSpan(brackets[first].Position, 1),
                     closedAt
@@ -265,6 +270,10 @@ internal static class Layout
         token.LeadingTrivia is [.., { Kind: WhitespaceTrivia } whitespace] ? whitespace.Text : "";
 
     static bool IsCloser(SyntaxKind kind) => kind is CloseParenToken or CloseBracketToken or CloseBraceToken;
+
+    // A `//` comment whose text holds a closer: the closer was meant as code.
+    static bool SwallowsCloser(GreenTrivia trivia) =>
+        trivia.Kind == CommentTrivia && trivia.Text.AsSpan().IndexOfAny(")]}") >= 0;
 
     // A comma on the line, outside brackets that open on it: the line is an element of the bracket around it.
     static bool HasComma(ImmutableArray<GreenToken> tokens, int i)

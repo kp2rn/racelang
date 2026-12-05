@@ -1,12 +1,20 @@
-erreur[unexpected-token] : il faut un nom ici, pas `=>`
- --> 35-lambda-parameters.race:4:34  3011
+erreur[invalid-lambda] : cette lambda n'a pas de paramètre
+ --> 35-lambda-parameters.race:4:35  3016
   |
 4 |     print([1, 2, 3] |> map(lambda => 1))
-  |                                  ^
-  = note : la même erreur à la ligne 5
+  |                                   ^^
+  = note : une lambda prend un paramètre ou plus, avant son `=>`
 
-erreur[unexpected-token] : il faut `=>` ici, pas `is`
- --> 35-lambda-parameters.race:6:37  3011
+erreur[invalid-lambda] : les paramètres d'une lambda se terminent sans virgule
+ --> 35-lambda-parameters.race:5:36  3016
+  |
+5 |     print([1, 2, 3] |> map(lambda x, => x))
+  |                                    ^
+  = aide : supprimez la `,`
+
+erreur[invalid-lambda] : un paramètre de lambda n'a pas de valeur par défaut
+ --> 35-lambda-parameters.race:6:37  3016
   |
 6 |     print([1, 2, 3] |> map(lambda x is 1 => x))
   |                                     ^^
+  = aide : supprimez `is 1`
