@@ -266,8 +266,9 @@ public sealed partial class Formatter
         // A list on one line may break at its bracket and at its commas, which a text over several lines can put on
         // another line than the bracket.
         var point = !multiLine && list is not null && breaks?.Points.ContainsKey(list) == true;
+        var opening = tokenStart;
         if (point)
-            candidates.Add((tokenStart, list!));
+            candidates.Add((opening, list!));
         var bracketBase = brackets.Peek().Base;
         for (var i = 0; i < children.Count; i++)
         {
@@ -300,6 +301,8 @@ public sealed partial class Formatter
         if (multiLine)
             BreakLine(bracketBase);
         WriteToken(close, Role.Close);
+        if (point)
+            listSpans[list!] = (opening, tokenStart);
     }
 
     // Declarations at the top of a file or in a type (spec 3.5): one blank line between them, none between two

@@ -60,6 +60,16 @@ public sealed class ScalingTests
             return () => Formatter.Format(tree);
         });
 
+    // A line of calls side by side, far wider than the limit: a round of the line width breaks them all, not one each.
+    [Fact]
+    public void Formatting_a_long_line_of_calls_is_linear() => AssertLinear(2_000, calls =>
+        {
+            var tree = SyntaxTree.Parse(
+                $"private fn main()\n    x is f(1){string.Concat(Enumerable.Repeat(" + f(1)", calls))}\n"
+            );
+            return () => Formatter.Format(tree);
+        });
+
     [Fact]
     public void Formatting_a_long_run_of_doc_tags_is_linear() => AssertLinear(2_500, tags =>
         {
