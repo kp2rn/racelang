@@ -6,7 +6,8 @@ namespace Cartable.Benchmarks;
 
 /// <summary>
 /// The published Native AOT binary, run as a process: its start, its run and its exit, which a user feels on every
-/// call. It is the binary that <c>just publish</c> leaves in artifacts/: publish it again after a change.
+/// call. It is the binary that <c>just publish</c> leaves in artifacts/: publish it again after a change. The bytes
+/// allocated are those of this process, which starts the binary, not the binary's.
 /// </summary>
 public class StartupBenchmarks
 {

@@ -6,7 +6,7 @@ namespace Cartable.Benchmarks;
 
 /// <summary>
 /// The message of one diagnostic, which every diagnostic pays: its template found in the resources of the language,
-/// then written with its values by ICU MessageFormat. The diagnostic is a common one, `expected-token`, whose value
+/// then written with its values by ICU MessageFormat. The diagnostic is a common one, <c>expected-token</c>, whose value
 /// "the end of the line" is a phrase that the language translates too.
 /// </summary>
 public class MessagesBenchmarks
