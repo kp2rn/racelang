@@ -24,7 +24,7 @@ internal static class DiagnosticView
         console.WriteLine();
     }
 
-    static Style StyleOf(DiagnosticStyle style) =>
+    internal static Style StyleOf(DiagnosticStyle style) =>
         style switch
         {
             DiagnosticStyle.Error => Theme.Error,

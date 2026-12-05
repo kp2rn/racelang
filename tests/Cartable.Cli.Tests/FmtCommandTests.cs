@@ -175,6 +175,7 @@ public sealed class FmtCommandTests : CartableRunner
         Write("main.race", string.Concat(Enumerable.Repeat("private const X is 1;\n", 25)));
         var same = Cartable("fmt", file).Error;
         Assert.Equal(1, same.Split("error[unexpected-character]").Length - 1);
+        Assert.DoesNotContain("are not shown", same);
         Assert.Contains("= note: the same error on 24 other lines: 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, ...\n", same);
     }
 
