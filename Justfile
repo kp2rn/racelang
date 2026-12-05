@@ -127,3 +127,8 @@ bench-cartable filter="*" *args:
 [doc("Publish cartable with Native AOT for a platform into artifacts/, as a release does: just publish linux-x64")]
 publish rid:
     dotnet publish apps/Cartable.Cli --configuration Release --runtime {{ rid }} --output artifacts/{{ rid }}
+
+[group("bench")]
+[doc("Measure the workloads of benchmarks/programs in every version and print the tables, in the dev container: just bench --only nbody")]
+bench *args:
+    uv run --quiet eng/bench.py {{ args }}
