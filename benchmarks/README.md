@@ -58,6 +58,23 @@ needs the C++ tools that `just publish` needs ([AGENTS.md](../AGENTS.md#traps)).
 path of more than 260 characters, and the copy lies deep in `bin/`: from a clone at a long path, give it a drive of
 its own, `subst W: <clone>`, and run from `W:\`.
 
+## Comparing two versions
+
+Keep a run of the code before the change in a folder of `artifacts/`, run the code after it, and compare the JSON
+results of both with `eng/compare-benchmarks.py`:
+
+```sh
+just bench-cartable '*Lexer*' --artifacts artifacts/bench-base   # before the change
+just bench-cartable '*Lexer*'                                    # after it, into artifacts/bench-cartable
+uv run eng/compare-benchmarks.py artifacts/bench-base artifacts/bench-cartable
+```
+
+The script prints a Markdown table of the benchmarks that ran in both with the same options: each mean time, their
+ratio, and whether the new one is faster, slower or the same, then the bytes allocated and their ratio. A time is
+faster or slower only when the confidence intervals of the two means do not overlap and the means differ by more than
+the noise between two runs of the same code (`NOISE` in the script). Run both on the same machine, plugged in, with
+nothing else running: allocation is exact, time is not.
+
 ## Reading the tables
 
 BenchmarkDotNet explains its columns under each table; three are added:

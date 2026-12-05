@@ -38,7 +38,7 @@ format-check:
 [doc("Lint the scripts of eng/ (ruff, mypy), the spelling (typos), the Markdown (rumdl) and the workflows (actionlint, zizmor).")]
 lint:
     {{ tool }} ruff check eng
-    {{ tool }} mypy --config-file eng/pyproject.toml eng/commit-message.py eng/smoke.py
+    {{ tool }} mypy --config-file eng/pyproject.toml eng/commit-message.py eng/smoke.py eng/compare-benchmarks.py
     {{ tool }} typos
     {{ tool }} rumdl check .
     {{ tool }} actionlint
@@ -69,6 +69,7 @@ test-examples:
 test-scripts:
     uv run --quiet eng/commit-message.py --test
     uv run --quiet eng/smoke.py --test
+    uv run --quiet eng/compare-benchmarks.py --test
 
 [group("checks")]
 [doc("The .NET tests with code coverage, as Cobertura files in TestResults/: the paths no test reaches.")]
