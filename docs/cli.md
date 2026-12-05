@@ -25,14 +25,14 @@ For people who run `cartable`: its commands, its options, the language of its me
 `cartable fmt` takes its settings from the `.editorconfig` files of each `.race` file, as every editor that follows
 [EditorConfig](https://editorconfig.org) does: the file of its folder and of each folder above it, up to one with
 `root = true`, a closer file and a later section winning. Keys and values are read in any case, `unset` gives a key
-its default back, and the keys that are not below belong to other tools.
+its default back, and the keys that are not below belong to other tools, but for those that start with `cartable_`.
 
 | Key | Default | What it sets |
 |-----|---------|--------------|
 | `indent_size` | `4` | The spaces of a level of indentation, from 1 to 16. |
 | `max_line_length` | `128` | The widest line, in columns on screen, or `off`. A wider line is broken at its lists and chains ([spec 3.5](spec/race-v0.md#35-canonical-form)); what no rule breaks, such as a long text or comment, stays. |
 | `cartable_max_parameters` | `7` | The most parameters of a function or an `init`, or `off`. |
-| `cartable_max_nesting` | `5` | The most blocks nested inside a function, or `off`: the block of an `if`, `else`, `for`, `while`, `parallel`, `lock`, lambda or `match` arm, and the arms of a `match`, count one level each. |
+| `cartable_max_nesting` | `5` | The most levels of indentation inside a function, or `off`: the block of an `if`, `else`, `for`, `while`, `parallel`, `lock`, lambda or `match` arm is one level, and so are the arms of a `match`. |
 
 `cartable fmt` does not report yet what goes over a limit: a line that stays too wide, a function with too many
 parameters, a block nested too deep.
@@ -41,9 +41,10 @@ A Race file is indented with spaces, ends its lines with LF, is UTF-8, and ends 
 the end of a line. `indent_style`, `end_of_line`, `charset`, `insert_final_newline` and `trim_trailing_whitespace`
 may only say so: `space`, `lf`, `utf-8`, `true` and `true`, as another value would have the editor and `cartable fmt`
 undo each other. For such a value, or one that a key of the table does not take, `cartable fmt` leaves the `.race`
-files that it governs unchanged, says where the value is and what to write, and fails; so it does for a line of an
-`.editorconfig` that is no section, pair or comment, and for an `.editorconfig` that cannot be read. A project whose
-other files differ gives Race a section of its own:
+files that it governs unchanged, says where the value is and what to write, and fails; so it does for a key that
+starts with `cartable_` and that it does not read, a typo most likely, for a line of an `.editorconfig` that is no
+section, pair or comment, and for an `.editorconfig` that cannot be read. A project whose other files differ gives
+Race a section of its own at the end of the file, as a later section wins:
 
 ```ini
 [*.race]

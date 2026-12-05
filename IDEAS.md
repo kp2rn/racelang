@@ -9,6 +9,7 @@ it would fit.
 | `cartable fmt` parses the text it writes again, to check that it reads as its source: about half the time of formatting a file that changes. Make the check cheaper if that time matters | any time |
 | Lexing and parsing are bound by their allocations (the lexer copies the text of each number, for one): allocate less if they must be faster | any time |
 | A glob of `.editorconfig` that is more than a name or an end of name becomes a regular expression at run time, which brings the regex engines of .NET into `cartable`: about 0.6 MB of its 5.7 MB. A matcher of globs of its own would not | any time |
+| A glob of `.editorconfig` matches the path as typed, in its case, as in the C core of EditorConfig: on Windows and macOS, `cartable fmt --check SRC` reads the folder `src` but not a section `[src/a.race]` for its files. Match folders in the case of the system | any time |
 | `cartable` prints a path as it is, control characters such as ESC included: show them as a diagnostic shows its source line | any time |
 | The excerpt of a long line in a diagnostic is measured in UTF-16 code units, not in columns on screen, and may start or end inside a grapheme (a letter and its accent, an emoji sequence) | any time |
 | `nesting-too-deep` names the depth limit even when a small stack ended the nesting sooner, as on a thread smaller than the main one | any time |
