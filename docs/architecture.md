@@ -57,7 +57,7 @@ Three properties hold at every step:
 | `Lexing/` | `Lexer` (partial by topic: numbers, text, punctuation) and `Layout` |
 | `Parsing/` | `Parser`, partial by area of the grammar: declarations, types, statements, expressions, patterns, lists |
 | `Tree/` | `SyntaxKind`, `SyntaxFacts`, the red tree (`SyntaxNode`, `SyntaxToken`, lists) and `Green/`, the green tree |
-| `Formatting/` | `Formatter`, partial: nodes, tokens and trivia, spacing roles, RaceDoc tag alignment |
+| `Formatting/` | `Formatter`, partial: nodes, tokens and trivia, spacing roles, RaceDoc tag alignment, the line width and the limits; `FormatOptions`, what a project sets, and the `StyleFinding` of each limit that a text goes over |
 | `Documentation/` | `DocComment` and its parts, and the reader that fills them from comment trivia |
 
 `SyntaxTree.Parse(text)` is the entry point: it runs the pipeline and returns the root and the diagnostics in source
@@ -76,7 +76,8 @@ debug builds assert that every child has the kind the schema gives it.
 | `CartableApp.cs` | The command tree (System.CommandLine), usage errors and internal errors |
 | `ExitCode.cs` | The codes shared by every command: 0 success, 1 a problem found, 2 a wrong command line, 101 a bug ([cli.md](cli.md)) |
 | `Commands/<Name>/` | One folder per command, `Fmt/` and `Explain/`: its command line, the code that runs it, and its report |
-| `Files/` | Finding the `.race` files that paths name, and showing a path |
+| `Files/` | Finding the `.race` files that paths name, reading a text file, and showing a path |
+| `Settings/` | The `FormatOptions` of each file, from its `.editorconfig` files ([cli.md](cli.md#settings)): their lookup, their globs, and what cannot apply |
 | `Output/` | The terminal (Spectre.Console), the theme, and the views shared by commands: diagnostics, help, version |
 | `Localization/` | `UiText`, the keys of the texts of the command line, and `Ui`, which writes them in the current language |
 | `Resources/` | `Strings.resx` in English and `Strings.fr.resx` in French |

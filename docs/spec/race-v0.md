@@ -238,7 +238,8 @@ per open level.
 The parser reports an `INDENT` after a line that is not a block header ("unexpected indentation"), and a missing
 `INDENT` after a header ("expected an indented block").
 
-The lexer accepts any consistent width. The canonical width is 4 spaces, produced by `cartable fmt` (P1).
+The lexer accepts any consistent width. The canonical width is 4 spaces, or the `indent_size` of the project, produced
+by `cartable fmt` (P1).
 
 Example token stream:
 
@@ -286,7 +287,8 @@ f(lambda x =>            IDENT ( LAMBDA IDENT => NEWLINE
 
 ### 3.5 Canonical form
 
-`cartable fmt` (P1) produces exactly one layout, and the golden examples already follow it:
+`cartable fmt` (P1) produces exactly one layout, and the golden examples already follow it. A project changes only the
+spaces of a level and the width of a line, in its `.editorconfig` ([cli.md](../cli.md#settings)):
 
 - 4 spaces per level, no tabs, no trailing spaces, one final line break, never two blank lines in a row.
 - Order at the top of a file: `module` line, `//!` module doc, `use` lines, then items. One blank line between these
@@ -297,8 +299,16 @@ f(lambda x =>            IDENT ( LAMBDA IDENT => NEWLINE
   and a `match`, single blank lines are kept, except at the start of a block.
 - Line breaks inside brackets and before a chain line (`.`, `|>`, `||>`, `|*>`) are the author's, and kept. A line
   inside a bracket is indented one level deeper than the line of the bracket, and its closing bracket goes back to
-  that level; a chain line is indented one level deeper than its expression. Comments keep their line, and a comment
-  at the end of a line keeps the spaces before it.
+  that level; a chain line is indented one level deeper than its expression. Comments keep their line, a comment as
+  deep as a block that ends below it stays in that block, and a comment at the end of a line keeps the spaces before
+  it.
+- A line is at most 128 columns wide on screen. A wider line is broken as its author could have broken it: at its
+  outermost list in brackets, which then has one element per line, or at its outermost chain, a pipeline or a chain
+  of two calls or more, which then has one step per line, before each pipe or each `.` of a call; the first of two
+  side by side; then inside them, while the line is still too wide. Nothing breaks past the limit, inside a text, nor
+  at a chain in the header of a block outside its brackets, whose last step would stand where the block starts. A
+  comment at the end of a line never makes its code break. What no rule breaks, such as a text, a comment or a
+  condition without brackets, stays.
 - A lambda's block is indented one level deeper than the line of its `=>`. When the block is the last
   element, the closing bracket starts the next line, at the indentation of the line that opened it; when another
   element follows, a comma starts the next line, at that of the `=>`. Alone,
@@ -307,7 +317,8 @@ f(lambda x =>            IDENT ( LAMBDA IDENT => NEWLINE
   `lazy`, `shared`, `atomic`.
 - One space around binary operators, pipes, `=`, `is` and `=>`; none inside brackets; `name: Type` with no
   space before `:`; no spaces around `.`, nor around `:` in slices.
-- A multi-line bracketed list has one element per line and a trailing comma.
+- A multi-line bracketed list has one element per line and a trailing comma, which goes before a comment that ends the
+  line of the last element.
 - A multi-line text is kept as written, and so is a hole in it that spans lines, whose lines belong to the text; their
   line breaks are LF, as everywhere.
 
