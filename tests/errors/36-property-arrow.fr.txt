@@ -3,4 +3,4 @@ erreur[invalid-declaration] : un champ prend sa valeur avec `is`, pas `=>`
   |
 6 |     public total: int => price * quantity
   |                       ^^
-  = aide : écrivez `total: int is price * quantity`
+  = aide : écrivez `public total: int is price * quantity`

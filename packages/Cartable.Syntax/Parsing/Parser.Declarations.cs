@@ -174,25 +174,28 @@ internal sealed partial class Parser
         switch (CurrentKind)
         {
             case ConstKeyword:
-                return GreenFactory.ConstDeclaration(
-                    list,
-                    Eat(),
-                    ExpectName(),
-                    ParseTypeAnnotationIfAny(),
-                    ExpectIs(),
-                    ParseExpression(),
-                    ExpectNewLine()
-                );
+            {
+                var (keyword, name, type) = (Eat(), ExpectName(), ParseTypeAnnotationIfAny());
+                var isKeyword = ExpectIs(out var reported);
+                var errors = diagnostics.Count;
+                var value = ParseExpression();
+                FillDeclaration(reported, $"{Words(list)}const {name.Text}{(type is null ? "" : Text(type))}", value, errors);
+                return GreenFactory.ConstDeclaration(list, keyword, name, type, isKeyword, value, ExpectNewLine());
+            }
             case TypeKeyword:
-                return GreenFactory.TypeAliasDeclaration(
-                    list,
-                    Eat(),
-                    ExpectName(),
-                    ParseGenericParameters(),
-                    ExpectIs(),
-                    ParseType(),
-                    ExpectNewLine()
+            {
+                var (keyword, name, generics) = (Eat(), ExpectName(), ParseGenericParameters());
+                var isKeyword = ExpectIs(out var reported);
+                var errors = diagnostics.Count;
+                var aliased = ParseType();
+                FillDeclaration(
+                    reported,
+                    $"{Words(list)}type {name.Text}{(generics is null ? "" : Text(generics))}",
+                    aliased,
+                    errors
                 );
+                return GreenFactory.TypeAliasDeclaration(list, keyword, name, generics, isKeyword, aliased, ExpectNewLine());
+            }
             case FnKeyword:
                 return ParseFunction(list, modifiers.Any(modifier => modifier.Kind == AbstractKeyword));
             case StructKeyword or RecordKeyword or ClassKeyword or EnumKeyword or InterfaceKeyword:
@@ -433,8 +436,9 @@ internal sealed partial class Parser
             return null;
         var arrow = CurrentSpan;
         Skip();
+        var errors = diagnostics.Count;
         var type = parseType();
-        Report(DiagnosticCatalog.InvalidFunction, arrow, MessageId.ResultArrow, ("type", Text(type)));
+        Report(DiagnosticCatalog.InvalidFunction, arrow, MessageId.ResultArrow, ("type", Quoted(type, errors)));
         return GreenFactory.ReturnClause(Missing(ColonToken), type);
     }
 
@@ -444,29 +448,23 @@ internal sealed partial class Parser
     {
         var name = ExpectName();
         var type = GreenFactory.TypeAnnotation(Eat(), ParseType());
+        var head = Words(modifiers) + name.Text + Text(type);
+        if (CurrentKind is not (IsKeyword or EqualsToken or FatArrowToken))
+            return FinishField(modifiers, name, type, null, ExpectNewLine());
+        int reported;
+        GreenToken isKeyword;
         if (CurrentKind == FatArrowToken)
         {
             // The old `total: int => e` is read as `is`, so that the value is still read, then reported once, with it.
-            var arrow = CurrentSpan;
+            reported = ReportFirst(DiagnosticCatalog.InvalidDeclaration, CurrentSpan, MessageId.PropertyArrow);
             Skip();
-            var (value, newLine) = ParseValue();
-            Report(
-                DiagnosticCatalog.InvalidDeclaration,
-                arrow,
-                MessageId.PropertyArrow,
-                ("head", name.Text + Text(type)),
-                ("value", Shown(value))
-            );
-            return FinishField(modifiers, name, type, GreenFactory.DefaultValueClause(Missing(IsKeyword), value), newLine);
+            isKeyword = Missing(IsKeyword);
         }
-        if (CurrentKind is IsKeyword or EqualsToken)
-            return ParseFieldValue(modifiers, name, type, ExpectIs());
-        return FinishField(modifiers, name, type, null, ExpectNewLine());
-    }
-
-    GreenNode ParseFieldValue(GreenNode? modifiers, GreenToken name, GreenNode type, GreenToken isKeyword)
-    {
+        else
+            isKeyword = ExpectIs(out reported);
+        var errors = diagnostics.Count;
         var (value, newLine) = ParseValue();
+        FillDeclaration(reported, head, value, errors);
         return FinishField(modifiers, name, type, GreenFactory.DefaultValueClause(isKeyword, value), newLine);
     }
 
@@ -626,11 +624,23 @@ internal sealed partial class Parser
             Expect(CloseParenToken)
         );
 
-    GreenNode ParseParameter() => GreenFactory.Parameter(ExpectName(), ParseTypeAnnotationIfAny(), ParseDefaultValue());
+    GreenNode ParseParameter()
+    {
+        var (name, type) = (ExpectName(), ParseTypeAnnotationIfAny());
+        return GreenFactory.Parameter(name, type, ParseDefaultValue(name.Text + (type is null ? "" : Text(type))));
+    }
 
-    // `is 1`, the default value of a parameter or a field, if any.
-    GreenNode? ParseDefaultValue() =>
-        CurrentKind is IsKeyword or EqualsToken ? GreenFactory.DefaultValueClause(ExpectIs(), ParseExpression()) : null;
+    // `is 1`, the default value of a parameter, if any.
+    GreenNode? ParseDefaultValue(string head)
+    {
+        if (CurrentKind is not (IsKeyword or EqualsToken))
+            return null;
+        var isKeyword = ExpectIs(out var reported);
+        var errors = diagnostics.Count;
+        var value = ParseExpression();
+        FillDeclaration(reported, head, value, errors);
+        return GreenFactory.DefaultValueClause(isKeyword, value);
+    }
 
     GreenNode? ParseTypeAnnotationIfAny() => CurrentKind == ColonToken ? GreenFactory.TypeAnnotation(Eat(), ParseType()) : null;
 }

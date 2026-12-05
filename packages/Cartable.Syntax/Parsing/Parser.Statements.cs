@@ -121,11 +121,16 @@ internal sealed partial class Parser
         var modifier = CurrentKind is MutKeyword or SharedKeyword or AtomicKeyword && Peek(1) != IsKeyword ? Eat() : null;
         var errors = diagnostics.Count;
         var binding = ParseDeclaredNames();
-        // The habit is the one error, whatever the name: `let base = 3`.
+        // The habit is the one error, whatever the name: `let base = 3`. A name Race refuses is not quoted.
+        var badName = diagnostics.Count > errors;
         if (habit)
             diagnostics.RemoveRange(errors, diagnostics.Count - errors);
+        errors = diagnostics.Count;
         var type = ParseTypeAnnotationIfAny();
-        var head = (modifier is null ? "" : modifier.Text + " ") + Text(binding) + (type is null ? "" : Text(type));
+        var head =
+            badName || diagnostics.Count > errors || type is not null && LacksToken(type)
+                ? "..."
+                : (modifier is null ? "" : modifier.Text + " ") + Text(binding) + (type is null ? "" : Text(type));
 
         GreenToken isKeyword;
         TextSpan? equals = null;
@@ -139,6 +144,7 @@ internal sealed partial class Parser
         }
         else
             isKeyword = Expect(IsKeyword);
+        errors = diagnostics.Count;
         var (value, newLine) = ParseValue();
         if (habit)
             Report(
@@ -147,7 +153,7 @@ internal sealed partial class Parser
                 MessageId.LetOrVar,
                 ("word", habitWord),
                 ("head", head),
-                ("value", Shown(value)),
+                ("value", Quoted(value, errors)),
                 MessageArgument.Key("mut", modifier?.Kind == MutKeyword ? "yes" : "no")
             );
         else if (equals is { } span)
@@ -156,7 +162,7 @@ internal sealed partial class Parser
                 span,
                 MessageId.DeclareWithEquals,
                 ("head", head),
-                ("value", Shown(value))
+                ("value", Quoted(value, errors))
             );
         return GreenFactory.VariableStatement(modifier, binding, type, isKeyword, value, newLine);
     }

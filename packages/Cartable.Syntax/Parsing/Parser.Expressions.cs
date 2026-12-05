@@ -38,13 +38,11 @@ internal sealed partial class Parser
         Skip();
         if (Current is { Kind: IdentifierToken, Text: "new" } && Peek(1) == IdentifierToken)
             Skip();
+        var errors = diagnostics.Count;
         var error = ParseExpression();
+        var shown = Quoted(error, errors);
         if (Current is { Kind: IdentifierToken, Text: "from" })
             SkipCause();
-        var shown = Text(error);
-        // An error on several lines is not repeated in the message.
-        if (shown.Contains('\n'))
-            shown = "...";
         Report(DiagnosticCatalog.InvalidErrorHandling, span, MessageId.Throw, ("word", word), ("error", shown));
         return GreenFactory.FailExpression(Missing(FailKeyword), error);
     }
@@ -67,6 +65,7 @@ internal sealed partial class Parser
     // an expression is always a conditional, since a statement `if` starts its line.
     GreenNode ParseConditional()
     {
+        var errors = diagnostics.Count;
         var whenTrue = ParseOr();
         if (CurrentKind != IfKeyword)
             return whenTrue;
@@ -76,13 +75,16 @@ internal sealed partial class Parser
         elseEndsExpression = true;
         var condition = ParseOr();
         elseEndsExpression = outer;
-        var elseKeyword = Expect(
-            ElseKeyword,
-            DiagnosticCatalog.InvalidIf,
-            MessageId.ConditionalWithoutElse,
-            ("value", Shown(whenTrue)),
-            ("condition", Shown(condition))
-        );
+        var elseKeyword =
+            CurrentKind == ElseKeyword
+                ? Eat()
+                : Expect(
+                    ElseKeyword,
+                    DiagnosticCatalog.InvalidIf,
+                    MessageId.ConditionalWithoutElse,
+                    ("value", Quoted(whenTrue, errors)),
+                    ("condition", Quoted(condition, errors))
+                );
         // Without its `else`, the conditional has no second value either: nothing more to report.
         var whenFalse = elseKeyword.Text.Length > 0 ? ParseExpression() : GreenFactory.NameExpression(Missing(IdentifierToken));
         return GreenFactory.ConditionalExpression(whenTrue, ifKeyword, condition, elseKeyword, whenFalse);
@@ -140,6 +142,7 @@ internal sealed partial class Parser
     // any other second comparison is one error, however long the rest, and the tree stays whole.
     GreenNode ParseComparison()
     {
+        var errors = diagnostics.Count;
         var left = ParseFallback();
         if (CurrentKind == IsKeyword)
             return GreenFactory.IsExpression(left, Eat(), Accept(NotKeyword), ParsePattern());
@@ -163,14 +166,14 @@ internal sealed partial class Parser
                     DiagnosticCatalog.InvalidOperator,
                     span,
                     MessageId.ComparisonChainDirection,
-                    ("chain", Text(left)),
+                    ("chain", Quoted(left, errors, whole: true)),
                     ("middle", middle),
                     ("next", not is null ? op.Text : $"not {op.Text}"),
-                    ("right", Text(right))
+                    ("right", Quoted(right, errors, whole: true))
                 );
             }
             previous = op.Kind;
-            middle = Text(right);
+            middle = Quoted(right, errors, whole: true);
             left = GreenFactory.BinaryExpression(left, not, op, right);
         }
         return left;
@@ -327,8 +330,9 @@ internal sealed partial class Parser
             switch (CurrentKind)
             {
                 case OpenParenToken:
+                    var errors = diagnostics.Count;
                     var arguments = ParseArgumentList();
-                    ReportConversionCall(expression, arguments, start);
+                    ReportConversionCall(expression, arguments, start, errors);
                     expression = GreenFactory.CallExpression(expression, arguments);
                     break;
                 case OpenBracketToken:
@@ -385,7 +389,7 @@ internal sealed partial class Parser
 
     // A Python habit: `float(n)`. Race converts with `as`: `n as float`. A trailing comma, as `cartable fmt`
     // writes over several lines, changes nothing.
-    void ReportConversionCall(GreenNode callee, GreenNode arguments, int start)
+    void ReportConversionCall(GreenNode callee, GreenNode arguments, int start, int errors)
     {
         if (
             callee.Kind != NameExpression
@@ -397,15 +401,18 @@ internal sealed partial class Parser
             || argument.GetSlot(ArgumentSyntax.ValueSlot) is not GreenNode value
         )
             return;
-        var shown = value.Kind
-            is NameExpression
-                or LiteralExpression
-                or CallExpression
-                or MemberAccessExpression
-                or IndexExpression
-                or ParenthesizedExpression
-            ? Text(value)
-            : $"({Text(value)})";
+        var quoted = Quoted(value, errors, whole: true);
+        var shown =
+            quoted == "..."
+            || value.Kind
+                is NameExpression
+                    or LiteralExpression
+                    or CallExpression
+                    or MemberAccessExpression
+                    or IndexExpression
+                    or ParenthesizedExpression
+                ? quoted
+                : $"({quoted})";
         Report(
             DiagnosticCatalog.InvalidCall,
             new TextSpan(start, PreviousEnd() - start),
@@ -432,13 +439,14 @@ internal sealed partial class Parser
         // A Python habit: `height=3.0`, reported with its value once it is read.
         var equals = CurrentSpan;
         Skip();
+        var errors = diagnostics.Count;
         var value = ParseExpression();
         Report(
             DiagnosticCatalog.InvalidCall,
             equals,
             MessageId.NamedArgumentEquals,
             ("name", name.Text),
-            ("value", Shown(value))
+            ("value", Quoted(value, errors))
         );
         return GreenFactory.Argument(name, Missing(ColonToken), value);
     }
@@ -557,8 +565,9 @@ internal sealed partial class Parser
             );
             var parameter = GreenFactory.Parameter(ExpectName(), null, null);
             Skip();
+            var errors = diagnostics.Count;
             var body = ParseExpression();
-            Fill(reported, ("parameter", name), ("body", Shown(body)));
+            Fill(reported, ("parameter", name), ("body", Quoted(body, errors)));
             return GreenFactory.LambdaExpression(keyword, List([parameter])!, Missing(FatArrowToken), body, null);
         }
         // `lambda (a, b) => e`: the parentheses are reported once, then skipped.
@@ -574,12 +583,13 @@ internal sealed partial class Parser
     {
         var parenthesized = CurrentKind == OpenParenToken;
         var reported = ReportFirst(DiagnosticCatalog.InvalidLambda, CurrentSpan, MessageId.LambdaKeyword);
+        var errors = diagnostics.Count;
         var parameters = ParseLambdaParameters(parenthesized);
         var lambda = ParseLambdaBody(Missing(LambdaKeyword), parameters);
         Fill(
             reported,
-            ("parameters", Text(parameters)),
-            ("body", lambda.GetSlot(LambdaExpressionSyntax.BodySlot) is GreenNode body ? Shown(body) : "...")
+            ("parameters", Quoted(parameters, errors)),
+            ("body", lambda.GetSlot(LambdaExpressionSyntax.BodySlot) is GreenNode body ? Quoted(body, errors) : "...")
         );
         return lambda;
     }
