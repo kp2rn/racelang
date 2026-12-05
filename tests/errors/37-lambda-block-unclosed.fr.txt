@@ -5,5 +5,5 @@ erreur[unclosed-bracket] : ce `(` n'est jamais fermé
   |                            ^
 ...
 6 |     print(totals)
-  |     ----- il manque `)` avant ceci
+  |     ----- il manque `)` avant cet endroit
   = aide : ajoutez `)` là où l'expression se termine

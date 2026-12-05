@@ -13,12 +13,12 @@ erreur[invalid-member] : `get` prend un bloc indenté, pas `=>`
    = aide : écrivez `get` seul sur sa ligne et indentez son bloc dessous
    = note : la même erreur à la ligne 47
 
-erreur[invalid-block] : Race marque les blocs par l'indentation, pas par des accolades
+erreur[invalid-block] : Race délimite les blocs par l'indentation, pas par des accolades
   --> 46-accessor-mistakes.race:14:13  3008
    |
 14 |         get { return 1 }
    |             ^
-   = aide : supprimez les accolades et indentez de 4 espaces les lignes du bloc
+   = aide : supprimez les accolades et indentez les lignes du bloc sous son en-tête
 
 erreur[invalid-member] : `get` n'a pas de parenthèses
   --> 46-accessor-mistakes.race:17:12  3024

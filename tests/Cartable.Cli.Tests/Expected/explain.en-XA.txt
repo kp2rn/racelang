@@ -4,7 +4,7 @@ exit 0
 invalid-declaration  3014
 éŕŕöŕ·
 
-Ràçé déçlàŕéš à ñàmé wîth `is`: `total is 0`, `mut count: int is 0` föŕ à ñàmé whöšé vàlüé çhàñgéš, `const LIMIT is 10`, à fîéld `total: int is price * quantity`, à défàült `port: int is 80`. Ñö wöŕd çöméš béföŕé à vàŕîàblé, ñéîthéŕ `let` ñöŕ `var`, àñd à týpé föllöwš thé ñàmé, àftéŕ `:`. `=` öñlý çhàñgéš thé vàlüé öf à ñàmé déçlàŕéd wîth `mut`, šö à déçlàŕàtîöñ àñd à çhàñgé ñévéŕ löök àlîké.···································································································································
+Ràçé déçlàŕéš à ñàmé wîth `is`: `total is 0`, `mut count: int is 0` föŕ à ñàmé whöšé vàlüé çhàñgéš, `const LIMIT is 10`, à fîéld `total: int is price * quantity`, à défàült `port: int is 80`. Ñéîthéŕ `let` ñöŕ `var` çöméš béföŕé à vàŕîàblé: `mut`, `shared` öŕ `atomic` màý, tö šàý höw îtš vàlüé çhàñgéš. À týpé föllöwš thé ñàmé, àftéŕ `:`. `=` öñlý çhàñgéš thé vàlüé öf à ñàmé déçlàŕéd wîth `mut`, šö thàt à déçlàŕàtîöñ àñd àñ àššîgñméñt ñévéŕ löök àlîké.·······················································································································································
 
 Wŕöñg:··
     total: float = 0.0

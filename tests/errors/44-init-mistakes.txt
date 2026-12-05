@@ -20,7 +20,7 @@ error[invalid-block]: this line opens a block, but no line is indented under it
    |
 10 |     public init(breed: text)
    |                             ^
-   = help: indent the lines of the block by 4 spaces, or write `pass` for an empty block
+   = help: indent the lines of the block under this line, or write `pass` for an empty block
 
 error[invalid-block]: Race opens a block with indentation, not `:`
   --> 44-init-mistakes.race:14:16  3008

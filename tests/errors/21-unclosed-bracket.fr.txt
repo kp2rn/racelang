@@ -4,5 +4,5 @@ erreur[unclosed-bracket] : ce `(` n'est jamais fermé
 4 |     total is sum([1, 2, 3]
   |                 ^
 5 |     average is total / 3
-  |     ------- il manque `)` avant ceci
+  |     ------- il manque `)` avant cet endroit
   = aide : ajoutez `)` là où l'expression se termine

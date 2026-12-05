@@ -155,7 +155,7 @@
     <comment>invalid-text, what is wrong: no hole; its second place is the closing quotes</comment>
   </data>
   <data name="MultilineTextIndentation_help" xml:space="preserve">
-    <value>indentez-la au moins autant</value>
+    <value>indentez-la au moins autant que le `"""` fermant</value>
     <comment>invalid-text, what to write</comment>
   </data>
   <data name="MultilineTextIndentation_label" xml:space="preserve">
@@ -215,7 +215,7 @@
     <comment>unexpected-character, what is wrong: no hole</comment>
   </data>
   <data name="NoSemicolon_note" xml:space="preserve">
-    <value>une instruction se termine avec sa ligne</value>
+    <value>une instruction se termine en fin de ligne</value>
     <comment>unexpected-character, why</comment>
   </data>
   <data name="NoLineContinuation" xml:space="preserve">
@@ -243,7 +243,7 @@
     <comment>unexpected-character, what to write</comment>
   </data>
   <data name="LoneCarriageReturn_note" xml:space="preserve">
-    <value>un éditeur peut l'afficher comme une fin de ligne, que Race ne lit pas</value>
+    <value>un éditeur peut l'afficher comme une fin de ligne, alors que Race n'en voit pas</value>
     <comment>unexpected-character, why</comment>
   </data>
   <data name="TextDirectionInComment" xml:space="preserve">
@@ -263,7 +263,7 @@
     <comment>text-direction, what is wrong: character, as U+202E; escape, as \u{202E}</comment>
   </data>
   <data name="TextDirectionInText_help" xml:space="preserve">
-    <value>écrivez son échappement `{escape}`, ou supprimez-le</value>
+    <value>écrivez-le sous forme d'échappement, `{escape}`, ou supprimez-le</value>
     <comment>text-direction, what to write</comment>
   </data>
   <data name="TextDirectionInText_note" xml:space="preserve">
@@ -275,11 +275,11 @@
     <comment>invalid-indentation, what is wrong: no hole</comment>
   </data>
   <data name="TabIndentation_help" xml:space="preserve">
-    <value>indentez avec des espaces, 4 par niveau</value>
+    <value>indentez avec des espaces</value>
     <comment>invalid-indentation, what to write</comment>
   </data>
   <data name="ContinuationIndentation" xml:space="preserve">
-    <value>cette ligne continue celle du dessus, mais n'est pas plus indentée</value>
+    <value>cette ligne prolonge celle du dessus, mais n'est pas plus indentée</value>
     <comment>invalid-indentation, what is wrong: token, the operator that starts the line</comment>
   </data>
   <data name="ContinuationIndentation_help" xml:space="preserve">
@@ -287,7 +287,7 @@
     <comment>invalid-indentation, what to write</comment>
   </data>
   <data name="ContinuationIndentation_note" xml:space="preserve">
-    <value>une ligne qui commence par `{token}` continue celle du dessus</value>
+    <value>une ligne qui commence par `{token}` prolonge celle du dessus</value>
     <comment>invalid-indentation, why</comment>
   </data>
   <data name="MisalignedDedent" xml:space="preserve">
@@ -307,7 +307,7 @@
     <comment>unclosed-bracket, what to write</comment>
   </data>
   <data name="UnclosedBracket_label" xml:space="preserve">
-    <value>il manque `{close}` avant ceci</value>
+    <value>il manque `{close}` avant cet endroit</value>
     <comment>unclosed-bracket, the label of the second place</comment>
   </data>
   <data name="Inheritance" xml:space="preserve">
@@ -331,7 +331,7 @@
     <comment>invalid-import, what to write</comment>
   </data>
   <data name="PythonImport_note" xml:space="preserve">
-    <value>la bibliothèque standard est sous `std`, comme dans `use std.math`</value>
+    <value>la bibliothèque standard se trouve dans `std`, comme dans `use std.math`</value>
     <comment>invalid-import, why</comment>
   </data>
   <data name="PythonFromImport" xml:space="preserve">
@@ -343,7 +343,7 @@
     <comment>invalid-import, what to write</comment>
   </data>
   <data name="PythonFromImport_note" xml:space="preserve">
-    <value>la bibliothèque standard est sous `std`, comme dans `use std.time.now`</value>
+    <value>la bibliothèque standard se trouve dans `std`, comme dans `use std.time.now`</value>
     <comment>invalid-import, why</comment>
   </data>
   <data name="PythonDef" xml:space="preserve">
@@ -447,7 +447,7 @@
     <comment>invalid-declaration, what to write</comment>
   </data>
   <data name="FileVariable_note" xml:space="preserve">
-    <value>une variable vit dans une fonction, comme `fn main()`</value>
+    <value>une variable se déclare dans une fonction, comme `fn main()`</value>
     <comment>invalid-declaration, why</comment>
   </data>
   <data name="Elif" xml:space="preserve">
@@ -483,7 +483,7 @@
     <comment>invalid-if, what is wrong: value, the value for when the condition is true; condition; each as written or ...</comment>
   </data>
   <data name="ConditionalWithoutElse_help" xml:space="preserve">
-    <value>écrivez `{value} if {condition} else ...`, avec une valeur pour quand la condition est fausse</value>
+    <value>écrivez `{value} if {condition} else ...`, avec la valeur à prendre quand la condition est fausse</value>
     <comment>invalid-if, what to write</comment>
   </data>
   <data name="ConvertWithAs" xml:space="preserve">
@@ -531,7 +531,7 @@
     <comment>invalid-lambda, what to write</comment>
   </data>
   <data name="Throw" xml:space="preserve">
-    <value>Race sort sur une erreur avec `fail`, pas `{word}`</value>
+    <value>Race signale un échec avec `fail`, pas `{word}`</value>
     <comment>invalid-error-handling, what is wrong: word, throw or raise; error, the error as written or ...</comment>
   </data>
   <data name="Throw_help" xml:space="preserve">
@@ -655,11 +655,11 @@
     <comment>invalid-block, what to write</comment>
   </data>
   <data name="BracesBlock" xml:space="preserve">
-    <value>Race marque les blocs par l'indentation, pas par des accolades</value>
+    <value>Race délimite les blocs par l'indentation, pas par des accolades</value>
     <comment>invalid-block, what is wrong: no hole</comment>
   </data>
   <data name="BracesBlock_help" xml:space="preserve">
-    <value>supprimez les accolades et indentez de 4 espaces les lignes du bloc</value>
+    <value>supprimez les accolades et indentez les lignes du bloc sous son en-tête</value>
     <comment>invalid-block, what to write</comment>
   </data>
   <data name="EqualsInCondition" xml:space="preserve">
@@ -679,7 +679,7 @@
     <comment>invalid-block, what is wrong: no hole</comment>
   </data>
   <data name="ExpectedBlock_help" xml:space="preserve">
-    <value>indentez de 4 espaces les lignes du bloc, ou écrivez `pass` pour un bloc vide</value>
+    <value>indentez les lignes du bloc sous cette ligne, ou écrivez `pass` pour un bloc vide</value>
     <comment>invalid-block, what to write</comment>
   </data>
   <data name="UnexpectedIndentation" xml:space="preserve">
@@ -695,7 +695,7 @@
     <comment>unexpected-token, what is wrong: expected and found, a token or a phrase each</comment>
   </data>
   <data name="ReservedWord" xml:space="preserve">
-    <value>`{word}` est gardé pour une version future de Race</value>
+    <value>`{word}` est réservé à une version future de Race</value>
     <comment>invalid-name, what is wrong: word, as written</comment>
   </data>
   <data name="ReservedWord_help" xml:space="preserve">
@@ -743,7 +743,7 @@
     <comment>invalid-member, what to write</comment>
   </data>
   <data name="InitResult_note" xml:space="preserve">
-    <value>un `init` construit son propre type</value>
+    <value>un `init` construit un objet de son propre type</value>
     <comment>invalid-member, why</comment>
   </data>
   <data name="ExpectedAccessor" xml:space="preserve">

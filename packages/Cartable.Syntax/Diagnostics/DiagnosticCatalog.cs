@@ -14,8 +14,8 @@ namespace Cartable.Syntax;
 /// A slug names what is wrong in Race's terms, never the fix nor another language: <c>invalid-&lt;construct&gt;</c>
 /// when a construct is written in a form Race refuses, and the problem itself otherwise, such as
 /// <c>unclosed-bracket</c>. A number is given in order within its category and never reused, and a category keeps its
-/// digit. From the first release on, a slug and a code are never renamed nor given to another diagnostic: an entry
-/// that Cartable stops reporting stays.
+/// digit. From the first release on, a slug and a code are never renamed nor given to another diagnostic, even once
+/// Cartable stops reporting it, which the catalog will then mark; until that release, such an entry leaves it.
 /// </remarks>
 public static class DiagnosticCatalog
 {
@@ -31,7 +31,7 @@ public static class DiagnosticCatalog
     static readonly DiagnosticCategory Ownership = new(0x8, "ownership");
     static readonly DiagnosticCategory Concurrency = new(0x9, "concurrency");
 
-    // The findings of the formatter, warnings: `cartable fmt` shows them, `cartable fmt --check` fails on them.
+    // Style, conventions and formatting: what the formatter finds and cannot fix.
     static readonly DiagnosticCategory Style = new(0xA, "style");
     static readonly DiagnosticCategory Rust = new(0xB, "rust");
     static readonly DiagnosticCategory Interop = new(0xC, "interop");

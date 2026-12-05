@@ -86,8 +86,8 @@ text. A plural lists the CLDR categories of its language, and `other` is require
 never joined from pieces. Code, options, paths, keywords and diagnostic names are never translated.
 
 A message of `Messages.resx` says what is wrong, on the first line of its diagnostic; it may have parts, keys beside
-it with the same holes: `Key_help`, what to write, `Key_note`, why, and `Key_label`, the label of its second place.
-They speak in one voice, in both languages:
+it, each a whole template that takes the arguments of the message: `Key_help`, what to write, `Key_note`, why, and
+`Key_label`, the label of its second place. They speak in one voice, in both languages:
 
 - The first line says what is wrong in one clause, its subject the marked code ("this `(` is never closed"), or Race
   when it answers a habit ("Race writes `and`, not `&&`"). The help starts with a verb and shows the user's own code

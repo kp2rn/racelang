@@ -48,18 +48,16 @@ Numbers follow the formats of the language asked for, with its region: `fr-CA` w
 ## Exit codes
 
 Each diagnostic belongs to a family, the first character of its code, and has a severity, which its label shows:
-`error[...]` or `warning[...]`. An error makes the command fail. The family `A` holds the warnings of the formatter,
-what it finds and cannot fix: `cartable fmt` shows them and succeeds when it did all it could, and
-`cartable fmt --check` fails on them, as it does on a file to format. The families of the analysis, which comes later,
-keep their characters: `4` doc comments, `5` names, `6` types, `7` control flow, `8` ownership, `9` concurrency, `B`
-Rust and `C` interop.
+`error[...]` or `warning[...]`. An error makes the command fail, with the code of its family below; a warning does not.
+Every diagnostic of today is an error. The families of the analysis, which comes later, keep their characters: `4` doc
+comments, `5` names, `6` types, `7` control flow, `8` ownership, `9` concurrency, `A` style, `B` Rust and `C` interop.
 
-| Code | Meaning | Families |
-|------|---------|----------|
-| `0` | Success, warnings of the formatter included. | none, or `A` without `--check` |
-| `1` | A problem was found: an error in a file, a file that could not be read or written, or, with `--check`, a file to format or a warning of the formatter. | `2` to `C` |
-| `2` | The command line is wrong: an unknown command or option, a path that does not exist, an unknown code for `cartable explain`. | `1` |
-| `101` | A bug in `cartable`: please report it at <https://github.com/kp2rn/racelang/issues>. `cartable fmt` reports it on the file, which it leaves unchanged, and formats the next ones. | `F` |
+| Code | Meaning |
+|------|---------|
+| `0` | Success: no error. |
+| `1` | A problem was found: an error in a file, a file that could not be read or written, or, with `--check`, a file to format. |
+| `2` | The command line is wrong, an error of the family `1`: an unknown command or option, a path that does not exist, an unknown code for `cartable explain`. |
+| `101` | A bug in `cartable`, an error of the family `F`: please report it at <https://github.com/kp2rn/racelang/issues>. `cartable fmt` reports it on the file, which it leaves unchanged, and formats the next ones. |
 
 The codes are defined once, in `apps/Cartable.Cli/ExitCode.cs`, and kept within 0 to 255, so that every
 shell receives them whole. `cartable` does not use the codes of `sysexits.h` (64 to 78): cargo and rustc, which Race

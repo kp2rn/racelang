@@ -155,7 +155,7 @@
     <comment>invalid-text, what is wrong: no hole; its second place is the closing quotes</comment>
   </data>
   <data name="MultilineTextIndentation_help" xml:space="preserve">
-    <value>indent it at least as much</value>
+    <value>indent it at least as deep as the closing `"""`</value>
     <comment>invalid-text, what to write</comment>
   </data>
   <data name="MultilineTextIndentation_label" xml:space="preserve">
@@ -275,7 +275,7 @@
     <comment>invalid-indentation, what is wrong: no hole</comment>
   </data>
   <data name="TabIndentation_help" xml:space="preserve">
-    <value>indent with spaces, 4 per level</value>
+    <value>indent with spaces</value>
     <comment>invalid-indentation, what to write</comment>
   </data>
   <data name="ContinuationIndentation" xml:space="preserve">
@@ -659,7 +659,7 @@
     <comment>invalid-block, what is wrong: no hole</comment>
   </data>
   <data name="BracesBlock_help" xml:space="preserve">
-    <value>remove the braces and indent the lines of the block by 4 spaces</value>
+    <value>remove the braces and indent the lines of the block under its header</value>
     <comment>invalid-block, what to write</comment>
   </data>
   <data name="EqualsInCondition" xml:space="preserve">
@@ -679,7 +679,7 @@
     <comment>invalid-block, what is wrong: no hole</comment>
   </data>
   <data name="ExpectedBlock_help" xml:space="preserve">
-    <value>indent the lines of the block by 4 spaces, or write `pass` for an empty block</value>
+    <value>indent the lines of the block under this line, or write `pass` for an empty block</value>
     <comment>invalid-block, what to write</comment>
   </data>
   <data name="UnexpectedIndentation" xml:space="preserve">
@@ -695,7 +695,7 @@
     <comment>unexpected-token, what is wrong: expected and found, a token or a phrase each</comment>
   </data>
   <data name="ReservedWord" xml:space="preserve">
-    <value>`{word}` is kept for a later version of Race</value>
+    <value>`{word}` is reserved for a later version of Race</value>
     <comment>invalid-name, what is wrong: word, as written</comment>
   </data>
   <data name="ReservedWord_help" xml:space="preserve">

@@ -4,7 +4,7 @@ erreur[invalid-import] : Race importe avec `use`
 3 | import math
   | ^^^^^^
   = aide : écrivez `use python math` pour un paquet Python
-  = note : la bibliothèque standard est sous `std`, comme dans `use std.math`
+  = note : la bibliothèque standard se trouve dans `std`, comme dans `use std.math`
 
 erreur[invalid-import] : Race importe avec `use`
  --> 05-python-import.race:4:1  3022
@@ -12,4 +12,4 @@ erreur[invalid-import] : Race importe avec `use`
 4 | from collections import Counter
   | ^^^^
   = aide : écrivez `use python collections.Counter` pour prendre un nom d'un paquet Python
-  = note : la bibliothèque standard est sous `std`, comme dans `use std.time.now`
+  = note : la bibliothèque standard se trouve dans `std`, comme dans `use std.time.now`
