@@ -274,6 +274,15 @@ public sealed class LayoutTests
     public void Joining_resumes_after_the_block_of_a_lambda(string source, string codes) =>
         Assert.Equal(codes, string.Join(' ', Codes(source)));
 
+    // The line that ends a block and the bracket around it is the second place of its error.
+    [Fact]
+    public void The_line_that_ends_a_block_closes_the_bracket_around_it()
+    {
+        const string source = "f(lambda x =>\n    return x\ng(1)\n";
+        var diagnostic = Assert.Single(Apply(source).Diagnostics);
+        Assert.Equal((1, new TextSpan(source.IndexOf('g'), 1)), (diagnostic.Span.Start, diagnostic.Related));
+    }
+
     // A comma that ends the last line of a block ends the block, with one error, and separates as if it stood below.
     [Theory]
     [InlineData("f(lambda x =>\n    return x,\n1)\n")]
