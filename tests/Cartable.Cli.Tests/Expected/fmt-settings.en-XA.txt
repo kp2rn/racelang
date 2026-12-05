@@ -1,0 +1,15 @@
+$ cartable fmt <folder>
+exit 1
+--- stdout
+éŕŕöŕ:·· 2 fîléš léft üñçhàñgéd bý théîŕ .édîtöŕçöñfîg··············· (<time>)··
+--- stderr
+<folder>/broken/.editorconfig:1: thîš lîñé îš ñöt à `[section]`, à `key = value` pàîŕ öŕ à çömméñt, šö whàt ît šétš îš üñkñöwñ.·································
+<folder>/.editorconfig:2: `indent_style = tab` çàññöt àpplý: Ràçé îñdéñtš wîth špàçéš, ñévéŕ wîth tàbš. Wŕîté `indent_style = space` îñ à `[*.race]` šéçtîöñ.············································
+<folder>/.editorconfig:3: `indent_size = 40` çàññöt àpplý: à lévél öf îñdéñtàtîöñ tàkéš 1 tö 16 špàçéš. Wŕîté `indent_size = 4`, öŕ thé špàçéš ýöü wàñt, îñ à `[*.race]` šéçtîöñ.···················································
+<folder>/.editorconfig:4: `max_line_length = wide` çàññöt àpplý: wŕîté à ñümbéŕ öf çölümñš, šüçh àš `max_line_length = 128`, öŕ `off`.····································
+<folder>/.editorconfig:5: `end_of_line = crlf` çàññöt àpplý: thé lîñéš öf à Ràçé fîlé éñd wîth LF. Wŕîté `end_of_line = lf` îñ à `[*.race]` šéçtîöñ.·········································
+<folder>/.editorconfig:6: `charset = latin1` çàññöt àpplý: à Ràçé fîlé îš ÜTF-8 téxt. Wŕîté `charset = utf-8` îñ à `[*.race]` šéçtîöñ.····································
+<folder>/.editorconfig:7: `insert_final_newline = false` çàññöt àpplý: à Ràçé fîlé éñdš wîth à lîñé bŕéàk. Wŕîté `insert_final_newline = true` îñ à `[*.race]` šéçtîöñ.···············································
+<folder>/.editorconfig:8: `trim_trailing_whitespace = false` çàññöt àpplý: à Ràçé fîlé hàš ñö špàçé àt thé éñd öf à lîñé. Wŕîté `trim_trailing_whitespace = true` îñ à `[*.race]` šéçtîöñ.·····················································
+<folder>/.editorconfig:9: `cartable_max_parameters = many` çàññöt àpplý: wŕîté à whölé ñümbéŕ, 1 öŕ möŕé, öŕ `off`.·······················
+

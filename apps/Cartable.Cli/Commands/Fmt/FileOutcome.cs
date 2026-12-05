@@ -15,6 +15,9 @@ internal enum FileOutcome
     /// <summary>Has errors, shown, and left as it is: only a whole tree is formatted.</summary>
     HasErrors,
 
+    /// <summary>Governed by an <c>.editorconfig</c> that cannot apply, whose problems are shown: left as it is.</summary>
+    BadSettings,
+
     /// <summary>Could not be read or written, for example without the permission to: left as it is.</summary>
     Failed,
 

@@ -4,14 +4,15 @@ using System.Text;
 using Cartable.Cli.Files;
 using Cartable.Cli.Localization;
 using Cartable.Cli.Output;
+using Cartable.Cli.Settings;
 using Cartable.Syntax;
 
 namespace Cartable.Cli.Commands.Fmt;
 
 /// <summary>
-/// <c>cartable fmt [--check] [paths...]</c>: rewrites <c>.race</c> files in the canonical form of spec 3.5, in place. A
-/// file with errors is not formatted: its errors are shown. With <c>--check</c>, nothing changes and the command
-/// fails when a file is not in canonical form, as in CI.
+/// <c>cartable fmt [--check] [paths...]</c>: rewrites <c>.race</c> files in the canonical form of spec 3.5, with the
+/// options of their <c>.editorconfig</c>, in place. A file with errors is not formatted: its errors are shown. With
+/// <c>--check</c>, nothing changes and the command fails when a file is not in canonical form, as in CI.
 /// </summary>
 internal static class FmtCommand
 {
@@ -36,13 +37,23 @@ internal static class FmtCommand
     }
 
     // `format` is Formatter.Format, which a test replaces by a formatter that fails.
-    internal static int Run(Terminal terminal, string[] paths, bool check, Func<SyntaxTree, string?>? format = null)
+    internal static int Run(
+        Terminal terminal,
+        string[] paths,
+        bool check,
+        Func<SyntaxTree, FormatOptions, FormattedText?>? format = null
+    )
     {
         var clock = Stopwatch.StartNew();
+        var settings = new EditorConfig();
+        var shown = new HashSet<SettingsProblem>();
         var files = new List<FormattedFile>();
         foreach (var path in SourceFiles.Find(paths))
         {
-            var file = Format(path, check, format ?? Formatter.Format);
+            var file = Format(path, check, settings, format ?? Formatter.Format);
+            // A problem of an .editorconfig shows once, with the first file that it leaves unchanged.
+            if (file.Settings is { } problems)
+                file = file with { Settings = [.. problems.Where(shown.Add)] };
             FmtReport.WriteFile(terminal, file);
             files.Add(file);
         }
@@ -52,15 +63,25 @@ internal static class FmtCommand
             : ExitCode.Success;
     }
 
-    static FormattedFile Format(string path, bool check, Func<SyntaxTree, string?> format)
+    static FormattedFile Format(
+        string path,
+        bool check,
+        EditorConfig settings,
+        Func<SyntaxTree, FormatOptions, FormattedText?> format
+    )
     {
         var shown = SourceFiles.Display(path);
         try
         {
-            var text = ReadUtf8(path);
+            // While an .editorconfig of the file cannot apply, the file is left as it is: the editor would undo the format.
+            var (options, problems) = settings.For(path);
+            if (problems.Count > 0)
+                return new FormattedFile(shown, "", FileOutcome.BadSettings, [], Settings: problems);
+            var text = TextFiles.ReadUtf8(path);
             var tree = SyntaxTree.Parse(text);
             // Formatter.Format checks its text: one that does not read as the source is a bug, an exception caught below.
-            var formatted = format(tree);
+            // Its findings wait for their entries in the catalog of diagnostics.
+            var formatted = format(tree, options)?.Text;
             var outcome =
                 formatted is null ? FileOutcome.HasErrors
                 : formatted == text ? FileOutcome.Unchanged
@@ -88,7 +109,7 @@ internal static class FmtCommand
                 "",
                 FileOutcome.Failed,
                 [],
-                (DiagnosticCatalog.FileAccess, Ui.Text(Reason(exception)))
+                (DiagnosticCatalog.FileAccess, Ui.Text(TextFiles.Reason(exception)))
             );
         }
         // Any other exception is a bug in cartable: the file is left as it is and reported, and the next ones are formatted.
@@ -104,28 +125,6 @@ internal static class FmtCommand
             );
         }
     }
-
-    // Why a file could not be read or written, in the language of the user rather than in the English of .NET.
-    static UiText Reason(Exception exception) =>
-        exception switch
-        {
-            UnauthorizedAccessException => UiText.FmtAccessDenied,
-            FileNotFoundException or DirectoryNotFoundException => UiText.FmtNotFound,
-            // ERROR_SHARING_VIOLATION and ERROR_LOCK_VIOLATION, which .NET also gives for a file locked on Unix.
-            IOException { HResult: var result } when (result & 0xFFFF) is 32 or 33 => UiText.FmtInUse,
-            _ => UiText.FmtIoError,
-        };
-
-    // Every Race source is UTF-8 (spec 1). A byte that is not UTF-8 refuses the file rather than become U+FFFD, which
-    // a rewrite would save in place of the original bytes. A UTF-8 byte order mark is read, then not written back.
-    static string ReadUtf8(string path)
-    {
-        ReadOnlySpan<byte> byteOrderMark = [0xEF, 0xBB, 0xBF];
-        var bytes = File.ReadAllBytes(path).AsSpan();
-        return StrictUtf8.GetString(bytes.StartsWith(byteOrderMark) ? bytes[byteOrderMark.Length..] : bytes);
-    }
-
-    static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
     // The new text goes to a file beside the old one, which then replaces it in one step: a crash or a full disk
     // never leaves a half-written source. A symbolic link is formatted through, so the link stays a link; the

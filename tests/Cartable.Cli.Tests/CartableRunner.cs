@@ -6,15 +6,24 @@ namespace Cartable.Cli.Tests;
 
 /// <summary>
 /// Runs the cartable command in the test process, in a temporary folder, with plain output as in a pipe, and in English
-/// unless a test gives the system another language.
+/// unless a test gives the system another language. The folder is inside one whose <c>.editorconfig</c> is a root: one
+/// that the machine has above its temporary folders, as in a home folder, would change what cartable fmt writes.
 /// </summary>
 public abstract class CartableRunner : IDisposable
 {
-    protected string Folder { get; } = Directory.CreateTempSubdirectory("cartable-cli-").FullName;
+    readonly string root = Directory.CreateTempSubdirectory("cartable-cli-").FullName;
+
+    protected CartableRunner()
+    {
+        File.WriteAllText(Path.Combine(root, ".editorconfig"), "root = true\n");
+        Folder = Directory.CreateDirectory(Path.Combine(root, "work")).FullName;
+    }
+
+    protected string Folder { get; }
 
     public void Dispose()
     {
-        Directory.Delete(Folder, recursive: true);
+        Directory.Delete(root, recursive: true);
         GC.SuppressFinalize(this);
     }
 

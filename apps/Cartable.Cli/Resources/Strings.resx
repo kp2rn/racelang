@@ -190,6 +190,22 @@ Files are rewritten in place. A file with errors is left unchanged and its error
     <value>{count, plural, one {# more error in {path} is not shown.} other {# more errors in {path} are not shown.}}</value>
     <comment>after the first errors of a file that cartable fmt shows: count is the number of the others, path the file</comment>
   </data>
+  <data name="SettingsCannotRead" xml:space="preserve">
+    <value>cannot read {path}: {reason}</value>
+    <comment>an .editorconfig that cartable fmt could not read, which leaves the .race files below it unchanged: path is the .editorconfig, reason why, as FmtAccessDenied or SettingsNotUtf8</comment>
+  </data>
+  <data name="SettingsNotUtf8" xml:space="preserve">
+    <value>it is not UTF-8 text, the encoding of an .editorconfig file</value>
+    <comment>the {reason} of SettingsCannotRead for an .editorconfig whose bytes are not UTF-8</comment>
+  </data>
+  <data name="SettingsInvalidLine" xml:space="preserve">
+    <value>{path}:{line}: this line is not a `[section]`, a `key = value` pair or a comment, so what it sets is unknown.</value>
+    <comment>a line of an .editorconfig that is none of the kinds of EditorConfig, which leaves the .race files below it unchanged: path is the .editorconfig, line the number of the line; [section] and key = value are code</comment>
+  </data>
+  <data name="SettingsValue" xml:space="preserve">
+    <value>{path}:{line}: {key, select, indent_style {`indent_style = {value}` cannot apply: Race indents with spaces, never with tabs. Write `indent_style = space` in a `[*.race]` section.} indent_size {`indent_size = {value}` cannot apply: a level of indentation takes 1 to 16 spaces. Write `indent_size = 4`, or the spaces you want, in a `[*.race]` section.} max_line_length {`max_line_length = {value}` cannot apply: write a number of columns, such as `max_line_length = 128`, or `off`.} end_of_line {`end_of_line = {value}` cannot apply: the lines of a Race file end with LF. Write `end_of_line = lf` in a `[*.race]` section.} charset {`charset = {value}` cannot apply: a Race file is UTF-8 text. Write `charset = utf-8` in a `[*.race]` section.} insert_final_newline {`insert_final_newline = {value}` cannot apply: a Race file ends with a line break. Write `insert_final_newline = true` in a `[*.race]` section.} trim_trailing_whitespace {`trim_trailing_whitespace = {value}` cannot apply: a Race file has no space at the end of a line. Write `trim_trailing_whitespace = true` in a `[*.race]` section.} other {`{name} = {value}` cannot apply: write a whole number, 1 or more, or `off`.}}</value>
+    <comment>a value of an .editorconfig that a .race file cannot follow, which leaves the .race files it governs unchanged: path is the .editorconfig, line the number of the line, key the key, which chooses the branch, name the same key as text, value the value as written; other is cartable_max_parameters or cartable_max_nesting</comment>
+  </data>
   <data name="SummaryInternalErrors" xml:space="preserve">
     <value>{count, plural, one {# file stopped by a bug in cartable} other {# files stopped by a bug in cartable}}</value>
     <comment>a part of the summary of cartable fmt: count is a number of files</comment>
@@ -201,6 +217,10 @@ Files are rewritten in place. A file with errors is left unchanged and its error
   <data name="SummaryErrors" xml:space="preserve">
     <value>{count, plural, one {# file with errors left unchanged} other {# files with errors left unchanged}}</value>
     <comment>a part of the summary of cartable fmt: count is a number of files</comment>
+  </data>
+  <data name="SummarySettings" xml:space="preserve">
+    <value>{count, plural, one {# file left unchanged by its .editorconfig} other {# files left unchanged by their .editorconfig}}</value>
+    <comment>a part of the summary of cartable fmt: count is a number of files that an .editorconfig Cartable cannot apply governs</comment>
   </data>
   <data name="SummaryNotFormatted" xml:space="preserve">
     <value>{count, plural, one {# file not formatted} other {# files not formatted}}</value>
