@@ -16,8 +16,17 @@ internal sealed class EditorConfig
     /// <summary>The most spaces of a level: more would make lines that no screen shows.</summary>
     public const int MaxIndentSize = 16;
 
-    // The .editorconfig files of each folder, the closest first.
+    // The .editorconfig files of each folder, the closest first; and the glob of each section name, made once, as the
+    // files of a project repeat their sections, `[*]` and `[*.race]`.
     readonly Dictionary<string, List<EditorConfigFile>> chains = [];
+    readonly Dictionary<string, Glob> globs = [];
+
+    // Whether a folder holds an .editorconfig, for the folders that the search of the files has listed: a look on the
+    // disk for each folder of a run of many folders took a tenth of its time.
+    readonly Dictionary<string, bool> listed = [];
+
+    /// <summary>What the search of the files learned: whether a folder, by its full path, holds an <c>.editorconfig</c>.</summary>
+    public void Listed(string folder, bool hasEditorConfig) => listed[folder] = hasEditorConfig;
 
     /// <summary>The options of a <c>.race</c> file, or why one of its <c>.editorconfig</c> files cannot apply.</summary>
     public (FormatOptions Options, List<SettingsProblem> Problems) For(string path)
@@ -44,7 +53,8 @@ internal sealed class EditorConfig
     {
         if (chains.TryGetValue(directory, out var chain))
             return chain;
-        var file = Read(Path.Combine(directory, ".editorconfig"));
+        var path = Path.Combine(directory, ".editorconfig");
+        var file = (listed.TryGetValue(directory, out var exists) ? exists : File.Exists(path)) ? Read(path) : null;
         var parent = Path.GetDirectoryName(directory);
         var above = file is { IsRoot: true } || parent is null ? [] : ChainOf(parent);
         chain = file is null ? above : [file, .. above];
@@ -53,11 +63,11 @@ internal sealed class EditorConfig
     }
 
     // A file that cannot be read stands as a problem: a setting it may hold cannot be ignored.
-    static EditorConfigFile? Read(string path)
+    EditorConfigFile Read(string path)
     {
         try
         {
-            return File.Exists(path) ? EditorConfigFile.Parse(path, TextFiles.ReadUtf8(path)) : null;
+            return EditorConfigFile.Parse(path, TextFiles.ReadUtf8(path), GlobOf);
         }
         catch (DecoderFallbackException)
         {
@@ -67,6 +77,13 @@ internal sealed class EditorConfig
         {
             return EditorConfigFile.Unreadable(path, TextFiles.Reason(exception));
         }
+    }
+
+    Glob GlobOf(string section)
+    {
+        if (!globs.TryGetValue(section, out var glob))
+            globs[section] = glob = Glob.Of(section);
+        return glob;
     }
 
     // What a Race file is, whatever a project sets: another value of these keys would have an editor undo what cartable

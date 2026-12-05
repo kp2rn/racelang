@@ -34,7 +34,10 @@ internal sealed class EditorConfigFile
     }
 
     /// <summary>Reads the text of a file: each line, its spaces around it aside, is one of the four kinds.</summary>
-    public static EditorConfigFile Parse(string path, string text)
+    /// <param name="path">The full path of the file.</param>
+    /// <param name="text">Its text.</param>
+    /// <param name="globOf">The glob of a section name, which the files of a run share.</param>
+    public static EditorConfigFile Parse(string path, string text, Func<string, Glob> globOf)
     {
         var file = new EditorConfigFile(path);
         List<(string Key, string Value, int Line)>? pairs = null;
@@ -47,7 +50,7 @@ internal sealed class EditorConfigFile
             if (line[0] == '[' && line[^1] == ']' && line.Length >= 2)
             {
                 pairs = [];
-                file.Sections.Add((Glob.Of(line[1..^1]), pairs));
+                file.Sections.Add((globOf(line[1..^1]), pairs));
                 continue;
             }
             var equals = line.IndexOf('=');

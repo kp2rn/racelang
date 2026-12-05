@@ -22,28 +22,41 @@ internal static class SourceFiles
     /// <summary>
     /// Each file as given, and the <c>.race</c> files of each folder, searched recursively in a stable order. Files and
     /// folders whose name starts with a dot, such as <c>.race</c> and <c>.git</c>, are skipped, and so are links to
-    /// folders.
+    /// folders. <paramref name="folders"/> learns, of each folder whose entries the search lists, whether one of them is an
+    /// <c>.editorconfig</c>: the settings of its files then need no look of their own.
     /// </summary>
-    public static IEnumerable<string> Find(IEnumerable<string> paths) =>
-        paths
-            .SelectMany(path =>
-                File.Exists(path)
-                    ? [path]
-                    : (IEnumerable<string>)
-                        new FileSystemEnumerable<string>(path, (ref entry) => entry.ToSpecifiedFullPath(), Search)
-                        {
-                            ShouldIncludePredicate = (ref entry) =>
-                                !entry.IsDirectory && entry.FileName.EndsWith(Extension, StringComparison.OrdinalIgnoreCase),
-                            // A link to a folder can lead outside the folder given, or back into it. Other reparse points,
-                            // such as the folders of OneDrive, are folders like any other.
-                            ShouldRecursePredicate = (ref entry) =>
-                                (entry.Attributes & FileAttributes.ReparsePoint) == 0
-                                || entry.ToFileSystemInfo().LinkTarget is null,
-                        }
-                            .Where(file => !Path.GetRelativePath(path, file).Split(Path.DirectorySeparatorChar).Any(IsHidden))
-                            .Order(StringComparer.Ordinal)
-            )
-            .Distinct();
+    public static IEnumerable<string> Find(IEnumerable<string> paths, Action<string, bool>? folders = null) =>
+        paths.SelectMany(path => File.Exists(path) ? [path] : FilesOf(path, folders)).Distinct();
+
+    // The search lists the entries of a folder together: whether one is an .editorconfig is known at the next folder.
+    static List<string> FilesOf(string path, Action<string, bool>? folders)
+    {
+        var (folder, settings) = ((string?)null, false);
+        var files = new FileSystemEnumerable<string>(path, (ref entry) => entry.ToSpecifiedFullPath(), Search)
+        {
+            ShouldIncludePredicate = (ref entry) =>
+            {
+                if (folders is not null && !entry.Directory.SequenceEqual(folder))
+                {
+                    if (folder is not null)
+                        folders(folder, settings);
+                    (folder, settings) = (entry.Directory.ToString(), false);
+                }
+                settings |= !entry.IsDirectory && entry.FileName.SequenceEqual(".editorconfig");
+                return !entry.IsDirectory && entry.FileName.EndsWith(Extension, StringComparison.OrdinalIgnoreCase);
+            },
+            // A link to a folder can lead outside the folder given, or back into it. Other reparse points, such as the
+            // folders of OneDrive, are folders like any other.
+            ShouldRecursePredicate = (ref entry) =>
+                (entry.Attributes & FileAttributes.ReparsePoint) == 0 || entry.ToFileSystemInfo().LinkTarget is null,
+        }
+            .Where(file => !Path.GetRelativePath(path, file).Split(Path.DirectorySeparatorChar).Any(IsHidden))
+            .Order(StringComparer.Ordinal)
+            .ToList();
+        if (folder is not null)
+            folders?.Invoke(folder, settings);
+        return files;
+    }
 
     /// <summary>
     /// Reports, as command-line errors, an option that is not one, a path that does not exist, and a file that is not a

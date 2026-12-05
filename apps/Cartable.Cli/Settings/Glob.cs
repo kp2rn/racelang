@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -17,13 +18,26 @@ internal sealed partial class Glob
     // as `[]` is: then nothing matches, as in the C core. No backtracking: a glob of an .editorconfig, whoever wrote it,
     // matches in a time linear in the path.
     readonly Regex? regex;
-    readonly List<(long Low, long High)> ranges;
+    readonly List<(long Low, long High)> ranges = [];
+
+    // Most sections name a file, `[Makefile]`, or the end of a name, `[*]` and `[*.race]`: the name is compared as a
+    // text, as building and running an expression costs a hundred times more.
+    readonly (string Text, bool IsEnd)? name;
 
     Glob(Regex? regex, List<(long Low, long High)> ranges) => (this.regex, this.ranges) = (regex, ranges);
+
+    Glob((string Text, bool IsEnd) name) => this.name = name;
 
     /// <summary>Whether a path below the folder of the <c>.editorconfig</c> matches, with <c>/</c> between its parts.</summary>
     public bool IsMatch(string relativePath)
     {
+        if (name is var (text, isEnd))
+        {
+            var file = relativePath.AsSpan(relativePath.LastIndexOf('/') + 1);
+            return isEnd ? file.EndsWith(text, StringComparison.Ordinal) : file.SequenceEqual(text);
+        }
+        if (ranges.Count == 0)
+            return regex?.IsMatch("/" + relativePath) == true;
         var match = regex?.Match("/" + relativePath);
         if (match is not { Success: true })
             return false;
@@ -46,6 +60,10 @@ internal sealed partial class Glob
     /// <summary>The glob of a section name, as its <c>.editorconfig</c> applies it.</summary>
     public static Glob Of(string section)
     {
+        // A name, or `*` and the end of a name, without a character that a glob reads otherwise.
+        var star = section.StartsWith('*') ? 1 : 0;
+        if (section.Length > 0 && section.AsSpan(star).IndexOfAny(Special) < 0)
+            return new((section[star..], star == 1));
         var pattern =
             !section.Contains('/') ? "/**/" + section
             : section.StartsWith('/') ? section
@@ -61,6 +79,8 @@ internal sealed partial class Glob
             return new(null, ranges);
         }
     }
+
+    static readonly SearchValues<char> Special = SearchValues.Create("*?[]{}\\/");
 
     [GeneratedRegex(@"^[+-]?\d+\.\.[+-]?\d+$", RegexOptions.CultureInvariant)]
     private static partial Regex NumericRange();
