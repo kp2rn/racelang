@@ -1,17 +1,17 @@
 erreur[invalid-operator] : Race écrit `and`, pas `&&`
  --> 11-c-logical-operators.race:6:10  3019
   |
-6 |     if a && !b
+6 |     if a && b
   |          ^^
-
-erreur[invalid-operator] : Race écrit `not`, pas `!`
- --> 11-c-logical-operators.race:6:13  3019
-  |
-6 |     if a && !b
-  |             ^
 
 erreur[invalid-operator] : Race écrit `or`, pas `||`
  --> 11-c-logical-operators.race:8:10  3019
   |
 8 |     if a || b
   |          ^^
+
+erreur[invalid-operator] : Race écrit `not`, pas `!`
+  --> 11-c-logical-operators.race:10:8  3019
+   |
+10 |     if !b
+   |        ^

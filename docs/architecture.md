@@ -30,7 +30,8 @@ Three properties hold at every step:
 - **Lossless.** Every character of the source is in exactly one token or trivia, errors included, so
   `tree.Root.ToFullString()` gives back the file. The formatter relies on it.
 - **Whole trees.** An error never stops the parser: a missing token is created empty, a token that fits nowhere is
-  kept as trivia of the next one, and the rest of the file is read. Each mistake gives one error.
+  kept as trivia of the next one, and the rest of the file is read. Each mistake gives one error, and a line at most
+  one.
 - **Errors in Race terms.** Each diagnostic has a name and a code (`invalid-declaration`, `3015`), says
   what is wrong and how to fix it, and recognizes the habits of Python, C#, Rust and JavaScript.
   `tests/errors` freezes the exact output.

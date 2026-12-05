@@ -38,6 +38,10 @@ public static class DiagnosticFormatter
     static int LineOf(int position, int[] starts) =>
         Array.BinarySearch(starts, position) is var found && found >= 0 ? found : ~found - 1;
 
+    // The index of the line of a place in a text, from the lines found once per text.
+    internal static int LineOf(int position, string text) =>
+        LineOf(Math.Min(position, text.Length), LineStarts.GetValue(text, LineStartsOf));
+
     // A place as an excerpt shows it: its line, cut around the place when it is long, the column of the place, and the
     // marks under it.
     readonly record struct Excerpt(int Line, string Text, int Column, int Indent, int Marks)

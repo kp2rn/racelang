@@ -149,28 +149,30 @@ internal sealed partial class Parser
     (GreenNode? Items, GreenToken Dedent) ParseItems(Func<GreenNode> parseItem)
     {
         var items = new List<GreenElement>();
-        var strayIndents = 0;
+        var (strayIndents, afterError) = (0, false);
         while (CurrentKind != EndOfFileToken)
         {
-            if (SkipStrayLayout(ref strayIndents))
+            if (SkipStrayLayout(ref strayIndents, afterError))
                 continue;
             if (CurrentKind == DedentToken)
                 break;
-            var start = index;
+            var (start, errors) = (index, diagnostics.Count);
             items.Add(parseItem());
+            afterError = diagnostics.Count > errors;
             if (index == start)
                 Skip();
         }
         return (List(items), Expect(DedentToken));
     }
 
-    // Spec 3.3: an INDENT where no block starts is reported. It and its DEDENT are skipped, so the indented lines
-    // stay in the current list.
-    bool SkipStrayLayout(ref int strayIndents)
+    // Spec 3.3: an INDENT where no block starts is reported, unless the line above it has an error, which explains it.
+    // It and its DEDENT are skipped, so the indented lines stay in the current list.
+    bool SkipStrayLayout(ref int strayIndents, bool afterError)
     {
         if (CurrentKind == IndentToken)
         {
-            Report(DiagnosticCatalog.InvalidIndentation, SpanOf(index + 1), MessageId.UnexpectedIndentation);
+            if (!afterError)
+                Report(DiagnosticCatalog.InvalidIndentation, SpanOf(index + 1), MessageId.UnexpectedIndentation);
             Skip();
             strayIndents++;
             return true;

@@ -18,7 +18,7 @@ public sealed class SyntaxTree
     /// <summary>The whole file, even when it has errors: <c>Root.ToFullString()</c> is always <see cref="Text"/>.</summary>
     public CompilationUnitSyntax Root { get; }
 
-    /// <summary>The lexical, layout and syntax errors, in source order, at most one per place.</summary>
+    /// <summary>The lexical, layout and syntax errors, in source order, at most one per line.</summary>
     public ImmutableArray<Diagnostic> Diagnostics { get; }
 
     /// <summary>Reads a source file: lexing, layout, then parsing (docs/architecture.md, the pipeline).</summary>
@@ -40,14 +40,21 @@ public sealed class SyntaxTree
         var (lexed, lexerDiagnostics) = Lexer.Lex(text);
         var (tokens, layoutDiagnostics) = Layout.Apply(lexed);
         var (root, parserDiagnostics) = Parser.Parse(tokens);
-        // One error per place, as in the parser: the first phase to see a mistake explains it, and what a later phase
-        // finds at the same place follows from it, such as an expression missing where a bad character stands.
-        var diagnostics = lexerDiagnostics
-            .Concat(layoutDiagnostics)
-            .Concat(parserDiagnostics)
-            .OrderBy(diagnostic => diagnostic.Span.Start)
-            .DistinctBy(diagnostic => diagnostic.Span.Start)
-            .ToImmutableArray();
-        return new(text, (CompilationUnitSyntax)SyntaxNode.CreateRed(root, null, 0), diagnostics);
+        // One error per line, the first one: what a later phase or a later column of the line finds follows from it,
+        // such as an expression missing where a bad character stands, or a `;` after `int x = 5`. The line of a second
+        // place is taken too: a bracket closed there explains what the parser finds on it. A second mistake of a line
+        // shows once the first is fixed.
+        var found = lexerDiagnostics.Concat(layoutDiagnostics).Concat(parserDiagnostics).OrderBy(d => d.Span.Start);
+        var lines = new HashSet<int>();
+        var diagnostics = ImmutableArray.CreateBuilder<Diagnostic>();
+        foreach (var diagnostic in found)
+        {
+            if (!lines.Add(DiagnosticFormatter.LineOf(diagnostic.Span.Start, text)))
+                continue;
+            if (diagnostic.Related is { } related)
+                lines.Add(DiagnosticFormatter.LineOf(related.Start, text));
+            diagnostics.Add(diagnostic);
+        }
+        return new(text, (CompilationUnitSyntax)SyntaxNode.CreateRed(root, null, 0), diagnostics.ToImmutable());
     }
 }

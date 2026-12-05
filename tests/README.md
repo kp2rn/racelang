@@ -40,9 +40,9 @@ message where its entry holds several, as in `invalid-inheritance:ExtendsFirst`.
 
 Each file of `errors/` shows one kind of mistake, most of them habits from Python, C#, Rust or JavaScript; the `.txt`
 file beside it is exactly what Cartable prints for it in English, and the `.fr.txt` file in French. A message says what
-is wrong and how to fix it, in Race terms. One mistake gives one error: the parser reads on without reporting what
-follows from it. The output shows a message that comes back with the same values once, with a note that lists its
-other lines, while the `// expect:` line names every error.
+is wrong and how to fix it, in Race terms. One mistake gives one error, and a line at most one: the parser reads on
+without reporting what follows from it. The output shows a message that comes back with the same values once, with a
+note that lists its other lines, while the `// expect:` line names every error.
 
 ## Rules
 

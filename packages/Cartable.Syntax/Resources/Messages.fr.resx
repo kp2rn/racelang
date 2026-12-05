@@ -300,7 +300,7 @@
   </data>
   <data name="UnclosedBracket" xml:space="preserve">
     <value>ce `{open}` n'est jamais fermé</value>
-    <comment>unclosed-bracket, what is wrong: open, the bracket; close, the one it needs; its second place is where Cartable closes it</comment>
+    <comment>unclosed-bracket, what is wrong: open, the first bracket left open; close, every closer it needs, innermost first; its second place is where Cartable closes them</comment>
   </data>
   <data name="UnclosedBracket_help" xml:space="preserve">
     <value>ajoutez `{close}` là où l'expression se termine</value>

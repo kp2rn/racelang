@@ -755,9 +755,10 @@ public sealed class ParserTests
         Assert.Null(one.Block);
         Assert.Null(block.Body);
         Assert.Equal(2, block.Block!.Statements.Count);
-        // Outside brackets, a `=>` at the end of its line still waits for an expression.
+        // Outside brackets, a `=>` at the end of its line still waits for an expression; that error explains the
+        // indented line below it.
         Assert.Equal(
-            ["unexpected-token", "invalid-indentation"],
+            ["unexpected-token"],
             Parse("private fn f()\n    g is lambda x =>\n        return x\n").Diagnostics.Select(d => d.Slug)
         );
     }
@@ -852,13 +853,35 @@ public sealed class ParserTests
         );
     }
 
-    // One error per place across the phases: the lexer explains a bad character, so the parser adds nothing there.
+    // One error per line across the phases: the lexer explains a bad character, so the parser adds nothing on its line.
     [Fact]
     public void A_bad_character_gives_one_error()
     {
         var diagnostic = Assert.Single(SyntaxTree.Parse("private fn main()\n    $ x is 1\n").Diagnostics);
         Assert.Equal("unexpected-character", diagnostic.Slug);
     }
+
+    // Three mistakes on one line give the first error; the next one shows once it is fixed.
+    [Theory]
+    [InlineData("ok is a && !b;", "&&")]
+    [InlineData("ok is a and !b;", "!")]
+    [InlineData("ok is a and not b;", ";")]
+    public void A_line_gives_its_first_error(string line, string mistake)
+    {
+        var diagnostic = Assert.Single(SyntaxTree.Parse($"private fn main()\n    {line}\n").Diagnostics);
+        Assert.Equal("private fn main()\n    ".Length + line.IndexOf(mistake, StringComparison.Ordinal), diagnostic.Span.Start);
+    }
+
+    // The line where a bracket left open is closed gives no other error: what the parser finds there follows from it.
+    [Theory]
+    [InlineData("+ 1")]
+    [InlineData("else 2")]
+    [InlineData(".sum()")]
+    public void The_line_that_closes_a_bracket_gives_no_other_error(string line) =>
+        Assert.Equal(
+            ["unclosed-bracket"],
+            Parse($"private fn f()\n    r is g(lambda x =>\n        return x\n    {line}\n").Diagnostics.Select(d => d.Slug)
+        );
 
     // A constructor of another language, or a line that starts with a modifier and declares nothing: one error, which
     // gives the Race form when it is known, and the next member is still read.
@@ -899,14 +922,14 @@ public sealed class ParserTests
         Assert.Contains("(EnumVariant Green", Show(tree.Root.Green));
     }
 
-    // A pattern that goes on before its `=>` is one error (`err as e` has two mistakes), and the next arm is read.
+    // A pattern that goes on before its `=>` is one error, and the next arm is read.
     [Theory]
     [InlineData("Circle c => print(c)", "invalid-pattern", "`c: Circle =>`")]
     [InlineData("Circle c if c.x > 1 => print(c)", "invalid-pattern", "`c: Circle =>`")]
     [InlineData("error e => print(e)", "invalid-pattern", "no `=>` after its pattern")]
     [InlineData("err OutOfStock e => print(e)", "invalid-pattern", "no `=>` after its pattern")]
     [InlineData("err e is X => print(e)", "invalid-pattern", "no `=>` after its pattern")]
-    [InlineData("err as e => print(e)", "invalid-pattern invalid-pattern", "")]
+    [InlineData("err as e => print(e)", "invalid-pattern", "")]
     [InlineData("d: Dog else return => print(d)", "invalid-pattern", "no `=>` after its pattern")]
     [InlineData("d: Dog ! E => print(d)", "invalid-pattern", "no `=>` after its pattern")]
     [InlineData("self.y => 1", "invalid-pattern", "found `self`")]
@@ -1204,13 +1227,13 @@ public sealed class ParserTests
         Assert.Equal(["nesting-too-deep"], Parse(Nested(128)).Diagnostics.Select(diagnostic => diagnostic.Slug));
     }
 
-    // The layout closes them at the end of the line and reports each one, at its place: that error explains the nesting
-    // too, which the parser reports at the same place as the 129th.
+    // The layout closes them at the end of the line, with one error at the first that names every closer: it explains
+    // the nesting too, which the parser finds later on the same line, at the 129th.
     [Fact]
     public void Ten_thousand_parentheses_left_open_are_read()
     {
-        var diagnostics = Parse($"private const X is {new string('(', 10_000)}\n").Diagnostics;
-        Assert.Equal(Enumerable.Range(19, 10_000), diagnostics.Select(diagnostic => diagnostic.Span.Start));
-        Assert.All(diagnostics, diagnostic => Assert.Equal("unclosed-bracket", diagnostic.Slug));
+        var diagnostic = Assert.Single(Parse($"private const X is {new string('(', 10_000)}\n").Diagnostics);
+        Assert.Equal((19, "unclosed-bracket"), (diagnostic.Span.Start, diagnostic.Slug));
+        Assert.Equal(new string(')', 10_000), diagnostic.Arguments[1].Text);
     }
 }
