@@ -54,5 +54,14 @@ public static class DisplayWidth
         (0x20000, 0x3FFFD),
     ];
 
-    static bool IsWide(int c) => Wide.Any(range => c >= range.First && c <= range.Last);
+    // A loop, not Any with a lambda: the formatter measures every line it writes, and a lambda allocated for each character.
+    static bool IsWide(int c)
+    {
+        if (c < Wide[0].First)
+            return false;
+        foreach (var (first, last) in Wide)
+            if (c >= first && c <= last)
+                return true;
+        return false;
+    }
 }
