@@ -9,6 +9,8 @@ namespace Cartable.Benchmarks;
 /// <see cref="Copies"/> times: the command line, the search for files, reading, formatting, writing, and the report,
 /// in plain text as in a pipe.
 /// </summary>
+// Writing thousands of files is noisy: without a cap, a run of cartable fmt goes on to 100 iterations of seconds each.
+[MaxIterationCount(20)]
 public class FmtBenchmarks
 {
     readonly Terminal terminal = Terminal.ForWriters(TextWriter.Null, TextWriter.Null);
