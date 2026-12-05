@@ -382,6 +382,32 @@ public sealed class ParserTests
         Assert.Contains(help, Said(diagnostic));
     }
 
+    // The top of a file holds constants, type aliases, functions, types and extensions: a variable, a constructor or a
+    // word that only a member takes is one error, and the rest of the file is read.
+    [Theory]
+    [InlineData("LIMIT: int is 10\n", "invalid-declaration", "write `const LIMIT: int is 10`")]
+    [InlineData("readonly x: int = 1\n", "invalid-declaration", "write `const x: int is 1`")]
+    [InlineData("count: int\n    get\n        return 1\n", "invalid-declaration", "write `const count: int is ...`")]
+    [InlineData("init(x: int)\n    pass\n", "invalid-member", "this `init` is outside any type")]
+    [InlineData("static init\n    pass\n", "invalid-member", "this `init` is outside any type")]
+    [InlineData("static fn helper()\n    pass\n", "invalid-member", "remove `static`")]
+    [InlineData("public override fn f()\n    pass\n", "invalid-member", "remove `override`")]
+    public void The_top_of_a_file_holds_no_member(string source, string slug, string message)
+    {
+        var tree = Parse(source + "private const Y is 2\n");
+        var diagnostic = Assert.Single(tree.Diagnostics);
+        Assert.Equal(slug, diagnostic.Slug);
+        Assert.Contains(message, Said(diagnostic));
+        Assert.Contains("(ConstDeclaration", Show(tree.Root.Green));
+    }
+
+    // `static`, `abstract`, `sealed` and `partial` start a class too.
+    [Theory]
+    [InlineData("static class Tools\n    pass\n")]
+    [InlineData("public sealed partial class A\n    pass\n")]
+    [InlineData("abstract class B\n    pass\n")]
+    public void A_class_takes_its_words_at_the_top_of_a_file(string source) => Assert.Empty(Parse(source).Diagnostics);
+
     // A value quoted over several lines shows on one: a line break and the spaces after it are one space.
     [Theory]
     [InlineData("ratio is float(\n    a +\n    b\n)", "write `(a + b) as float`")]

@@ -124,6 +124,12 @@ public enum MessageId
     /// <summary><c>invalid-member</c></summary>
     WriteInit,
 
+    /// <summary><c>invalid-member</c></summary>
+    InitOutsideType,
+
+    /// <summary><c>invalid-member</c></summary>
+    MemberWordAtTop,
+
     /// <summary><c>unexpected-token</c></summary>
     ExpectedType,
 
@@ -138,6 +144,9 @@ public enum MessageId
 
     /// <summary><c>invalid-declaration</c></summary>
     DeclareWithEquals,
+
+    /// <summary><c>invalid-declaration</c></summary>
+    FileVariable,
 
     /// <summary><c>invalid-if</c></summary>
     Elif,

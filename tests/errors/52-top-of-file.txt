@@ -1,0 +1,21 @@
+error[invalid-declaration]: Race has no variables at the top of a file
+ --> 52-top-of-file.race:3:1  3014
+  |
+3 | LIMIT: int is 10
+  | ^^^^^
+  = help: write `const LIMIT: int is 10`
+  = note: a variable lives in a function, such as `fn main()`
+
+error[invalid-member]: this `init` is outside any type
+ --> 52-top-of-file.race:5:1  3024
+  |
+5 | init(limit: int)
+  | ^^^^
+  = help: move it into the body of its class, struct or record
+
+error[invalid-member]: `static` marks a member of a type, not a declaration of a file
+ --> 52-top-of-file.race:8:1  3024
+  |
+8 | static fn helper()
+  | ^^^^^^
+  = help: remove `static`

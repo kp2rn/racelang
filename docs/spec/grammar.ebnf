@@ -20,8 +20,9 @@
 (* variants, fields and methods in any type declaration; any modifiers, in any order, on any         *)
 (* declaration, and a body after an `abstract` one; `extends` with several types on any type;        *)
 (* `implements` on an interface; an extension inside a type; `()` and `(x)` as a pattern or a type;  *)
-(* `Map<>`; a pattern that tests, as in `for 3 in xs`; a positional argument after a named one.      *)
-(* Semantic analysis (P2) rejects what this grammar does not allow.                                  *)
+(* `Map<>`; a pattern that tests, as in `for 3 in xs`; a positional argument after a named one. The  *)
+(* parser reports what the top of a file cannot hold: a field, an `init` and the modifiers of        *)
+(* members. Semantic analysis (P2) rejects what this grammar does not allow.                         *)
 
 (* ---------------------------------------------------------------- file and items *)
 
