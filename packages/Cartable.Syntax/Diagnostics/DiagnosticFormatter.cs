@@ -100,7 +100,8 @@ public static class DiagnosticFormatter
 
     /// <summary>
     /// The diagnostics of a text, in their order, as the command line shows them: a message that comes back in the text
-    /// with the same values is shown once, and its last note lists the other lines where it does.
+    /// with the same values is shown once, and its last note lists the other lines where it does. A diagnostic with a
+    /// second place is always shown, since its second place differs.
     /// </summary>
     /// <param name="diagnostics">The diagnostics of <paramref name="text"/>, in the order of their places.</param>
     /// <param name="text">The source the diagnostics were found in.</param>
@@ -123,7 +124,8 @@ public static class DiagnosticFormatter
                     (
                         diagnostic.Descriptor,
                         diagnostic.Message,
-                        string.Join('\n', diagnostic.Arguments.Select(argument => argument.ToString(language)))
+                        string.Join('\n', diagnostic.Arguments.Select(argument => argument.ToString(language))),
+                        diagnostic.Related is null ? -1 : diagnostic.Span.Start
                     )
                 )
                 .Select(group =>
@@ -132,7 +134,12 @@ public static class DiagnosticFormatter
                         text,
                         path,
                         language,
-                        [.. group.Skip(1).Select(other => LineOf(Math.Min(other.Span.Start, text.Length), starts) + 1)]
+                        [
+                            .. group
+                                .Select(other => LineOf(Math.Min(other.Span.Start, text.Length), starts) + 1)
+                                .Distinct()
+                                .Skip(1),
+                        ]
                     )
                 ),
         ];
@@ -181,17 +188,20 @@ public static class DiagnosticFormatter
             new([new($"{gutter} |", DiagnosticStyle.Gutter)]),
         };
 
-        // The places in the order of their lines: the second one is marked with `-` and its label, under its own line
-        // or under the line of the first.
+        // The places in the order of their lines: the second one is marked with `-` and its label, under its own line,
+        // or under the line of the first when both show the same part of it.
         var places = new List<(Excerpt Place, bool First)> { (main, true) };
         if (second is { } other)
-            places.Insert(other.Line < main.Line ? 0 : 1, (other, false));
-        int? previous = null;
+            places.Insert(
+                other.Line < main.Line || other.Line == main.Line && other.Column < main.Column ? 0 : 1,
+                (other, false)
+            );
+        Excerpt? previous = null;
         foreach (var (place, first) in places)
         {
-            if (place.Line != previous)
+            if (place.Line != previous?.Line || place.Text != previous?.Text)
             {
-                if (previous is { } line && place.Line > line + 1)
+                if (previous is { } before && place.Line > before.Line + 1)
                     lines.Add(new([new("...", DiagnosticStyle.Gutter)]));
                 lines.Add(
                     new([
@@ -208,7 +218,7 @@ public static class DiagnosticFormatter
                     new(placeLabel is null ? marks : $"{marks} {placeLabel}", first ? style : DiagnosticStyle.Gutter),
                 ])
             );
-            previous = place.Line;
+            previous = place;
         }
 
         if (Messages.FormatPart(diagnostic.Message, "help", culture, diagnostic.Arguments) is { } help)
@@ -217,17 +227,32 @@ public static class DiagnosticFormatter
             lines.Add(Note(gutter, MessageId.DiagnosticNote, "note", note, culture));
         if (sameOnLines.Length > 0)
         {
-            // Line numbers, joined as numbers are in English and in French; the template says what they are.
-            var listed = string.Join(", ", sameOnLines.Take(ListedLines).Select(n => n.ToString(CultureInfo.InvariantCulture)));
             var same = Languages.Format(
-                Messages.Template(MessageId.SameErrorOnLines, culture),
+                Messages.Template(MessageId.RepeatedOnLines, culture),
                 culture,
+                ("severity", new MessageKey(error ? "error" : "warning")),
                 ("count", sameOnLines.Length),
-                ("lines", sameOnLines.Length > ListedLines ? listed + ", ..." : listed)
+                ("lines", LineList(sameOnLines, culture))
             );
             lines.Add(Note(gutter, MessageId.DiagnosticNote, "note", same, culture));
         }
         return [.. lines];
+    }
+
+    // The first line numbers of a list, joined by the templates of the language, then a mark when it goes on.
+    static string LineList(int[] numbers, CultureInfo culture)
+    {
+        var list = numbers[0].ToString(CultureInfo.InvariantCulture);
+        foreach (var number in numbers.Skip(1).Take(ListedLines - 1))
+            list = Languages.Format(
+                Messages.Template(MessageId.LineListNext, culture),
+                culture,
+                ("lines", list),
+                ("line", number)
+            );
+        return numbers.Length > ListedLines
+            ? Languages.Format(Messages.Template(MessageId.LineListMore, culture), culture, ("lines", list))
+            : list;
     }
 
     // `  = help: text`, the `=` under the bars of the gutter.

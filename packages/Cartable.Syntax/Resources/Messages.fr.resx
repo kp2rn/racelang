@@ -854,8 +854,16 @@
     <value>note : {note}</value>
     <comment>a line under the source of a diagnostic: note says why, or lists the lines of a repeated message</comment>
   </data>
-  <data name="SameErrorOnLines" xml:space="preserve">
-    <value>{count, plural, one {la même erreur à la ligne {lines}} other {la même erreur sur # autres lignes : {lines}}}</value>
-    <comment>the note of a message that comes back in the file: count, how many times; lines, their numbers</comment>
+  <data name="RepeatedOnLines" xml:space="preserve">
+    <value>{severity, select, warning {{count, plural, one {le même avertissement à la ligne {lines}} other {le même avertissement sur # autres lignes : {lines}}}} other {{count, plural, one {la même erreur à la ligne {lines}} other {la même erreur sur # autres lignes : {lines}}}}}</value>
+    <comment>the note of a message that comes back in the file: severity is error or warning; count, how many other lines; lines, their numbers, joined by LineListNext and LineListMore</comment>
+  </data>
+  <data name="LineListNext" xml:space="preserve">
+    <value>{lines}, {line}</value>
+    <comment>one more line number in the note of a repeated message: lines, the list so far; line, the number to add</comment>
+  </data>
+  <data name="LineListMore" xml:space="preserve">
+    <value>{lines}, ...</value>
+    <comment>the end of a list of line numbers that goes on: lines, the numbers listed</comment>
   </data>
 </root>

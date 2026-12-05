@@ -96,6 +96,101 @@ public sealed class DiagnosticFormatterTests
         );
     }
 
+    static readonly CultureInfo English = CultureInfo.GetCultureInfo("en");
+
+    static string[] Lines(Diagnostic diagnostic, string source) =>
+        [.. DiagnosticFormatter.Layout(diagnostic, source, "main.race", English).Select(line => line.ToString())];
+
+    static Diagnostic Bracket(int open, int closedAt) =>
+        new(
+            DiagnosticCatalog.UnclosedBracket,
+            MessageId.UnclosedBracket,
+            [("open", "("), ("close", ")")],
+            new TextSpan(open, 1),
+            new TextSpan(closedAt, 1)
+        );
+
+    // A second place before the first is shown first, in the order of the lines.
+    [Fact]
+    public void A_second_place_before_the_first_comes_first()
+    {
+        const string source = "a is f(\n\nb is 2\n";
+        Assert.Equal(
+            ["1 | a is f(", "  |       - `)` is missing before this", "...", "3 | b is 2", "  | ^"],
+            Lines(Bracket(source.IndexOf('b'), source.IndexOf('(')), source)[3..^1]
+        );
+    }
+
+    // Two places on one short line share it: the line once, then the marks of each.
+    [Fact]
+    public void Two_places_on_one_line_show_it_once()
+    {
+        const string source = "a is f(1 b is 2\n";
+        Assert.Equal(
+            ["1 | a is f(1 b is 2", "  |       ^", "  |          - `)` is missing before this"],
+            Lines(Bracket(source.IndexOf('('), source.IndexOf('b')), source)[3..^1]
+        );
+    }
+
+    // On a line longer than the window, each place shows the part of the line around it, marked under its character.
+    [Fact]
+    public void Two_places_far_apart_on_a_long_line_show_a_part_each()
+    {
+        var source = "a is f(" + new string('1', 320) + " b is 2\n";
+        var lines = Lines(Bracket(source.IndexOf('('), source.IndexOf('b')), source);
+        var marked = lines
+            .Select((line, i) => (line, i))
+            .Where(pair => pair.line.StartsWith("  | ", StringComparison.Ordinal) && pair.line.Trim(' ', '|').Length > 0)
+            .Select(pair => lines[pair.i - 1][pair.line.IndexOfAny(['^', '-'])]);
+        Assert.Equal(['(', 'b'], marked);
+    }
+
+    // A warning is labelled as one, in its color, and so is the note of its repeats.
+    [Fact]
+    public void A_warning_is_labelled_as_one()
+    {
+        var warning = new DiagnosticDescriptor(
+            new DiagnosticCategory(0xA, "style"),
+            1,
+            "some-style",
+            DiagnosticSeverity.Warning
+        );
+        const string source = "a is 1;\nb is 2;\n";
+        Diagnostic At(int place) => new(warning, MessageId.NoSemicolon, [("character", "`;`")], new TextSpan(place, 1));
+        var lines = DiagnosticFormatter.Layout([At(6), At(14)], source, "main.race", English).Single();
+        Assert.Equal("warning[some-style]: Race has no `;`", lines[0].ToString());
+        Assert.Equal(DiagnosticStyle.Warning, lines[0].Pieces[0].Style);
+        Assert.Equal(DiagnosticStyle.Warning, lines[4].Pieces[1].Style);
+        Assert.Equal("  = note: the same warning on line 2", lines[^1].ToString());
+    }
+
+    // The note of a repeat names each other line once, never the line shown; repeats on that line alone need none.
+    [Fact]
+    public void A_repeat_names_each_other_line_once()
+    {
+        const string source = "a is 1;;\nb is 2;\n";
+        Diagnostic At(int place) =>
+            new(DiagnosticCatalog.UnexpectedCharacter, MessageId.NoSemicolon, [("character", "`;`")], new TextSpan(place, 1));
+        Assert.Equal(
+            "  = note: the same error on line 2",
+            DiagnosticFormatter.Layout([At(6), At(7), At(15)], source, "main.race", English).Single()[^1].ToString()
+        );
+        Assert.Equal(
+            "  = note: a statement ends with its line",
+            DiagnosticFormatter.Layout([At(6), At(7)], source, "main.race", English).Single()[^1].ToString()
+        );
+    }
+
+    // Diagnostics with a second place are never folded: each second place differs.
+    [Fact]
+    public void Diagnostics_with_a_second_place_are_all_shown()
+    {
+        const string source = "fn main()\n    a is f(1\n    b is 2\n    c is g(3\n    d is 4\n";
+        var diagnostics = SyntaxTree.Parse(source).Diagnostics;
+        Assert.Equal(2, diagnostics.Length);
+        Assert.Equal(2, DiagnosticFormatter.Layout(diagnostics, source, "main.race", English).Length);
+    }
+
     // The marks count columns on screen, not UTF-16 code units: a character two columns wide takes two.
     [Fact]
     public void A_wide_character_is_marked_by_two_carets()
