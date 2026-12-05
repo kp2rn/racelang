@@ -17,6 +17,11 @@ Their versions are those of `global.json` and `Directory.Packages.props`, which 
 The .NET runtime includes parts of other projects, listed with their licenses in
 <https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT>.
 
+The binary holds nothing of `benchmarks/programs/`, which keeps programs of other projects and their ports, each
+under the license that its folder holds: four programs of pyperformance, under the MIT license
+(`benchmarks/programs/pyperformance/COPYING`), and nbody, from the Computer Language Benchmarks Game, also under the
+revised BSD license (`benchmarks/programs/nbody/LICENSE-BENCHMARKS-GAME`).
+
 ## MIT License
 
 Copyright (c) .NET Foundation and Contributors (the .NET runtime and libraries, System.CommandLine)

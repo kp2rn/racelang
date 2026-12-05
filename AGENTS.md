@@ -22,6 +22,7 @@ checks and formats Race (`cartable fmt`), and no Race program runs yet. The plan
 | `tests/` | The tests ([tests/README.md](tests/README.md)); `tests/errors/` holds broken files and the exact errors they give |
 | `benchmarks/Cartable.Benchmarks/` | The benchmarks of Cartable, on BenchmarkDotNet: each stage and the command ([benchmarks/README.md](benchmarks/README.md)) |
 | `examples/` | Golden examples: `main.race` and the Rust crate, written by hand, that the compiler should generate for it |
+| `benchmarks/` | The workloads of step 2 in every version, which `just bench` (`eng/bench.py`) measures in the dev container |
 | `branding/` | Logos, icons and colors; `branding/README.md` has the rules for using them |
 | `eng/` | Scripts (Python, run with `uv run`) and the pinned command-line tools (`pyproject.toml`, `uv.lock`) |
 
@@ -39,6 +40,7 @@ just format           # format C#, the expected Rust, race-std and the scripts o
 just update-expected  # rewrite the expected outputs (tests/errors, snapshots), then review them with git diff
 just smoke artifacts/win-x64/cartable.exe   # check a published binary, after just publish win-x64
 just cartable fmt --check examples
+just bench            # measure the workloads of benchmarks/ in every version, in the dev container (minutes)
 ```
 
 ## Rules
