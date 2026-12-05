@@ -20,6 +20,7 @@ checks and formats Race (`cartable fmt`), and no Race program runs yet. The plan
 | `packages/race-std/` | A Rust crate: the Rust side of the Race library, in the cargo workspace of `examples/` |
 | `apps/Cartable.Cli/` | The `cartable` command, published with Native AOT |
 | `tests/` | The tests ([tests/README.md](tests/README.md)); `tests/errors/` holds broken files and the exact errors they give |
+| `benchmarks/Cartable.Benchmarks/` | The benchmarks of Cartable, on BenchmarkDotNet: each stage and the command ([benchmarks/README.md](benchmarks/README.md)) |
 | `examples/` | Golden examples: `main.race` and the Rust crate, written by hand, that the compiler should generate for it |
 | `branding/` | Logos, icons and colors; `branding/README.md` has the rules for using them |
 | `eng/` | Scripts (Python, run with `uv run`) and the pinned command-line tools (`pyproject.toml`, `uv.lock`) |

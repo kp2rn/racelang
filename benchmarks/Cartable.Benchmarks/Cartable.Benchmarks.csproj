@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <!-- BenchmarkDotNet needs public classes and methods; they are not an API and need no XML docs. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!--
+      The Native AOT run builds every project for a runtime, which makes cartable, published with Native AOT,
+      self-contained: the SDK refuses it under a project that is not (NETSDK1151). The benchmarks only call its code.
+    -->
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\apps\Cartable.Cli\Cartable.Cli.csproj" />
+    <ProjectReference Include="..\..\packages\Cartable.Syntax\Cartable.Syntax.csproj" />
+  </ItemGroup>
+</Project>

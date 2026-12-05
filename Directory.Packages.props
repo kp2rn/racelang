@@ -24,4 +24,9 @@
     <!-- Code coverage on Microsoft.Testing.Platform v2: `just coverage`. -->
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
   </ItemGroup>
+
+  <ItemGroup Label="Benchmarks">
+    <!-- MIT. Measures time and allocation, on the JIT and on Native AOT: `just bench-cartable`. -->
+    <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
+  </ItemGroup>
 </Project>
