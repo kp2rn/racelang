@@ -74,71 +74,75 @@ fn offset_momentum(bodies: &mut [Body]) {
     }
 }
 
+/// The sun and the four giant planets.
+const SYSTEM: [Body; 5] = [
+    Body {
+        position: [0.0; 3],
+        velocity: [0.0; 3],
+        mass: SOLAR_MASS,
+    },
+    Body {
+        position: [
+            4.841_431_442_464_721,
+            -1.160_320_044_027_428_4,
+            -0.103_622_044_471_123_11,
+        ],
+        velocity: [
+            1.660_076_642_744_037e-3 * DAYS_PER_YEAR,
+            7.699_011_184_197_404e-3 * DAYS_PER_YEAR,
+            -6.904_600_169_720_63e-5 * DAYS_PER_YEAR,
+        ],
+        mass: 9.547_919_384_243_266e-4 * SOLAR_MASS,
+    },
+    Body {
+        position: [
+            8.343_366_718_244_58,
+            4.124_798_564_124_305,
+            -0.403_523_417_114_321_4,
+        ],
+        velocity: [
+            -2.767_425_107_268_624e-3 * DAYS_PER_YEAR,
+            4.998_528_012_349_172e-3 * DAYS_PER_YEAR,
+            2.304_172_975_737_639_3e-5 * DAYS_PER_YEAR,
+        ],
+        mass: 2.858_859_806_661_308e-4 * SOLAR_MASS,
+    },
+    Body {
+        position: [
+            12.894_369_562_139_131,
+            -15.111_151_401_698_631,
+            -0.223_307_578_892_655_73,
+        ],
+        velocity: [
+            2.964_601_375_647_616e-3 * DAYS_PER_YEAR,
+            2.378_471_739_594_809_5e-3 * DAYS_PER_YEAR,
+            -2.965_895_685_402_375_6e-5 * DAYS_PER_YEAR,
+        ],
+        mass: 4.366_244_043_351_563e-5 * SOLAR_MASS,
+    },
+    Body {
+        position: [
+            15.379_697_114_850_917,
+            -25.919_314_609_987_964,
+            0.179_258_772_950_371_18,
+        ],
+        velocity: [
+            2.680_677_724_903_893_2e-3 * DAYS_PER_YEAR,
+            1.628_241_700_382_423e-3 * DAYS_PER_YEAR,
+            -9.515_922_545_197_159e-5 * DAYS_PER_YEAR,
+        ],
+        mass: 5.151_389_020_466_114_5e-5 * SOLAR_MASS,
+    },
+];
+
 fn main() {
     let runs: usize = std::env::args()
         .nth(1)
         .and_then(|arg| arg.parse().ok())
         .unwrap_or(1);
-    let mut bodies = [
-        Body {
-            position: [0.0; 3],
-            velocity: [0.0; 3],
-            mass: SOLAR_MASS,
-        },
-        Body {
-            position: [
-                4.841_431_442_464_721,
-                -1.160_320_044_027_428_4,
-                -0.103_622_044_471_123_11,
-            ],
-            velocity: [
-                1.660_076_642_744_037e-3 * DAYS_PER_YEAR,
-                7.699_011_184_197_404e-3 * DAYS_PER_YEAR,
-                -6.904_600_169_720_63e-5 * DAYS_PER_YEAR,
-            ],
-            mass: 9.547_919_384_243_266e-4 * SOLAR_MASS,
-        },
-        Body {
-            position: [
-                8.343_366_718_244_58,
-                4.124_798_564_124_305,
-                -0.403_523_417_114_321_4,
-            ],
-            velocity: [
-                -2.767_425_107_268_624e-3 * DAYS_PER_YEAR,
-                4.998_528_012_349_172e-3 * DAYS_PER_YEAR,
-                2.304_172_975_737_639_3e-5 * DAYS_PER_YEAR,
-            ],
-            mass: 2.858_859_806_661_308e-4 * SOLAR_MASS,
-        },
-        Body {
-            position: [
-                12.894_369_562_139_131,
-                -15.111_151_401_698_631,
-                -0.223_307_578_892_655_73,
-            ],
-            velocity: [
-                2.964_601_375_647_616e-3 * DAYS_PER_YEAR,
-                2.378_471_739_594_809_5e-3 * DAYS_PER_YEAR,
-                -2.965_895_685_402_375_6e-5 * DAYS_PER_YEAR,
-            ],
-            mass: 4.366_244_043_351_563e-5 * SOLAR_MASS,
-        },
-        Body {
-            position: [
-                15.379_697_114_850_917,
-                -25.919_314_609_987_964,
-                0.179_258_772_950_371_18,
-            ],
-            velocity: [
-                2.680_677_724_903_893_2e-3 * DAYS_PER_YEAR,
-                1.628_241_700_382_423e-3 * DAYS_PER_YEAR,
-                -9.515_922_545_197_159e-5 * DAYS_PER_YEAR,
-            ],
-            mass: 5.151_389_020_466_114_5e-5 * SOLAR_MASS,
-        },
-    ];
+    let mut bodies = SYSTEM;
     for _ in 0..runs {
+        bodies = SYSTEM;
         offset_momentum(&mut bodies);
         let start = Instant::now();
         energy(&bodies);

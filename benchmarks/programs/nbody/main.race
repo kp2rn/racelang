@@ -79,9 +79,9 @@ private fn bench_nbody(loops: int, reference: int, iterations: int, bodies: Body
         report_energy(bodies, pairs)
     return start.elapsed().seconds
 
-private fn main()
-    runs is int.parse(env.args()[0]) else 1
-    mut bodies is [
+/// SYSTEM: the sun and the four giant planets.
+private fn system(): Body[]
+    return [
         Body([0.0, 0.0, 0.0], [0.0, 0.0, 0.0], SOLAR_MASS),
         Body(
             [4.84143144246472090e+00, -1.16032004402742839e+00, -1.03622044471123109e-01],
@@ -120,8 +120,13 @@ private fn main()
             5.15138902046611451e-05 * SOLAR_MASS,
         ),
     ]
+
+private fn main()
+    runs is int.parse(env.args()[0]) else 1
+    mut bodies is system()
     pairs is combinations(bodies.length)
     for _ in range(runs)
+        bodies = system()                   // each run starts from the same bodies, as in original.py
         seconds is bench_nbody(1, 0, ITERATIONS, bodies, pairs)
         eprint("loop {seconds}")
     print("{report_energy(bodies, pairs):.9}")

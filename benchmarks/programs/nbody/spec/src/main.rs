@@ -104,11 +104,9 @@ fn bench_nbody(
     start.elapsed().as_secs_f64()
 }
 
-fn main() {
-    let runs = env::args().skip(1).collect::<Vec<String>>()[0]
-        .parse::<i64>()
-        .unwrap_or(1);
-    let mut bodies = vec![
+/// SYSTEM: the sun and the four giant planets.
+fn system() -> Vec<Body> {
+    vec![
         Body {
             position: [0.0, 0.0, 0.0],
             velocity: [0.0, 0.0, 0.0],
@@ -166,9 +164,17 @@ fn main() {
             ],
             mass: 5.15138902046611451e-05 * SOLAR_MASS,
         },
-    ];
+    ]
+}
+
+fn main() {
+    let runs = env::args().skip(1).collect::<Vec<String>>()[0]
+        .parse::<i64>()
+        .unwrap_or(1);
+    let mut bodies = system();
     let pairs = combinations(bodies.len() as i64);
     for _ in 0..runs {
+        bodies = system();
         let seconds = bench_nbody(1, 0, ITERATIONS, &mut bodies, &pairs);
         eprintln!("loop {seconds:?}");
     }

@@ -74,11 +74,13 @@ def offset_momentum(reference, velocities, masses):
     velocities[reference, 2] = pz / masses[reference]
 
 
-positions = np.array([body[0] for body in nbody.SYSTEM])
-velocities = np.array([body[1] for body in nbody.SYSTEM])
+first_positions = np.array([body[0] for body in nbody.SYSTEM])
+first_velocities = np.array([body[1] for body in nbody.SYSTEM])
 masses = np.array([body[2] for body in nbody.SYSTEM])
 pairs = np.array([(i, j) for i in range(len(masses) - 1) for j in range(i + 1, len(masses))])
+positions, velocities = first_positions.copy(), first_velocities.copy()
 for _ in range(int(sys.argv[1])):
+    positions, velocities = first_positions.copy(), first_velocities.copy()  # each run starts from the same bodies
     offset_momentum(0, velocities, masses)
     start = time.perf_counter()
     report_energy(positions, velocities, masses, pairs)
