@@ -444,7 +444,11 @@ internal sealed partial class Parser
     {
         if (CurrentKind is not (NewLineToken or EndOfFileToken))
         {
-            Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.LineShouldEnd, Describe("found", Current));
+            // A field, a variant or an arm of Rust or JavaScript, `city: String,`: the `,` alone, one rule for all.
+            if (CurrentKind == CommaToken && Peek(1) is NewLineToken or EndOfFileToken)
+                Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.LineEndComma);
+            else
+                Report(DiagnosticCatalog.UnexpectedToken, CurrentSpan, MessageId.LineShouldEnd, Describe("found", Current));
             return CurrentKind == MatchKeyword && !header ? SkipLineAndBlock() : SkipRestOfLine();
         }
         return Expect(NewLineToken);

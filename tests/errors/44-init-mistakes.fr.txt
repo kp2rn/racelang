@@ -27,4 +27,4 @@ erreur[invalid-block] : Race ouvre un bloc par l'indentation, pas par `:`
    |
 14 |     static init:
    |                ^
-   = aide : supprimez le `:`
+   = aide : supprimez le `:` à la fin de chaque en-tête du fichier

@@ -328,6 +328,9 @@ public enum MessageId
     /// <summary><c>unexpected-token</c></summary>
     LineShouldEnd,
 
+    /// <summary><c>unexpected-token</c></summary>
+    LineEndComma,
+
     /// <summary><c>invalid-inheritance</c></summary>
     ExtendsFirst,
 

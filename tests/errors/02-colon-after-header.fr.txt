@@ -3,4 +3,4 @@ erreur[invalid-block] : Race ouvre un bloc par l'indentation, pas par `:`
   |
 4 |     for n in range(3):
   |                      ^
-  = aide : supprimez le `:`
+  = aide : supprimez le `:` à la fin de chaque en-tête du fichier

@@ -3,4 +3,4 @@ erreur[invalid-block] : Race délimite les blocs par l'indentation, pas par des 
   |
 3 | private fn main() {
   |                   ^
-  = aide : supprimez les accolades et indentez les lignes du bloc sous son en-tête
+  = aide : supprimez les accolades de tous les blocs du fichier, et indentez les lignes de chaque bloc sous son en-tête

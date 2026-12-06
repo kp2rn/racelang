@@ -447,7 +447,8 @@ internal sealed partial class Parser
     (GreenNode Value, GreenToken? NewLine) ParseValue() => ParseValue(out _);
 
     // A value, then the end of its line; a `match` value ends with its arms. `afterValue` counts the errors once the
-    // value is read, before the end of its line is checked: a help quotes a value that reads well, whatever follows.
+    // value and its line are read: a help quotes the value only when nothing else stands on the line, but a `;` at its
+    // end, which is reported apart, so that `x = 1;` gives `x is 1` and `x = a ? b : c` never gives `x is a`.
     (GreenNode Value, GreenToken? NewLine) ParseValue(out int afterValue)
     {
         if (CurrentKind == MatchKeyword)
@@ -457,8 +458,12 @@ internal sealed partial class Parser
             return (match, null);
         }
         var value = ParseExpression();
+        var semicolon = Current is { Kind: BadToken, Text: ";" } && Peek(1) is NewLineToken or EndOfFileToken;
         afterValue = diagnostics.Count;
-        return (value, ExpectNewLine());
+        var newLine = ExpectNewLine();
+        if (!semicolon)
+            afterValue = diagnostics.Count;
+        return (value, newLine);
     }
 
     GreenNode ParseMatch()

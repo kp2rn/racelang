@@ -3,8 +3,15 @@ error[invalid-member]: a constructor is an `init`
   |
 4 |     public Dog(name: text)
   |            ^^^
+  = help: write `public init(name: text)`
+
+error[invalid-member]: a constructor is an `init`
+ --> 49-constructor-habits.race:8:5  3024
+  |
+8 |     def __init__(self, name):
+  |     ^^^
   = help: write `public init(...)`
-  = note: the same error on 2 other lines: 8, 12
+  = note: the same error on line 12
 
 error[invalid-function]: Race declares a method with `fn`
   --> 49-constructor-habits.race:16:21  3015

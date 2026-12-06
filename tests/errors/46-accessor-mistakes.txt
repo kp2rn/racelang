@@ -18,7 +18,7 @@ error[invalid-block]: Race marks blocks by indentation, not braces
    |
 14 |         get { return 1 }
    |             ^
-   = help: remove the braces and indent the lines of the block under its header
+   = help: remove the braces of every block in the file, and indent the lines of each block under its header
 
 error[invalid-member]: `get` takes no parentheses
   --> 46-accessor-mistakes.race:17:12  3024
@@ -32,7 +32,7 @@ error[invalid-block]: Race opens a block with indentation, not `:`
    |
 21 |         get:
    |            ^
-   = help: remove the `:`
+   = help: remove the `:` at the end of every header in the file
    = note: the same error on line 27
 
 error[invalid-member]: `set` names its value with one name and no type
