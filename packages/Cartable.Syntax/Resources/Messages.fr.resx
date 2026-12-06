@@ -1091,7 +1091,7 @@
     <comment>invalid-editorconfig, what to write</comment>
   </data>
   <data name="EditorConfigFixed" xml:space="preserve">
-    <value>un fichier Race prend `{key} = {expected}`, pas `{value}`</value>
+    <value>un fichier Race demande `{key} = {expected}`, pas `{value}`</value>
     <comment>invalid-editorconfig, what is wrong: key, a key of EditorConfig such as end_of_line; expected, the one value a Race file takes, such as lf; value, the value as written</comment>
   </data>
   <data name="EditorConfigFixed_help" xml:space="preserve">
@@ -1099,11 +1099,11 @@
     <comment>invalid-editorconfig, what to write</comment>
   </data>
   <data name="EditorConfigFixed_note" xml:space="preserve">
-    <value>un éditeur qui suit `{key} = {value}` déferait ce qu'écrit `cartable fmt`</value>
+    <value>un éditeur qui suit `{key} = {value}` défait ce qu'écrit `cartable fmt`</value>
     <comment>invalid-editorconfig, why</comment>
   </data>
   <data name="EditorConfigIndentSize" xml:space="preserve">
-    <value>un niveau d'indentation prend de 1 à {most} espaces, pas `{value}`</value>
+    <value>un niveau d'indentation compte de 1 à {most} espaces, pas `{value}`</value>
     <comment>invalid-editorconfig, what is wrong: most, the most spaces of a level; value, the value of indent_size as written</comment>
   </data>
   <data name="EditorConfigIndentSize_help" xml:space="preserve">
@@ -1127,7 +1127,7 @@
     <comment>invalid-editorconfig, what to write</comment>
   </data>
   <data name="EditorConfigUnknownKey" xml:space="preserve">
-    <value>Cartable n'a pas de clé `{key}`</value>
+    <value>`{key}` n'est pas une clé de Cartable</value>
     <comment>invalid-editorconfig, what is wrong: key, a key with the prefix cartable_, lowercased</comment>
   </data>
   <data name="EditorConfigUnknownKey_help" xml:space="preserve">
@@ -1135,23 +1135,23 @@
     <comment>invalid-editorconfig, what to write</comment>
   </data>
   <data name="EditorConfigUnknownKey_note" xml:space="preserve">
-    <value>une clé mal écrite ne réglerait rien : toute clé qui commence par `cartable_` est donc vérifiée</value>
+    <value>une clé mal écrite ne règle rien : toute clé qui commence par `cartable_` est donc vérifiée</value>
     <comment>invalid-editorconfig, why</comment>
   </data>
   <data name="LineTooLong" xml:space="preserve">
-    <value>cette ligne fait {width} colonnes de large, au-delà du `max_line_length` de {limit}</value>
+    <value>cette ligne fait {width} colonnes de large, au-delà des {limit} que permet `max_line_length`</value>
     <comment>line-too-long, what is wrong: width, the columns the line takes on screen; limit, the most, from the .editorconfig of the file or else 128</comment>
   </data>
   <data name="LineTooLong_help" xml:space="preserve">
-    <value>nommez-en une partie, avec une variable ou une fonction, ou coupez en deux un long texte ou commentaire</value>
+    <value>mettez l'expression entre parenthèses et coupez-la là où elle se lit bien, nommez-en une partie, ou coupez un long texte avec `+` et un long commentaire sur deux lignes</value>
     <comment>line-too-long, what to write</comment>
   </data>
   <data name="LineTooLong_note" xml:space="preserve">
-    <value>`cartable fmt` ne coupe une ligne qu'entre les éléments d'une liste et les étapes d'une chaîne</value>
+    <value>`cartable fmt` ne coupe une ligne qu'entre les éléments d'une liste et les étapes d'une chaîne, et garde les sauts de ligne écrits entre parenthèses, crochets ou accolades</value>
     <comment>line-too-long, why</comment>
   </data>
   <data name="TooManyParameters" xml:space="preserve">
-    <value>`{name}` prend {count} paramètres, au-delà du `cartable_max_parameters` de {limit}</value>
+    <value>`{name}` prend {count} paramètres, au-delà des {limit} que permet `cartable_max_parameters`</value>
     <comment>too-many-parameters, what is wrong: name, the name of the function, or init; count, its parameters; limit, the most, from the .editorconfig of the file or else 7</comment>
   </data>
   <data name="TooManyParameters_help" xml:space="preserve">
@@ -1159,11 +1159,11 @@
     <comment>too-many-parameters, what to write</comment>
   </data>
   <data name="TooManyParameters_note" xml:space="preserve">
-    <value>un appel à beaucoup d'arguments est facile à mal écrire : deux du même type peuvent s'échanger sans qu'on le voie</value>
+    <value>on se trompe facilement dans un appel à beaucoup d'arguments : deux arguments du même type peuvent être intervertis sans qu'on le voie</value>
     <comment>too-many-parameters, why</comment>
   </data>
   <data name="TooManyNestedBlocks" xml:space="preserve">
-    <value>cette ligne ouvre un bloc à {depth} niveaux de profondeur, au-delà du `cartable_max_nesting` de {limit}</value>
+    <value>cette ligne ouvre un bloc à {depth} niveaux de profondeur, au-delà des {limit} que permet `cartable_max_nesting`</value>
     <comment>too-many-nested-blocks, what is wrong: depth, the blocks inside the function down to the one of the line, itself included; limit, the most, from the .editorconfig of the file or else 5</comment>
   </data>
   <data name="TooManyNestedBlocks_help" xml:space="preserve">

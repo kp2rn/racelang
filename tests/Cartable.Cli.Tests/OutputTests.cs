@@ -70,10 +70,11 @@ public sealed partial class OutputTests : CartableRunner
     [MemberData(nameof(Cultures))]
     public void Fmt_findings(string language)
     {
-        Write(".editorconfig", "[*.race]\nmax_line_length = 40\ncartable_max_parameters = 2\ncartable_max_nesting = 1\n");
+        Write(".editorconfig", "[*.race]\nmax_line_length = 40\ncartable_max_parameters = 2\ncartable_max_nesting = 2\n");
         var wide = Write(
             "wide.race",
-            "private fn main()\n    if ready\n        if done\n            print(\"this text is longer than forty columns\")\n"
+            "private fn main()\n    if ready\n        if done\n            if late\n"
+                + "                print(\"this text is longer than forty columns\")\n"
         );
         var messy = Write("messy.race", "private fn  f(a: int, b: int, c: int)\n    pass\n");
         Write("broken.race", "private fn main()\n    total: int = 0\n");
