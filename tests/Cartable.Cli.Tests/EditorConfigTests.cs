@@ -1,3 +1,4 @@
+using System.Runtime.Versioning;
 using Cartable.Cli.Localization;
 using Cartable.Cli.Settings;
 using Cartable.Syntax;
@@ -243,15 +244,66 @@ public sealed class EditorConfigTests : CartableRunner
         Assert.Equal(OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? ExitCode.Failure : ExitCode.Success, searched);
     }
 
-    // A link named .editorconfig that leads nowhere is no file, as for the system: named or searched, the folder has none.
-    [Fact]
-    public void A_dangling_link_named_editorconfig_is_no_editorconfig()
+    // A link named .editorconfig is what it leads to, as for the system: a file, read through it, or no .editorconfig when
+    // it leads nowhere or to a folder. Named or searched, the folder gives the same settings: two spaces from the file
+    // make `a.race` one to format.
+    [Theory]
+    [InlineData("a file", ExitCode.Failure)]
+    [InlineData("nothing", ExitCode.Success)]
+    [InlineData("a folder", ExitCode.Success)]
+    public void A_link_named_editorconfig_is_what_it_leads_to(string target, int code)
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "Links need Unix: Windows asks for rights to link.");
-        File.CreateSymbolicLink(Path.Combine(Folder, ".editorconfig"), Path.Combine(Folder, "missing"));
+        var to = Path.Combine(Folder, "target");
+        if (target == "a file")
+            File.WriteAllText(to, "[*.race]\nindent_size = 2\n");
+        else if (target == "a folder")
+            Directory.CreateDirectory(to);
+        File.CreateSymbolicLink(Path.Combine(Folder, ".editorconfig"), to);
+        var file = Write("a.race", "private fn main()\n    pass\n");
+        Assert.Equal(code, Cartable("fmt", "--check", Folder).Code);
+        Assert.Equal(code, Cartable("fmt", "--check", file).Code);
+    }
+
+    // A folder named .editorconfig holds no settings, named or searched.
+    [Fact]
+    public void A_folder_named_editorconfig_is_no_editorconfig()
+    {
+        Directory.CreateDirectory(Path.Combine(Folder, ".editorconfig"));
         var file = Write("a.race", "private fn main()\n    pass\n");
         Assert.Equal(ExitCode.Success, Cartable("fmt", "--check", Folder).Code);
         Assert.Equal(ExitCode.Success, Cartable("fmt", "--check", file).Code);
+    }
+
+    // An .editorconfig that the user may not read can hold settings: named or searched, its files stay as they are.
+    [Fact]
+    [UnsupportedOSPlatform("windows")]
+    public void An_editorconfig_without_the_right_to_read_is_a_problem()
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "File modes need Unix.");
+        var path = Write(".editorconfig", "[*.race]\nindent_size = 2\n");
+        File.SetUnixFileMode(path, UnixFileMode.None);
+        Assert.SkipWhen(CanRead(path), "This user reads every file, as root does.");
+        var file = Write("a.race", "private fn main()\n    pass\n");
+        foreach (var named in (string[])[Folder, file])
+        {
+            var (code, _, error) = Cartable("fmt", "--check", named);
+            Assert.Equal(ExitCode.Failure, code);
+            Assert.StartsWith($"error[file-access]: cannot read {path}: access is denied", error);
+        }
+    }
+
+    static bool CanRead(string path)
+    {
+        try
+        {
+            File.ReadAllBytes(path);
+            return true;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     // What the line meant to set is unknown, so no file below it is formatted. The line is marked without the spaces

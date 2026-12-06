@@ -61,12 +61,18 @@ internal sealed class EditorConfig
         return chain;
     }
 
-    // A file that cannot be read stands as a problem: a setting it may hold cannot be ignored.
-    EditorConfigFile Read(string path)
+    // A file that cannot be read stands as a problem: a setting it may hold cannot be ignored. One that the system does
+    // not find as it opens it is none: a link that leads nowhere, which File.Exists counts on Unix, or a file deleted
+    // since the look.
+    EditorConfigFile? Read(string path)
     {
         try
         {
             return EditorConfigFile.Parse(path, TextFiles.ReadUtf8(path), GlobOf);
+        }
+        catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return null;
         }
         catch (DecoderFallbackException)
         {
