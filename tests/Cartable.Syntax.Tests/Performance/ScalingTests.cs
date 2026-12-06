@@ -70,13 +70,16 @@ public sealed class ScalingTests
             return () => Formatter.Format(tree);
         });
 
-    // Chains side by side on a line far wider than the limit: they are operands, which do not break, and their lists break
-    // in one round, not a round each.
-    [Fact]
-    public void Formatting_a_long_line_of_chains_is_linear() => AssertLinear(1_000, chains =>
+    // Chains side by side on a line far wider than the limit: they are operands, after `not` or in parentheses too, which
+    // do not break, and their lists break in one round, not a round each.
+    [Theory]
+    [InlineData("a.f(1).g(2)", " + ")]
+    [InlineData("not a.f(1).g(2)", " and ")]
+    [InlineData("(a.f(1).g(2))", " + ")]
+    public void Formatting_a_long_line_of_chains_is_linear(string chain, string between) => AssertLinear(1_000, chains =>
         {
             var tree = SyntaxTree.Parse(
-                $"private fn main()\n    x is a.f(1).g(2){string.Concat(Enumerable.Repeat(" + a.f(1).g(2)", chains))}\n"
+                $"private fn main()\n    x is {string.Join(between, Enumerable.Repeat(chain, chains + 1))}\n"
             );
             return () => Formatter.Format(tree);
         });

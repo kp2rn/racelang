@@ -1,0 +1,21 @@
+// A chain does not break as an operand, of `and`, `+`, `is`, `as`, a conditional, a sign or `not`, in parentheses or
+// after `try` too: its lists break, and a line with none stays wide. A chain in parentheses that are no operand breaks.
+private fn main()
+    ready is not order.lines().map(lambda l => l.cents).is_empty() and not order.taxes().map(
+        lambda t => t.cents,
+    ).is_empty() and not order.fees().is_empty()
+    empty is not order.lines().first().is_empty() and not order.taxes().first().is_empty() and not order.fees().first().is_empty()
+    total is (order.lines().first().cents()) + (order.taxes().first().cents()) + (order.fees().first().cents()) + (order.tips().first().cents())
+    due is -order.lines().first().product().price().cents() - order.taxes().first().rate().cents() - order.fees().first().cents()
+    kept is cloneof order.lines().filter(
+        lambda line => line.cents > minimum_cents_of_a_line_that_this_shop_keeps_in_its_books,
+    ).collect()
+    done is order.lines().first().product().category().state() is Done and order.taxes().first().rate().category().state() is Done
+    cents is order.lines().first().product().price().cents() as float + order.taxes().first().rate().cents() as float + order.tips().first().cents() as float
+    label is order.lines().first().product().name() if order.lines().first().product().named() else order.fees().first().product().name()
+    paid is (try order.lines().first().product().price().cents()) + (try order.taxes().first().rate().cents()) + (try order.fees().first().cents())
+    sum is (orders
+        .values()
+        .filter(lambda order => order.paid and order.total > minimum_total_for_free_delivery)
+        .map(lambda order => order.total)
+        .sum())
