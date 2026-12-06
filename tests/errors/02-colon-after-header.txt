@@ -3,4 +3,4 @@ error[invalid-block]: Race opens a block with indentation, not `:`
   |
 4 |     for n in range(3):
   |                      ^
-  = help: remove the `:`
+  = help: remove the `:` at the end of every header in the file

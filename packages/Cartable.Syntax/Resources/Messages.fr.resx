@@ -222,6 +222,10 @@
     <value>Race n'a pas de `;`</value>
     <comment>unexpected-character, what is wrong: no hole</comment>
   </data>
+  <data name="NoSemicolon_help" xml:space="preserve">
+    <value>supprimez le `;` après chaque instruction du fichier</value>
+    <comment>unexpected-character, what to write</comment>
+  </data>
   <data name="NoSemicolon_note" xml:space="preserve">
     <value>une instruction se termine en fin de ligne</value>
     <comment>unexpected-character, why</comment>
@@ -412,18 +416,18 @@
   </data>
   <data name="PythonDef" xml:space="preserve">
     <value>Race déclare une fonction avec `fn`, pas avec `{word}`</value>
-    <comment>invalid-function, what is wrong: word, the word written, such as def; name; parameters, none or some</comment>
+    <comment>invalid-function, what is wrong: word, the word written, such as def; name; parameters, none, some or written; header, the header as Race writes it when written, else empty</comment>
   </data>
   <data name="PythonDef_help" xml:space="preserve">
-    <value>{parameters, select, none {écrivez `fn {name}()`} other {écrivez `fn {name}(...)`, avec un type pour chaque paramètre}}</value>
+    <value>{parameters, select, written {écrivez `{header}`} none {écrivez `fn {name}()`} other {écrivez `fn {name}(...)`, avec un type pour chaque paramètre}}</value>
     <comment>invalid-function, what to write</comment>
   </data>
   <data name="ParameterTypeFirst" xml:space="preserve">
     <value>Race écrit le type d'un paramètre après son nom</value>
-    <comment>invalid-function, what is wrong: name and type, the parameter as Race writes it</comment>
+    <comment>invalid-function, what is wrong: parameters, this parameter and the next ones written type first, as Race writes them</comment>
   </data>
   <data name="ParameterTypeFirst_help" xml:space="preserve">
-    <value>écrivez `{name}: {type}`</value>
+    <value>écrivez `{parameters}`</value>
     <comment>invalid-function, what to write</comment>
   </data>
   <data name="TypedFunction" xml:space="preserve">
@@ -504,10 +508,10 @@
   </data>
   <data name="WriteInit" xml:space="preserve">
     <value>un constructeur est un `init`</value>
-    <comment>invalid-member, what is wrong: no hole</comment>
+    <comment>invalid-member, what is wrong: shown, yes when the header is written, else no; header, the header as Race writes it, or empty</comment>
   </data>
   <data name="WriteInit_help" xml:space="preserve">
-    <value>écrivez `public init(...)`</value>
+    <value>{shown, select, yes {écrivez `{header}`} other {écrivez `public init(...)`}}</value>
     <comment>invalid-member, what to write</comment>
   </data>
   <data name="InitOutsideType" xml:space="preserve">
@@ -895,7 +899,7 @@
     <comment>invalid-block, what is wrong: no hole</comment>
   </data>
   <data name="HeaderColon_help" xml:space="preserve">
-    <value>supprimez le `:`</value>
+    <value>supprimez le `:` à la fin de chaque en-tête du fichier</value>
     <comment>invalid-block, what to write</comment>
   </data>
   <data name="InlineBlock" xml:space="preserve">
@@ -911,7 +915,7 @@
     <comment>invalid-block, what is wrong: no hole</comment>
   </data>
   <data name="BracesBlock_help" xml:space="preserve">
-    <value>supprimez les accolades et indentez les lignes du bloc sous son en-tête</value>
+    <value>supprimez les accolades de tous les blocs du fichier, et indentez les lignes de chaque bloc sous son en-tête</value>
     <comment>invalid-block, what to write</comment>
   </data>
   <data name="EqualsInCondition" xml:space="preserve">
@@ -965,6 +969,18 @@
   <data name="LineShouldEnd" xml:space="preserve">
     <value>il faut la fin de la ligne ici, pas {found}</value>
     <comment>unexpected-token, what is wrong: found, the token or a phrase</comment>
+  </data>
+  <data name="LineEndComma" xml:space="preserve">
+    <value>Race termine une ligne sans `,`</value>
+    <comment>unexpected-token, what is wrong: no hole</comment>
+  </data>
+  <data name="LineEndComma_help" xml:space="preserve">
+    <value>supprimez la `,`</value>
+    <comment>unexpected-token, what to write</comment>
+  </data>
+  <data name="LineEndComma_note" xml:space="preserve">
+    <value>un champ, une variante ou une branche de `match` occupe sa propre ligne</value>
+    <comment>unexpected-token, why</comment>
   </data>
   <data name="ExtendsFirst" xml:space="preserve">
     <value>`extends` vient avant `implements`</value>

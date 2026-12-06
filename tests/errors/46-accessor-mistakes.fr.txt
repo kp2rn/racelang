@@ -18,7 +18,7 @@ erreur[invalid-block] : Race délimite les blocs par l'indentation, pas par des 
    |
 14 |         get { return 1 }
    |             ^
-   = aide : supprimez les accolades et indentez les lignes du bloc sous son en-tête
+   = aide : supprimez les accolades de tous les blocs du fichier, et indentez les lignes de chaque bloc sous son en-tête
 
 erreur[invalid-member] : `get` n'a pas de parenthèses
   --> 46-accessor-mistakes.race:17:12  3024
@@ -32,7 +32,7 @@ erreur[invalid-block] : Race ouvre un bloc par l'indentation, pas par `:`
    |
 21 |         get:
    |            ^
-   = aide : supprimez le `:`
+   = aide : supprimez le `:` à la fin de chaque en-tête du fichier
    = note : la même erreur à la ligne 27
 
 erreur[invalid-member] : `set` nomme sa valeur avec un seul nom, sans type

@@ -3,7 +3,7 @@ error[invalid-block]: Race marks blocks by indentation, not braces
   |
 5 | {
   | ^
-  = help: remove the braces and indent the lines of the block under its header
+  = help: remove the braces of every block in the file, and indent the lines of each block under its header
 
 error[invalid-function]: Race declares a function with `fn`
  --> 53-c-family-habits.race:9:1  3015

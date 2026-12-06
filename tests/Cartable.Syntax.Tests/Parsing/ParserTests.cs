@@ -1077,13 +1077,17 @@ public sealed class ParserTests
     // A constructor of another language, or a line that starts with a modifier and declares nothing: one error, which
     // gives the Race form when it is known, and the next member is still read.
     [Theory]
-    [InlineData("public Dog(name: text)\n        self.name = name\n", "invalid-member", "`public init(...)`")]
-    [InlineData("Dog(name: text)\n        let a = 1\n", "invalid-member", "`public init(...)`")]
+    [InlineData("public Dog(name: text)\n        self.name = name\n", "invalid-member", "`public init(name: text)`")]
+    [InlineData("Dog(name: text)\n        let a = 1\n", "invalid-member", "`public init(name: text)`")]
     [InlineData("public Dog\n        pass\n", "invalid-member", "`public init(...)`")]
     [InlineData("public Dog(name: text) : base(name)\n        pass\n", "invalid-member", "`public init(...)`")]
     [InlineData("def __init__(self, name):\n        self.name = name\n", "invalid-member", "`public init(...)`")]
-    [InlineData("public def __init__(self):\n        pass\n", "invalid-member", "`public init(...)`")]
-    [InlineData("def speak(self):\n        pass\n", "invalid-function", "`fn speak(...)`")]
+    [InlineData("def __init__(self, name: text):\n        self.name = name\n", "invalid-member", "`public init(name: text)`")]
+    [InlineData("public def __init__(self):\n        pass\n", "invalid-member", "`public init()`")]
+    [InlineData("def speak(self):\n        pass\n", "invalid-function", "`fn speak()`")]
+    [InlineData("def area(self) -> float:\n        return 1.0\n", "invalid-function", "`fn area(): float`")]
+    [InlineData("def scale(self, k: float, by) -> float:\n        pass\n", "invalid-function", "`fn scale(...)`")]
+    [InlineData("constructor(title: text) {\n        pass\n    }\n", "invalid-member", "`public init(title: text)`")]
     [InlineData("init\n        pass\n", "invalid-member", "`public init(...)`")]
     [InlineData("public init\n        pass\n", "invalid-member", "`public init(...)`")]
     [InlineData("public override speak(): text\n        return name\n", "invalid-function", "write `fn` before `speak`")]
@@ -1450,13 +1454,24 @@ public sealed class ParserTests
     [InlineData(
         "class P\n    public init(string name, double price)\n        pass\n",
         "invalid-function",
-        "write `name: text`"
+        "write `name: text, price: float`"
     )]
+    [InlineData("fn f(name: text, double price)\n    pass\n", "invalid-function", "write `price: float`")]
+    [InlineData("fn f(int x = 1, int y)\n    pass\n", "invalid-function", "write `x: int`")]
     [InlineData("namespace Shop;\n", "invalid-declaration", "write `module Shop` on the first line")]
+    [InlineData("class P\n    x: int,\n    y: int\n", "unexpected-token", "Race ends a line without `,`")]
+    [InlineData(
+        "fn f(n: int): int\n    return match n\n        0 => 1,\n        _ => 2\n",
+        "unexpected-token",
+        "remove the `,`"
+    )]
     [InlineData("fn f()\n    print(Some(Reading { city: c }))\n", "invalid-call", "write `Reading(city: c)`")]
     [InlineData("fn f(n: int)\n    print(`Done: ${n}`)\n", "invalid-text", "write `\"Done: {n}\"`")]
     [InlineData("fn f()\n    int total = 0;\n", "invalid-declaration", "write `total: int is 0`")]
     [InlineData("fn f()\n    let total = 0;\n", "invalid-declaration", "write `total is 0`")]
+    // The rest of a line that Race cannot read hides the value: `a ? b : c` is not `a`.
+    [InlineData("fn f()\n    string label = n > 1 ? \"many\" : \"one\"\n", "invalid-declaration", "write `label: text is ...`")]
+    [InlineData("fn f()\n    let label = n > 1 ? \"many\" : \"one\";\n", "invalid-declaration", "write `label is ...`")]
     [InlineData(
         "fn f(line: text)\n    const parts = line.split(\",\")\n",
         "invalid-declaration",

@@ -462,7 +462,7 @@ internal sealed partial class Parser
             ReportImport();
         // `constructor(title)` of JavaScript.
         else if (word == "constructor" && Peek(1) == OpenParenToken)
-            Report(DiagnosticCatalog.InvalidMember, CurrentSpan, MessageId.WriteInit);
+            ReportInit(index);
         // `PASS_MARK = 10` of Python at the top of a file: a constant without `const`.
         else if (
             topLevel
@@ -549,7 +549,7 @@ internal sealed partial class Parser
                 );
         }
         else if (AtOtherConstructor())
-            Report(DiagnosticCatalog.InvalidMember, CurrentSpan, MessageId.WriteInit);
+            ReportInit(index);
         // `public override speak(): text` of C#, Java and Kotlin: a method without `fn`.
         else if (hasModifiers && CurrentKind == IdentifierToken && Peek(1) == OpenParenToken)
             Report(DiagnosticCatalog.InvalidFunction, CurrentSpan, MessageId.MethodWithoutFn, ("name", word));
@@ -670,16 +670,91 @@ internal sealed partial class Parser
     void ReportPythonDef()
     {
         if (TokenAt(index + 1).Text == "__init__")
-            Report(DiagnosticCatalog.InvalidMember, CurrentSpan, MessageId.WriteInit);
-        else
-            Report(
-                DiagnosticCatalog.InvalidFunction,
-                CurrentSpan,
-                MessageId.PythonDef,
-                ("word", Current.Text),
-                ("name", TokenAt(index + 1).Text),
-                MessageArgument.Key("parameters", Peek(3) == CloseParenToken ? "none" : "some")
-            );
+        {
+            ReportInit(index + 1);
+            return;
+        }
+        var header = RaceHeader(index + 1, $"fn {TokenAt(index + 1).Text}");
+        Report(
+            DiagnosticCatalog.InvalidFunction,
+            CurrentSpan,
+            MessageId.PythonDef,
+            ("word", Current.Text),
+            ("name", TokenAt(index + 1).Text),
+            MessageArgument.Key(
+                "parameters",
+                header is not null ? "written"
+                    : Peek(3) == CloseParenToken ? "none"
+                    : "some"
+            ),
+            ("header", header ?? "")
+        );
+    }
+
+    // A constructor of Python, JavaScript or C#, whose parameters open after `name`.
+    void ReportInit(int name)
+    {
+        var header = RaceHeader(name, "public init");
+        Report(
+            DiagnosticCatalog.InvalidMember,
+            CurrentSpan,
+            MessageId.WriteInit,
+            MessageArgument.Key("shown", header is null ? "no" : "yes"),
+            ("header", header ?? "")
+        );
+    }
+
+    // A header as Race writes it, `fn letter(avg: float): text`: `start`, then the parameters that open after `name`
+    // without `self`, then the result written after `->`. Null unless each parameter has its type and the whole reads
+    // as Race, so that the help never writes code Race refuses.
+    string? RaceHeader(int name, string start)
+    {
+        if (TokenAt(name + 1).Kind != OpenParenToken || ClosingBracket(name + 1) is not { } close)
+            return null;
+        var from = name + 2;
+        if (TokenAt(from).Kind == SelfKeyword)
+            from += TokenAt(from + 1).Kind == CommaToken ? 2 : 1;
+        // Each parameter, from its start to the next `,` outside brackets, is `name: Type`.
+        var (depth, segment) = (0, from);
+        for (var at = from; at < close; at++)
+            if (TokenAt(at).Kind is OpenParenToken or OpenBracketToken or LessThanToken)
+                depth++;
+            else if (TokenAt(at).Kind is CloseParenToken or CloseBracketToken or GreaterThanToken)
+                depth--;
+            else if (depth == 0 && TokenAt(at).Kind == CommaToken)
+            {
+                if (TokenAt(segment + 1).Kind != ColonToken)
+                    return null;
+                segment = at + 1;
+            }
+        if (from < close && TokenAt(segment + 1).Kind != ColonToken)
+            return null;
+        // `end` is the last token of the header: the `)`, or the last of the result type after `->`.
+        var (end, result) = (close, "");
+        if (TokenAt(close + 1).Kind == ArrowToken)
+        {
+            for (
+                end = close + 1;
+                TokenAt(end + 1).Kind is not (ColonToken or NewLineToken or OpenBraceToken or EndOfFileToken);
+
+            )
+                end++;
+            result = end > close + 1 ? ": " + Source(close + 2, end + 1) : ": ...";
+        }
+        // Then the line ends, or a `:` or a `{` opens the block; `: base(name)` of C# is more than a header.
+        if (
+            TokenAt(end + 1).Kind == ColonToken
+                ? TokenAt(end + 2).Kind is not (NewLineToken or EndOfFileToken)
+                : TokenAt(end + 1).Kind is not (NewLineToken or OpenBraceToken or EndOfFileToken)
+        )
+            return null;
+        var header = $"{start}({(from < close ? Source(from, close) : "")}){result}";
+        return
+            header.Length <= 60
+            && !header.Contains('\n')
+            && SyntaxTree.Parse($"class C\n    {header}\n        pass\n").Diagnostics.IsEmpty
+            ? header
+            : null;
     }
 
     GreenNode ParseFunction(GreenNode? modifiers, bool isAbstract)
@@ -941,21 +1016,35 @@ internal sealed partial class Parser
         // A Python habit: `self` first among the parameters of a method, which Race gives without a declaration.
         if (CurrentKind == SelfKeyword)
             Report(DiagnosticCatalog.InvalidFunction, CurrentSpan, MessageId.SelfParameter);
-        // `string name` of C, C# and Java: the type before the name, reported once and skipped.
-        else if (TypeLike(index) && Peek(1) == IdentifierToken && Peek(2) is CommaToken or CloseParenToken or EqualsToken)
+        // `string name` of C, C# and Java: the type before the name, reported once and skipped. The help writes this
+        // parameter and the next ones written the same way, which one error per line would leave for later rounds.
+        else if (TypeFirstParameter(index))
         {
+            var (parameters, last) = (new List<string>(), index);
+            for (var at = index; TypeFirstParameter(at); at += 3)
+            {
+                parameters.Add($"{TokenAt(at + 1).Text}: {RaceType(TokenAt(at).Text)}");
+                last = at + 1;
+                if (TokenAt(at + 2).Kind != CommaToken)
+                    break;
+            }
             Report(
                 DiagnosticCatalog.InvalidFunction,
-                CurrentSpan,
+                new TextSpan(CurrentSpan.Start, SpanOf(last).End - CurrentSpan.Start),
                 MessageId.ParameterTypeFirst,
-                ("name", TokenAt(index + 1).Text),
-                ("type", RaceType(Current.Text))
+                ("parameters", string.Join(", ", parameters))
             );
             Skip();
         }
         var (name, type) = (ExpectName(), ParseTypeAnnotationIfAny());
         return GreenFactory.Parameter(name, type, ParseDefaultValue(name.Text + (type is null ? "" : Text(type))));
     }
+
+    // A parameter of C, C# or Java at a token: a type, then its name and what ends a parameter.
+    bool TypeFirstParameter(int at) =>
+        TypeLike(at)
+        && TokenAt(at + 1).Kind == IdentifierToken
+        && TokenAt(at + 2).Kind is CommaToken or CloseParenToken or EqualsToken;
 
     // `is 1`, the default value of a parameter, if any.
     GreenNode? ParseDefaultValue(string head)
