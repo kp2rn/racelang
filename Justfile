@@ -28,11 +28,12 @@ restore:
 ci: restore format-check lint test
 
 [group("checks")]
-[doc("Check the formatting of C#, of the expected Rust, of race-std, of the Rust of the benchmark and of the scripts of eng/ (fails if a file needs formatting).")]
+[doc("Check the formatting of C#, of the expected Rust, of race-std, of the Rust and the Race of the benchmark and of the scripts of eng/ (fails if a file needs formatting).")]
 format-check:
     dotnet csharpier check .
     cargo fmt --all --check --manifest-path examples/Cargo.toml
     cargo fmt --all --check --manifest-path benchmarks/programs/Cargo.toml
+    dotnet run --project apps/Cartable.Cli -- fmt --check benchmarks/programs
     {{ tool }} ruff format --check eng
 
 [group("checks")]
