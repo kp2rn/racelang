@@ -43,7 +43,7 @@ Files are rewritten in place. A file with errors is left unchanged and its error
     <comment>the description of cartable fmt: a summary line, then details</comment>
   </data>
   <data name="FmtCheckOption" xml:space="preserve">
-    <value>Change no file: fail if one is not in canonical form, as in CI.</value>
+    <value>Change no file: fail if one is not in canonical form or has a warning, as in CI.</value>
     <comment>the description of cartable fmt --check</comment>
   </data>
   <data name="FmtPathsArgument" xml:space="preserve">
@@ -190,6 +190,10 @@ Files are rewritten in place. A file with errors is left unchanged and its error
     <value>{count, plural, one {# more error in {path} is not shown.} other {# more errors in {path} are not shown.}}</value>
     <comment>after the first errors of a file that cartable fmt shows: count is the number of the others, path the file</comment>
   </data>
+  <data name="FmtMoreWarnings" xml:space="preserve">
+    <value>{count, plural, one {# more warning in {path} is not shown.} other {# more warnings in {path} are not shown.}}</value>
+    <comment>after the first warnings of a file that cartable fmt shows: count is the number of the others, path the file</comment>
+  </data>
   <data name="SettingsCannotRead" xml:space="preserve">
     <value>cannot read {path}: {reason}</value>
     <comment>an .editorconfig that cartable fmt could not read, which leaves the .race files below it unchanged: path is the .editorconfig, reason why, as FmtAccessDenied or SettingsNotUtf8</comment>
@@ -228,7 +232,11 @@ Files are rewritten in place. A file with errors is left unchanged and its error
   </data>
   <data name="SummaryUnchanged" xml:space="preserve">
     <value>{count, plural, one {# already formatted} other {# already formatted}}</value>
-    <comment>the last part of the summary of cartable fmt, after files of other parts: count is a number of files</comment>
+    <comment>a part of the summary of cartable fmt after others that name files: count is a number of files</comment>
+  </data>
+  <data name="SummaryWarnings" xml:space="preserve">
+    <value>{count, plural, one {# warning} other {# warnings}}</value>
+    <comment>the last part of the summary of cartable fmt: count is the number of warnings it showed</comment>
   </data>
   <data name="ListSeparator" xml:space="preserve">
     <value>, </value>
@@ -248,7 +256,7 @@ Files are rewritten in place. A file with errors is left unchanged and its error
   </data>
   <data name="HintExplain" xml:space="preserve">
     <value>Run {command} to learn why.</value>
-    <comment>after cartable fmt found errors: command is cartable explain and the slug of the first error</comment>
+    <comment>after cartable fmt showed errors or warnings: command is cartable explain and the slug of the first error, or else of the first warning</comment>
   </data>
   <data name="MarkSuccess" xml:space="preserve">
     <value>ok:</value>

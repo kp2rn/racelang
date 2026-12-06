@@ -175,6 +175,18 @@ public static class DiagnosticCatalog
     public static DiagnosticDescriptor InvalidLoop { get; } =
         Entry(Syntax, 25, "invalid-loop", "for (int i = 0; i < 3; i++)\n    print(i)", "for i in range(0, 3)\n    print(i)");
 
+    // Style: what goes over a limit of .editorconfig, which the formatter cannot fix
+
+    /// <summary><c>line-too-long</c>: a line wider than <c>max_line_length</c> that no rule of the format breaks.</summary>
+    public static DiagnosticDescriptor LineTooLong { get; } = Entry(Style, 1, "line-too-long", severity: Warning);
+
+    /// <summary><c>too-many-parameters</c>: a function or an <c>init</c> with more than <c>cartable_max_parameters</c>.</summary>
+    public static DiagnosticDescriptor TooManyParameters { get; } = Entry(Style, 2, "too-many-parameters", severity: Warning);
+
+    /// <summary><c>too-many-nested-blocks</c>: a block deeper in its function than <c>cartable_max_nesting</c>.</summary>
+    public static DiagnosticDescriptor TooManyNestedBlocks { get; } =
+        Entry(Style, 3, "too-many-nested-blocks", severity: Warning);
+
     // Bugs in cartable
 
     /// <summary><c>internal-error</c></summary>
@@ -215,6 +227,9 @@ public static class DiagnosticCatalog
             InvalidInheritance,
             InvalidMember,
             InvalidLoop,
+            LineTooLong,
+            TooManyParameters,
+            TooManyNestedBlocks,
             InternalError,
         }.OrderBy(entry => entry.Code, StringComparer.Ordinal),
     ];

@@ -11,7 +11,7 @@ Arguments :
   <chemins>   Fichiers et dossiers à formater. Les dossiers sont parcourus récursivement, sauf ceux dont le nom commence par un point et les liens vers des dossiers. Par défaut : le dossier courant.
 
 Options :
-  --check          Ne modifie aucun fichier : échoue si l'un d'eux n'est pas dans sa forme canonique, comme en CI.
+  --check          Ne modifie aucun fichier : échoue si l'un d'eux n'est pas dans sa forme canonique ou a un avertissement, comme en CI.
   -h, --help       Affiche cette aide : l'utilisation, les commandes et les options.
   --lang <en|fr>   La langue des messages : en (anglais) ou fr (français). Par défaut : la langue du système.
 

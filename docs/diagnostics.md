@@ -18,7 +18,7 @@ category without entries keeps its digit for the work that will fill it.
 | `7` | Semantics and control flow | 0 |
 | `8` | Ownership and copies | 0 |
 | `9` | Concurrency | 0 |
-| `A` | Style, conventions and formatting | 0 |
+| `A` | Style, conventions and formatting | 3 |
 | `B` | Rust: generation, rustc and cargo, the embedded toolchain, running programs | 0 |
 | `C` | Interop with Python, Rust, Lua and other languages | 0 |
 | `F` | Bugs in cartable | 1 |
@@ -617,6 +617,38 @@ Right:
 for i in range(0, 3)
     print(i)
 ```
+
+## A Style, conventions and formatting
+
+### `line-too-long`
+
+Code: `A001`. Severity: warning.
+
+A line is at most `max_line_length` columns wide on screen: 128, unless the `.editorconfig` of the file sets another
+number or `off`. `cartable fmt` breaks a wider line at its lists in brackets, one element per line, and at its chains,
+one step per line; what no rule breaks, such as a long text, a comment or a condition without brackets, stays, with this
+warning. Give a part of the line a name, with a variable or a function, or split a long text or comment in two. Like
+every warning of style, it makes only `cartable fmt --check` fail.
+
+### `too-many-parameters`
+
+Code: `A002`. Severity: warning.
+
+A function or an `init` takes at most `cartable_max_parameters` parameters: 7, unless the `.editorconfig` of the file
+sets another number or `off`. A call with many arguments is easy to get wrong, as two of the same type can swap unseen,
+and a function that needs that many often does several things. Group the parameters that go together in a `record`, or
+split the function. Like every warning of style, it makes only `cartable fmt --check` fail.
+
+### `too-many-nested-blocks`
+
+Code: `A003`. Severity: warning.
+
+A block is at most `cartable_max_nesting` levels deep inside its function: 5, unless the `.editorconfig` of the file
+sets another number or `off`. The block of an `if`, an `else`, a `for`, a `while`, a `parallel`, a `lock`, a lambda or
+an arm of a `match`, and the arms of a `match`, count one level each; the body of the function counts none. Each level
+is one more condition to keep in mind to read a line. Move the inner blocks into a function, or leave early with
+`return` or `continue`, so that the rest of the block loses a level. Like every warning of style, it makes only
+`cartable fmt --check` fail.
 
 ## F Bugs in cartable
 

@@ -190,6 +190,18 @@
     <value>Une boucle parcourt des valeurs : `for item in items`, `for (key, value) in prices`, et `while` répète tant que sa condition est vraie. Son en-tête ne se met pas entre parenthèses et ne finit pas par `:`, et Race compte avec `range` : `for i in range(0, 10)` va de 0 inclus à 10 exclu. Il n'y a ni boucle à trois parties, ni `foreach`, ni `of`.</value>
     <comment>the explanation of invalid-loop: the rule, why, and how to write what was meant</comment>
   </data>
+  <data name="line-too-long" xml:space="preserve">
+    <value>Une ligne fait au plus `max_line_length` colonnes de large à l'écran : 128, sauf si le `.editorconfig` du fichier fixe un autre nombre ou `off`. `cartable fmt` coupe une ligne plus large à ses listes entre parenthèses ou crochets, un élément par ligne, et à ses chaînes, une étape par ligne ; ce qu'aucune règle ne coupe, comme un long texte, un commentaire ou une condition sans parenthèses, reste, avec cet avertissement. Nommez une partie de la ligne, avec une variable ou une fonction, ou coupez en deux un long texte ou commentaire. Comme tout avertissement de style, il ne fait échouer que `cartable fmt --check`.</value>
+    <comment>the explanation of line-too-long: the rule, why, and how to write what was meant</comment>
+  </data>
+  <data name="too-many-parameters" xml:space="preserve">
+    <value>Une fonction ou un `init` prend au plus `cartable_max_parameters` paramètres : 7, sauf si le `.editorconfig` du fichier fixe un autre nombre ou `off`. Un appel à beaucoup d'arguments est facile à mal écrire, car deux du même type peuvent s'échanger sans qu'on le voie, et une fonction qui en demande autant fait souvent plusieurs choses. Regroupez dans un `record` les paramètres qui vont ensemble, ou découpez la fonction. Comme tout avertissement de style, il ne fait échouer que `cartable fmt --check`.</value>
+    <comment>the explanation of too-many-parameters: the rule, why, and how to write what was meant</comment>
+  </data>
+  <data name="too-many-nested-blocks" xml:space="preserve">
+    <value>Un bloc est au plus à `cartable_max_nesting` niveaux de profondeur dans sa fonction : 5, sauf si le `.editorconfig` du fichier fixe un autre nombre ou `off`. Le bloc d'un `if`, d'un `else`, d'un `for`, d'un `while`, d'un `parallel`, d'un `lock`, d'une lambda ou d'un bras de `match`, et les bras d'un `match`, comptent chacun un niveau ; le corps de la fonction n'en compte aucun. Chaque niveau est une condition de plus à garder en tête pour lire une ligne. Déplacez les blocs intérieurs dans une fonction, ou sortez plus tôt avec `return` ou `continue`, pour que la suite du bloc perde un niveau. Comme tout avertissement de style, il ne fait échouer que `cartable fmt --check`.</value>
+    <comment>the explanation of too-many-nested-blocks: the rule, why, and how to write what was meant</comment>
+  </data>
   <data name="internal-error" xml:space="preserve">
     <value>cartable s'est arrêté sur une exception : c'est un bug de cartable, jamais de votre code. Signalez-le sur &lt;https://github.com/kp2rn/racelang/issues&gt; avec la commande et le message.</value>
     <comment>the explanation of internal-error: the rule, why, and how to write what was meant</comment>

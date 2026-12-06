@@ -382,6 +382,15 @@ public enum MessageId
     /// <summary><c>invalid-editorconfig</c>: a key with the prefix <c>cartable_</c> that Cartable does not read.</summary>
     EditorConfigUnknownKey,
 
+    /// <summary><c>line-too-long</c></summary>
+    LineTooLong,
+
+    /// <summary><c>too-many-parameters</c></summary>
+    TooManyParameters,
+
+    /// <summary><c>too-many-nested-blocks</c></summary>
+    TooManyNestedBlocks,
+
     /// <summary>A phrase inserted in other messages: “the end of the line”.</summary>
     PhraseEndOfLine,
 

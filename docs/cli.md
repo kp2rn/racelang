@@ -7,7 +7,7 @@ For people who run `cartable`: its commands, its options, the language of its me
 
 | Command | What it does |
 |---------|--------------|
-| `cartable fmt [--check] [<paths>...]` | Formats `.race` files in their canonical layout (spec 3.5), in place, with the [settings](#settings) of their `.editorconfig`. Folders are searched recursively for `.race` files, in any case, skipping those whose name starts with a dot and links to folders; the default path is the current folder. A file with errors, or one that is not UTF-8, is left unchanged and reported. A symbolic link is formatted through, and a file keeps its permissions. With `--check`, nothing changes and the command fails if a file is not in canonical form. |
+| `cartable fmt [--check] [<paths>...]` | Formats `.race` files in their canonical layout (spec 3.5), in place, with the [settings](#settings) of their `.editorconfig`. Folders are searched recursively for `.race` files, in any case, skipping those whose name starts with a dot and links to folders; the default path is the current folder. A file with errors, or one that is not UTF-8, is left unchanged and reported. A symbolic link is formatted through, and a file keeps its permissions. With `--check`, nothing changes and the command fails if a file is not in canonical form or has a warning. |
 | `cartable explain <diagnostic>` | Explains a diagnostic: what happened, why, and how to fix it, with an example. Takes its name, `invalid-declaration`, or its code, `3014`, in any case. [diagnostics.md](diagnostics.md) lists them all. |
 
 `cartable run` is planned ([roadmap](roadmap.md)).
@@ -34,8 +34,11 @@ its default back, and the keys that are not below belong to other tools, but for
 | `cartable_max_parameters` | `7` | The most parameters of a function or an `init`, or `off`. |
 | `cartable_max_nesting` | `5` | The most levels of indentation inside a function, or `off`: the block of an `if`, `else`, `for`, `while`, `parallel`, `lock`, lambda or `match` arm is one level, and so are the arms of a `match`. |
 
-`cartable fmt` does not report yet what goes over a limit: a line that stays too wide, a function with too many
-parameters, a block nested too deep.
+What goes over a limit is a warning, shown at its place as an error is: `line-too-long` for a line that no rule
+breaks, `too-many-parameters` at the name of the function, and `too-many-nested-blocks` at the first block too deep.
+`cartable fmt` shows the warnings of each file that it writes or finds formatted, and they do not make it fail.
+`cartable fmt --check` fails on them; it shows none for a file to format, as their places would be in the text that
+`cartable fmt` writes. The summary line counts the warnings apart from the files.
 
 A Race file is indented with spaces, ends its lines with LF, is UTF-8, and ends with one line break and no spaces at
 the end of a line. `indent_style`, `end_of_line`, `charset`, `insert_final_newline` and `trim_trailing_whitespace`
@@ -55,17 +58,17 @@ max_line_length = 100
 
 ## Messages
 
-Every error has a name and a code: `error[invalid-declaration]: message`, where the message says what is wrong. An error
-in a source goes on with its place and its code, muted, ` --> main.race:3:18  3014`, its line with the place marked,
-then, when they add to the message, a line `= help:` that says what to write and a line `= note:` that says why. A
-second place, such as where a bracket left open had to close, is marked with `-` and a label. A line of a source gives
+Every error or warning has a name and a code: `error[invalid-declaration]: message`, where the message says what is
+wrong. One in a source goes on with its place and its code, muted, ` --> main.race:3:18  3014`, its line with the place
+marked, then, when they add to the message, a line `= help:` that says what to write and a line `= note:` that says why.
+A second place, such as where a bracket left open had to close, is marked with `-` and a label. A line of a source gives
 at most one error, its first; a second mistake on it shows once the first is fixed. The same message with the same
 values comes back in a file once, with a note that lists its other lines. An error of the command line ends with its
-code. Names and codes are the same in every language; [diagnostics.md](diagnostics.md) explains each one, and after
-errors `cartable fmt` names the `cartable explain` of the first that teaches a rule, not `unexpected-token`. A long line
-shows only the part around the error, and `cartable fmt` shows the first 20 errors of a file, then how many are left. In
-a terminal, the output has colors; in a file, a pipe or CI it is plain text, never wrapped. `NO_COLOR` turns colors off
-in a terminal too.
+code. Names and codes are the same in every language; [diagnostics.md](diagnostics.md) explains each one, and
+`cartable fmt` names the `cartable explain` of the first error that teaches a rule, not `unexpected-token`, or else of
+the first warning. A long line shows only the part around the place, and `cartable fmt` shows the first 20 errors or
+warnings of a file, then how many are left. In a terminal, the output has colors; in a file, a pipe or CI it is plain
+text, never wrapped. `NO_COLOR` turns colors off in a terminal too.
 
 ## Language
 
@@ -82,14 +85,16 @@ Numbers follow the formats of the language asked for, with its region: `fr-CA` w
 ## Exit codes
 
 Each diagnostic belongs to a family, the first character of its code, and has a severity, which its label shows:
-`error[...]` or `warning[...]`. An error makes the command fail, with the code of its family below; a warning does not.
-Every diagnostic of today is an error. The families of the analysis, which comes later, keep their characters: `4` doc
-comments, `5` names, `6` types, `7` control flow, `8` ownership, `9` concurrency, `A` style, `B` Rust and `C` interop.
+`error[...]` or `warning[...]`. An error makes the command fail, with the code of its family below; a warning makes
+only `cartable fmt --check` fail, with `1`. The warnings of today are those of the family `A`, style: what the
+formatter finds and cannot fix ([settings](#settings)). The families of the analysis, which comes later, keep their
+characters: `4` doc comments, `5` names, `6` types, `7` control flow, `8` ownership, `9` concurrency, `B` Rust and `C`
+interop.
 
 | Code | Meaning |
 |------|---------|
 | `0` | Success: no error. |
-| `1` | A problem was found: an error in a file, a file that could not be read or written, an `.editorconfig` that cannot apply, or, with `--check`, a file to format. |
+| `1` | A problem was found: an error in a file, a file that could not be read or written, an `.editorconfig` that cannot apply, or, with `--check`, a file to format or a warning. |
 | `2` | The command line is wrong, an error of the family `1`: an unknown command or option, a path that does not exist, an unknown code for `cartable explain`. |
 | `101` | A bug in `cartable`, an error of the family `F`: please report it at <https://github.com/kp2rn/racelang/issues>. `cartable fmt` reports it on the file, which it leaves unchanged, and formats the next ones. |
 
