@@ -70,6 +70,20 @@ public sealed class EditorConfigTests : CartableRunner
         return new EditorConfig().For(Write(race, "private const X is 1\n"));
     }
 
+    // A problem in the text of an .editorconfig, an invalid-editorconfig: its file, its line, the text it marks and its
+    // message.
+    static (string Path, int Line, string Marked, MessageId Message) Seen(SettingsProblem problem)
+    {
+        var diagnostic = problem.Diagnostic!;
+        Assert.Equal(DiagnosticCatalog.InvalidEditorConfig, diagnostic.Descriptor);
+        return (
+            problem.Path,
+            problem.Text[..diagnostic.Span.Start].Count(c => c == '\n') + 1,
+            problem.Text.Substring(diagnostic.Span.Start, diagnostic.Span.Length),
+            diagnostic.Message
+        );
+    }
+
     [Fact]
     public void Without_an_editorconfig_the_defaults_apply()
     {
@@ -94,7 +108,10 @@ public sealed class EditorConfigTests : CartableRunner
             "other/main.race",
             ("other/.editorconfig", "[*.race]\nmax_line_length = 120 ; not a comment\n")
         );
-        Assert.Equal(("max_line_length", "120 ; not a comment", 2), (problems[0].Key, problems[0].Value, problems[0].Line));
+        Assert.Equal(
+            (Path.Combine(Folder, "other", ".editorconfig"), 2, "120 ; not a comment", MessageId.EditorConfigLimit),
+            Seen(Assert.Single(problems))
+        );
     }
 
     [Fact]
@@ -122,7 +139,10 @@ public sealed class EditorConfigTests : CartableRunner
             Path.Combine("late", "main.race"),
             (Path.Combine("late", ".editorconfig"), "[*]\nroot = true\n")
         );
-        Assert.Equal("end_of_line", Assert.Single(problems).Key);
+        Assert.Equal(
+            (Path.Combine(Folder, ".editorconfig"), 2, "crlf", MessageId.EditorConfigFixed),
+            Seen(Assert.Single(problems))
+        );
     }
 
     [Fact]
@@ -173,47 +193,42 @@ public sealed class EditorConfigTests : CartableRunner
             ).Options
         );
 
-    // What a Race file is, and the numbers that Cartable reads: any other value is a problem, at its line.
+    // What a Race file is, and the numbers that Cartable reads: any other value is a problem, marked at its line.
     [Theory]
-    [InlineData("indent_style = tab")]
-    [InlineData("indent_size = tab")]
-    [InlineData("indent_size = 0")]
-    [InlineData("indent_size = 17")]
-    [InlineData("indent_size = two")]
-    [InlineData("max_line_length = -1")]
-    [InlineData("max_line_length = 1.5")]
-    [InlineData("end_of_line = crlf")]
-    [InlineData("end_of_line = cr")]
-    [InlineData("charset = utf-8-bom")]
-    [InlineData("charset = latin1")]
-    [InlineData("insert_final_newline = false")]
-    [InlineData("trim_trailing_whitespace = false")]
-    [InlineData("cartable_max_parameters = many")]
-    [InlineData("cartable_max_nesting = 0")]
-    public void A_value_that_cartable_cannot_honour_is_a_problem(string pair)
+    [InlineData("indent_style = tab", MessageId.EditorConfigFixed)]
+    [InlineData("indent_size = tab", MessageId.EditorConfigIndentSize)]
+    [InlineData("indent_size = 0", MessageId.EditorConfigIndentSize)]
+    [InlineData("indent_size = 17", MessageId.EditorConfigIndentSize)]
+    [InlineData("indent_size = two", MessageId.EditorConfigIndentSize)]
+    [InlineData("max_line_length = -1", MessageId.EditorConfigLimit)]
+    [InlineData("max_line_length = 1.5", MessageId.EditorConfigLimit)]
+    [InlineData("end_of_line = crlf", MessageId.EditorConfigFixed)]
+    [InlineData("end_of_line = cr", MessageId.EditorConfigFixed)]
+    [InlineData("charset = utf-8-bom", MessageId.EditorConfigFixed)]
+    [InlineData("charset = latin1", MessageId.EditorConfigFixed)]
+    [InlineData("insert_final_newline = false", MessageId.EditorConfigFixed)]
+    [InlineData("trim_trailing_whitespace = false", MessageId.EditorConfigFixed)]
+    [InlineData("cartable_max_parameters = many", MessageId.EditorConfigLimit)]
+    [InlineData("cartable_max_nesting = 0", MessageId.EditorConfigLimit)]
+    public void A_value_that_cartable_cannot_honour_is_a_problem(string pair, MessageId message)
     {
         var path = Write(".editorconfig", $"root = true\n\n[*.race]\n{pair}\n");
         var problem = Assert.Single(SettingsOf("main.race").Problems);
-        var (key, value) = (pair.Split(" = ")[0], pair.Split(" = ")[1]);
-        Assert.Equal(new SettingsProblem(path, 4, SettingsProblemKind.Value, key, value), problem);
+        Assert.Equal((path, 4, pair.Split(" = ")[1], message), Seen(problem));
     }
 
     // A limit with too many digits for a number is told so; a key with the prefix of Cartable that it does not read is a
-    // typo, never ignored, whatever its value.
+    // typo, never ignored, whatever its value, and marked at the key.
     [Theory]
-    [InlineData("max_line_length = 2147483648", nameof(SettingsProblemKind.TooLarge))]
-    [InlineData("cartable_max_nesting = 99999999999", nameof(SettingsProblemKind.TooLarge))]
-    [InlineData("max_line_length = 0", nameof(SettingsProblemKind.Value))]
-    [InlineData("cartable_max_nestng = 3", nameof(SettingsProblemKind.UnknownKey))]
-    [InlineData("cartable_max_nestng = unset", nameof(SettingsProblemKind.UnknownKey))]
-    public void A_number_too_large_and_an_unknown_key_of_cartable_are_problems(string pair, string kind)
+    [InlineData("max_line_length = 2147483648", MessageId.EditorConfigTooLarge, "2147483648")]
+    [InlineData("cartable_max_nesting = 99999999999", MessageId.EditorConfigTooLarge, "99999999999")]
+    [InlineData("max_line_length = 0", MessageId.EditorConfigLimit, "0")]
+    [InlineData("cartable_max_nestng = 3", MessageId.EditorConfigUnknownKey, "cartable_max_nestng")]
+    [InlineData("CARTABLE_MAX_NESTNG = unset", MessageId.EditorConfigUnknownKey, "CARTABLE_MAX_NESTNG")]
+    public void A_number_too_large_and_an_unknown_key_of_cartable_are_problems(string pair, MessageId message, string marked)
     {
         var path = Write(".editorconfig", $"[*.race]\n{pair}\n");
-        var (key, value) = (pair.Split(" = ")[0], pair.Split(" = ")[1]);
-        Assert.Equal(
-            [new SettingsProblem(path, 2, Enum.Parse<SettingsProblemKind>(kind), key, value)],
-            SettingsOf("main.race").Problems
-        );
+        Assert.Equal([(path, 2, marked, message)], SettingsOf("main.race").Problems.Select(Seen));
     }
 
     // A folder gives the same settings whether its files are named or searched. `.EditorConfig` is the .editorconfig
@@ -239,23 +254,41 @@ public sealed class EditorConfigTests : CartableRunner
         Assert.Equal(ExitCode.Success, Cartable("fmt", "--check", file).Code);
     }
 
-    // What the line meant to set is unknown, so no file below it is formatted.
+    // What the line meant to set is unknown, so no file below it is formatted. The line is marked without the spaces
+    // around it.
     [Fact]
     public void A_line_that_is_no_section_pair_or_comment_is_a_problem()
     {
-        var path = Write(".editorconfig", "[*.cs]\nindent_size 2\n");
-        Assert.Equal([new SettingsProblem(path, 2, SettingsProblemKind.InvalidLine)], SettingsOf("main.race").Problems);
+        var path = Write(".editorconfig", "[*.cs]\n  indent_size 2 \r\n");
+        Assert.Equal([(path, 2, "indent_size 2", MessageId.EditorConfigLine)], SettingsOf("main.race").Problems.Select(Seen));
     }
 
+    // A file that cannot be read is a file-access or a file-not-utf8, as a source would be.
     [Fact]
     public void An_editorconfig_that_is_not_utf8_is_a_problem()
     {
         var path = Path.Combine(Folder, ".editorconfig");
         File.WriteAllBytes(path, [.. "# d"u8, 0xE9, .. "part\n"u8]);
         Assert.Equal(
-            [new SettingsProblem(path, 0, SettingsProblemKind.Unreadable, Reason: UiText.SettingsNotUtf8)],
+            [new SettingsProblem(path, "", null, (DiagnosticCatalog.FileNotUtf8, UiText.SettingsNotUtf8))],
             SettingsOf("main.race").Problems
         );
+    }
+
+    // Another process holds the .editorconfig: what it sets is unknown, so the files it governs stay as they are.
+    [Fact]
+    public void An_editorconfig_that_cannot_be_read_is_a_problem()
+    {
+        var path = Write(".editorconfig", "[*.race]\nindent_size = 2\n");
+        var file = Write("main.race", "private fn  main( )\n    pass\n");
+        using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            var (code, output, error) = Cartable("fmt", Folder);
+            Assert.Equal(ExitCode.Failure, code);
+            Assert.StartsWith($"error[file-access]: cannot read {path}: ", error);
+            Assert.Contains("1 file left unchanged by its .editorconfig", output);
+        }
+        Assert.Equal("private fn  main( )\n    pass\n", File.ReadAllText(file));
     }
 
     // Each .race file has the settings of its folder: two spaces here, no limit of width there.
@@ -285,11 +318,12 @@ public sealed class EditorConfigTests : CartableRunner
         var other = Write("other.race", "private fn  main( )\n    pass\n");
         var (code, output, error) = Cartable("fmt", Folder);
         Assert.Equal(ExitCode.Failure, code);
-        Assert.Equal(
-            $"{Path.Combine(Folder, "crlf", ".editorconfig")}:2: `end_of_line = crlf` cannot apply: the lines of a Race file "
-                + "end with LF. Write `end_of_line = lf` in a `[*.race]` section at the end of the file.\n",
+        Assert.StartsWith(
+            "error[invalid-editorconfig]: a Race file takes `end_of_line = lf`, not `crlf`\n"
+                + $" --> {Path.Combine(Folder, "crlf", ".editorconfig")}:2:15  2003\n",
             error
         );
+        Assert.Single(error.Split('\n'), line => line.StartsWith("error[", StringComparison.Ordinal));
         Assert.Contains("2 files left unchanged by their .editorconfig, 1 file formatted", output);
         Assert.All(files, file => Assert.Equal("private fn  main( )\n    pass\n", File.ReadAllText(file)));
         Assert.Equal("private fn main()\n    pass\n", File.ReadAllText(other));

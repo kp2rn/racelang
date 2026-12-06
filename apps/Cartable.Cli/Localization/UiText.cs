@@ -140,18 +140,6 @@ internal enum UiText
     /// <summary>The reason of SettingsCannotRead for an .editorconfig whose bytes are not UTF-8.</summary>
     SettingsNotUtf8,
 
-    /// <summary>A line of an .editorconfig that is no section, pair or comment: path is the file, line its number.</summary>
-    SettingsInvalidLine,
-
-    /// <summary>A value of an .editorconfig that a .race file cannot follow: path, line, key, its name and its value.</summary>
-    SettingsValue,
-
-    /// <summary>A limit of an .editorconfig too large for a number: path, line, the name of the key and its value.</summary>
-    SettingsTooLarge,
-
-    /// <summary>A key of an .editorconfig with the prefix cartable_ that Cartable does not read: path, line, name, value.</summary>
-    SettingsUnknownKey,
-
     /// <summary>A part of the summary of cartable fmt: count is a number of files.</summary>
     SummaryInternalErrors,
 

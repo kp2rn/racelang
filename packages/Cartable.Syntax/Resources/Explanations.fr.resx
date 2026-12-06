@@ -86,6 +86,10 @@
     <value>Toute source Race est du texte UTF-8. Ce fichier a des octets qui ne sont pas de l'UTF-8 : cartable le laisse tel quel plutôt que de les remplacer. Enregistrez le fichier en UTF-8 dans votre éditeur.</value>
     <comment>the explanation of file-not-utf8: the rule, why, and how to write what was meant</comment>
   </data>
+  <data name="invalid-editorconfig" xml:space="preserve">
+    <value>`cartable fmt` lit les fichiers `.editorconfig` de chaque fichier `.race`, comme le font les éditeurs, et un fichier Race n'a qu'une forme : indenté avec des espaces, ses lignes finies par `lf`, du texte `utf-8`, avec un saut de ligne à sa fin et aucun espace en fin de ligne. `indent_style`, `end_of_line`, `charset`, `insert_final_newline` et `trim_trailing_whitespace` ne peuvent donc valoir que `space`, `lf`, `utf-8`, `true` et `true` : une autre valeur ferait que l'éditeur et `cartable fmt` défont chacun ce que fait l'autre. `indent_size` prend de 1 à 16 espaces ; `max_line_length`, `cartable_max_parameters` et `cartable_max_nesting` prennent un nombre entier à partir de 1 ou `off`, et aucune autre clé ne commence par `cartable_`. Chaque ligne est une `[section]`, une paire `key = value` ou un commentaire. Tant qu'un `.editorconfig` enfreint ces règles, les fichiers `.race` qu'il régit restent tels quels. Un projet dont les autres fichiers diffèrent donne à Race une section `[*.race]` à la fin du fichier.</value>
+    <comment>the explanation of invalid-editorconfig: the rule, why, and how to write what was meant</comment>
+  </data>
   <data name="invalid-name" xml:space="preserve">
     <value>Un nom n'utilise que les lettres ASCII, les chiffres et `_`, et commence par une lettre ou `_` : tout le monde peut le taper, deux noms différents ne se ressemblent jamais, et le code Rust ou Python qui le reçoit l'accepte tel quel ; toute lettre est permise dans les textes et les commentaires. Un mot du langage n'est pas un nom : un mot-clé comme `class` ou `self`, un type de base comme `int` ou `text`, ou un mot réservé aux versions futures de Race, `async`, `await`, `spawn` et `unsafe`, pour qu'un programme écrit aujourd'hui fonctionne encore avec ces versions. `python`, `init`, `get`, `set`, `extend`, `some`, `ok`, `err` et `range` ne sont des mots-clés qu'à leur place, comme `python` juste après `use` ; partout ailleurs, ce sont des noms.</value>
     <comment>the explanation of invalid-name: the rule, why, and how to write what was meant</comment>
@@ -111,7 +115,7 @@
     <comment>the explanation of text-direction: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-indentation" xml:space="preserve">
-    <value>Race délimite les blocs par l'indentation, en espaces seulement. Une ligne qui termine un bloc revient à l'indentation d'un bloc qui l'entoure, jamais entre deux niveaux, et une ligne qui commence par `.`, `|&gt;`, `||&gt;` ou `|*&gt;` prolonge la ligne du dessus, plus indentée qu'elle. Dès que le fichier peut être lu, `cartable fmt` corrige l'indentation, à 4 espaces par niveau.</value>
+    <value>Race délimite les blocs par l'indentation, en espaces seulement. Une ligne qui termine un bloc revient à l'indentation d'un bloc qui l'entoure, jamais entre deux niveaux, et une ligne qui commence par `.`, `|&gt;`, `||&gt;` ou `|*&gt;` prolonge la ligne du dessus, plus indentée qu'elle. Dès que le fichier peut être lu, `cartable fmt` corrige l'indentation, à 4 espaces par niveau ou au nombre que fixe `indent_size` dans son `.editorconfig`.</value>
     <comment>the explanation of invalid-indentation: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-block" xml:space="preserve">

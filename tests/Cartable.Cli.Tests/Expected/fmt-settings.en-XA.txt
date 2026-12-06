@@ -2,16 +2,89 @@ $ cartable fmt <folder>
 exit 1
 --- stdout
 éŕŕöŕ:·· 2 fîléš léft üñçhàñgéd bý théîŕ .édîtöŕçöñfîg··············· (<time>)··
+Rüñ cartable explain invalid-editorconfig tö léàŕñ whý.······
 --- stderr
-<folder>/broken/.editorconfig:1: thîš lîñé îš ñöt à `[section]`, à `key = value` pàîŕ öŕ à çömméñt, šö whàt ît šétš îš üñkñöwñ.·································
-<folder>/.editorconfig:2: `indent_style = tab` çàññöt àpplý: Ràçé îñdéñtš wîth špàçéš, ñévéŕ wîth tàbš. Wŕîté `indent_style = space` îñ à `[*.race]` šéçtîöñ àt thé éñd öf thé fîlé.····················································
-<folder>/.editorconfig:3: `indent_size = 40` çàññöt àpplý: à lévél öf îñdéñtàtîöñ tàkéš 1 tö 16 špàçéš. Wŕîté `indent_size = 4`, öŕ thé špàçéš ýöü wàñt, îñ à `[*.race]` šéçtîöñ àt thé éñd öf thé fîlé.···························································
-<folder>/.editorconfig:4: `max_line_length = wide` çàññöt àpplý: wŕîté à ñümbéŕ öf çölümñš, šüçh àš `max_line_length = 128`, öŕ `off`.····································
-<folder>/.editorconfig:5: `end_of_line = crlf` çàññöt àpplý: thé lîñéš öf à Ràçé fîlé éñd wîth LF. Wŕîté `end_of_line = lf` îñ à `[*.race]` šéçtîöñ àt thé éñd öf thé fîlé.·················································
-<folder>/.editorconfig:6: `charset = latin1` çàññöt àpplý: à Ràçé fîlé îš ÜTF-8 téxt. Wŕîté `charset = utf-8` îñ à `[*.race]` šéçtîöñ àt thé éñd öf thé fîlé.···········································
-<folder>/.editorconfig:7: `insert_final_newline = false` çàññöt àpplý: à Ràçé fîlé éñdš wîth à lîñé bŕéàk. Wŕîté `insert_final_newline = true` îñ à `[*.race]` šéçtîöñ àt thé éñd öf thé fîlé.·······················································
-<folder>/.editorconfig:8: `trim_trailing_whitespace = false` çàññöt àpplý: à Ràçé fîlé hàš ñö špàçé àt thé éñd öf à lîñé. Wŕîté `trim_trailing_whitespace = true` îñ à `[*.race]` šéçtîöñ àt thé éñd öf thé fîlé.·····························································
-<folder>/.editorconfig:9: `cartable_max_parameters = many` çàññöt àpplý: wŕîté à whölé ñümbéŕ, 1 öŕ möŕé, öŕ `off`.·······················
-<folder>/.editorconfig:10: `cartable_max_nesting = 99999999999` îš töö làŕgé à ñümbéŕ: wŕîté `off` föŕ ñö lîmît.····················
-<folder>/.editorconfig:11: Càŕtàblé hàš ñö kéý `cartable_max_depth`; ît ŕéàdš `cartable_max_parameters` àñd `cartable_max_nesting`.······························
+éŕŕöŕ[invalid-editorconfig]··: thîš lîñé îš ñöt à `[section]`, à `key = value` pàîŕ öŕ à çömméñt······················
+ --> <folder>/broken/.editorconfig:1:1  2003
+  |
+1 | [*.race
+  | ^^^^^^^
+  = hélp: çlöšé à šéçtîöñ wîth `]`, gîvé à kéý îtš vàlüé wîth `=`, öŕ štàŕt à çömméñt wîth `#`······························
+
+éŕŕöŕ[invalid-editorconfig]··: à Ràçé fîlé tàkéš `indent_style = space`, ñöt `tab`············
+ --> <folder>/.editorconfig:2:16  2003
+  |
+2 | indent_style = tab
+  |                ^^^
+  = hélp: wŕîté `indent_style = space` îñ à `[*.race]` šéçtîöñ àt thé éñd öf thé fîlé······················
+  = ñöté: àñ édîtöŕ thàt föllöwš `indent_style = tab` wöüld üñdö whàt `cartable fmt` wŕîtéš························
+
+éŕŕöŕ[invalid-editorconfig]··: à lévél öf îñdéñtàtîöñ tàkéš 1 tö 16 špàçéš, ñöt `40`··················
+ --> <folder>/.editorconfig:3:15  2003
+  |
+3 | indent_size = 40
+  |               ^^
+  = hélp: wŕîté `indent_size = 4`, öŕ àñöthéŕ ñümbéŕ fŕöm 1 tö 16····················
+
+éŕŕöŕ[invalid-editorconfig]··: `max_line_length = wide` îš ñöt à lîmît········
+ --> <folder>/.editorconfig:4:19  2003
+  |
+4 | max_line_length = wide
+  |                   ^^^^
+  = hélp: wŕîté à whölé ñümbéŕ fŕöm 1, öŕ `off` föŕ ñö lîmît··················
+
+éŕŕöŕ[invalid-editorconfig]··: à Ràçé fîlé tàkéš `end_of_line = lf`, ñöt `crlf`············
+ --> <folder>/.editorconfig:5:15  2003
+  |
+5 | end_of_line = crlf
+  |               ^^^^
+  = hélp: wŕîté `end_of_line = lf` îñ à `[*.race]` šéçtîöñ àt thé éñd öf thé fîlé······················
+  = ñöté: àñ édîtöŕ thàt föllöwš `end_of_line = crlf` wöüld üñdö whàt `cartable fmt` wŕîtéš························
+
+éŕŕöŕ[invalid-editorconfig]··: à Ràçé fîlé tàkéš `charset = utf-8`, ñöt `latin1`············
+ --> <folder>/.editorconfig:6:11  2003
+  |
+6 | charset = latin1
+  |           ^^^^^^
+  = hélp: wŕîté `charset = utf-8` îñ à `[*.race]` šéçtîöñ àt thé éñd öf thé fîlé······················
+  = ñöté: àñ édîtöŕ thàt föllöwš `charset = latin1` wöüld üñdö whàt `cartable fmt` wŕîtéš························
+
+éŕŕöŕ[invalid-editorconfig]··: à Ràçé fîlé tàkéš `insert_final_newline = true`, ñöt `false`············
+ --> <folder>/.editorconfig:7:24  2003
+  |
+7 | insert_final_newline = false
+  |                        ^^^^^
+  = hélp: wŕîté `insert_final_newline = true` îñ à `[*.race]` šéçtîöñ àt thé éñd öf thé fîlé······················
+  = ñöté: àñ édîtöŕ thàt föllöwš `insert_final_newline = false` wöüld üñdö whàt `cartable fmt` wŕîtéš························
+
+éŕŕöŕ[invalid-editorconfig]··: à Ràçé fîlé tàkéš `trim_trailing_whitespace = true`, ñöt `false`············
+ --> <folder>/.editorconfig:8:28  2003
+  |
+8 | trim_trailing_whitespace = false
+  |                            ^^^^^
+  = hélp: wŕîté `trim_trailing_whitespace = true` îñ à `[*.race]` šéçtîöñ àt thé éñd öf thé fîlé······················
+  = ñöté: àñ édîtöŕ thàt föllöwš `trim_trailing_whitespace = false` wöüld üñdö whàt `cartable fmt` wŕîtéš························
+
+éŕŕöŕ[invalid-editorconfig]··: `cartable_max_parameters = many` îš ñöt à lîmît········
+ --> <folder>/.editorconfig:9:27  2003
+  |
+9 | cartable_max_parameters = many
+  |                           ^^^^
+  = hélp: wŕîté à whölé ñümbéŕ fŕöm 1, öŕ `off` föŕ ñö lîmît··················
+
+éŕŕöŕ[invalid-editorconfig]··: `cartable_max_nesting = 99999999999` îš töö làŕgé à ñümbéŕ··········
+  --> <folder>/.editorconfig:10:24  2003
+   |
+10 | cartable_max_nesting = 99999999999
+   |                        ^^^^^^^^^^^
+   = hélp: wŕîté `cartable_max_nesting = off` föŕ ñö lîmît···········
+
+éŕŕöŕ[invalid-editorconfig]··: Càŕtàblé hàš ñö kéý `cartable_max_depth`········
+  --> <folder>/.editorconfig:11:1  2003
+   |
+11 | cartable_max_depth = 3
+   | ^^^^^^^^^^^^^^^^^^
+   = hélp: wŕîté `cartable_max_parameters` öŕ `cartable_max_nesting`·····················
+   = ñöté: à mîššpélt kéý wöüld šét ñöthîñg, šö évéŕý kéý thàt štàŕtš wîth `cartable_` îš çhéçkéd······························
+
 

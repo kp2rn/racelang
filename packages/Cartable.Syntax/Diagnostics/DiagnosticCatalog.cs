@@ -59,6 +59,9 @@ public static class DiagnosticCatalog
     /// <summary><c>file-not-utf8</c></summary>
     public static DiagnosticDescriptor FileNotUtf8 { get; } = Entry(Files, 2, "file-not-utf8");
 
+    /// <summary><c>invalid-editorconfig</c>: a line or a value of an <c>.editorconfig</c> that a Race file cannot follow.</summary>
+    public static DiagnosticDescriptor InvalidEditorConfig { get; } = Entry(Files, 3, "invalid-editorconfig");
+
     // Syntax: characters, text and lines
 
     /// <summary><c>invalid-name</c>: ASCII only, and not a word of the language.</summary>
@@ -186,6 +189,7 @@ public static class DiagnosticCatalog
             InvalidPath,
             FileAccess,
             FileNotUtf8,
+            InvalidEditorConfig,
             InvalidName,
             InvalidNumber,
             InvalidText,
