@@ -1,4 +1,4 @@
-error[invalid-pattern]: expected a pattern, found `=>`
+error[invalid-pattern]: a pattern is missing before `=>`
  --> 28-missing-pattern.race:6:9  3020
   |
 6 |         => print("no pattern")

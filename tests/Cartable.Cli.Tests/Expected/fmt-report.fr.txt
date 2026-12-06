@@ -6,7 +6,7 @@ erreur : 1 fichier laissé tel quel car il a des erreurs, 1 fichier non formaté
 Lancez cartable fmt pour le formater.
 Lancez cartable explain invalid-declaration pour savoir pourquoi.
 --- stderr
-erreur[invalid-declaration] : Race déclare un nom avec `is`, pas `=`
+erreur[invalid-declaration] : Race déclare un nom avec `is`, pas avec `=`
  --> <folder>/broken.race:2:16  3014
   |
 2 |     total: int = 0
@@ -22,7 +22,7 @@ exit 1
 erreur : 1 fichier laissé tel quel car il a des erreurs, 1 fichier formaté, 1 déjà formaté (<time>)
 Lancez cartable explain invalid-declaration pour savoir pourquoi.
 --- stderr
-erreur[invalid-declaration] : Race déclare un nom avec `is`, pas `=`
+erreur[invalid-declaration] : Race déclare un nom avec `is`, pas avec `=`
  --> <folder>/broken.race:2:16  3014
   |
 2 |     total: int = 0
@@ -37,7 +37,7 @@ exit 1
 erreur : 1 fichier laissé tel quel car il a des erreurs, 2 déjà formatés (<time>)
 Lancez cartable explain invalid-declaration pour savoir pourquoi.
 --- stderr
-erreur[invalid-declaration] : Race déclare un nom avec `is`, pas `=`
+erreur[invalid-declaration] : Race déclare un nom avec `is`, pas avec `=`
  --> <folder>/broken.race:2:16  3014
   |
 2 |     total: int = 0

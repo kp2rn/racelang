@@ -10,9 +10,9 @@ error[invalid-block]: Race starts a block on the next line, not after `:`
   |
 5 |     if words.length > 0: print(words)
   |                        ^
-  = help: move `print(words)` to the next line, indented under the header
+  = help: remove the `:` and move `print(words)` to the next line, indented under the header
 
-error[code-outside-function]: Race calls `fn main()` when the program starts
+error[code-outside-function]: Race calls `main()` itself when the program starts
  --> 55-python-habits.race:8:1  3013
   |
 8 | if __name__ == "__main__":

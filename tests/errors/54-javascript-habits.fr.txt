@@ -25,7 +25,7 @@ erreur[invalid-operator] : Race écrit `!=`, pas `!==`
 9 |     print(first !== "a")
   |                 ^^^
 
-erreur[code-outside-function] : Race appelle `fn main()` au démarrage du programme
+erreur[code-outside-function] : Race appelle `main()` de lui-même au démarrage du programme
   --> 54-javascript-habits.race:11:1  3013
    |
 11 | main()

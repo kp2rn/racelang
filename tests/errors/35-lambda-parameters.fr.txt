@@ -5,7 +5,7 @@ erreur[invalid-lambda] : cette lambda n'a pas de paramètre
   |                                   ^^
   = note : une lambda prend un paramètre ou plus, avant son `=>`
 
-erreur[invalid-lambda] : les paramètres d'une lambda se terminent sans virgule
+erreur[invalid-lambda] : le dernier paramètre d'une lambda n'est pas suivi d'une virgule
  --> 35-lambda-parameters.race:5:36  3016
   |
 5 |     print([1, 2, 3] |> map(lambda x, => x))

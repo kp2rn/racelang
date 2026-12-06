@@ -10,11 +10,11 @@ erreur[invalid-block] : Race commence un bloc à la ligne suivante, pas après `
   |
 5 |     if words.length > 0: print(words)
   |                        ^
-  = aide : placez `print(words)` à la ligne suivante, indenté sous l'en-tête
+  = aide : supprimez le `:` et placez `print(words)` sur la ligne suivante, en retrait sous l'en-tête
 
-erreur[code-outside-function] : Race appelle `fn main()` au démarrage du programme
+erreur[code-outside-function] : Race appelle `main()` de lui-même au démarrage du programme
  --> 55-python-habits.race:8:1  3013
   |
 8 | if __name__ == "__main__":
   | ^^
-  = aide : supprimez cette ligne et le bloc dessous
+  = aide : supprimez cette ligne et le bloc en dessous

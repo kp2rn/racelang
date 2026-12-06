@@ -1,4 +1,4 @@
-erreur[invalid-declaration] : Race déclare un nom avec `is`, pas `=`
+erreur[invalid-declaration] : Race déclare un nom avec `is`, pas avec `=`
  --> 01-declaration-with-equals.race:4:18  3014
   |
 4 |     total: float = 0.0

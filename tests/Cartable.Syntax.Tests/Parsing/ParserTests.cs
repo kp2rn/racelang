@@ -414,7 +414,7 @@ public sealed class ParserTests
         "invalid-block",
         "Race marks blocks by indentation"
     )]
-    [InlineData("fn main()\n    pass\n\nmain()\n", "code-outside-function", "Race calls `fn main()`")]
+    [InlineData("fn main()\n    pass\n\nmain()\n", "code-outside-function", "Race calls `main()` itself")]
     [InlineData(
         "fn main()\n    pass\n\nif __name__ == \"__main__\":\n    main()\n",
         "code-outside-function",
@@ -1123,9 +1123,9 @@ public sealed class ParserTests
     [InlineData("err as e => print(e)", "invalid-pattern", "")]
     [InlineData("d: Dog else return => print(d)", "invalid-pattern", "no `=>` after its pattern")]
     [InlineData("d: Dog ! E => print(d)", "invalid-pattern", "no `=>` after its pattern")]
-    [InlineData("self.y => 1", "invalid-pattern", "found `self`")]
-    [InlineData("virtual(a) => 1", "invalid-pattern", "found `virtual`")]
-    [InlineData("lambda a => 1", "invalid-pattern", "found `lambda`")]
+    [InlineData("self.y => 1", "invalid-pattern", "missing before `self`")]
+    [InlineData("virtual(a) => 1", "invalid-pattern", "missing before `virtual`")]
+    [InlineData("lambda a => 1", "invalid-pattern", "missing before `lambda`")]
     [InlineData("0 \"zero\"", "invalid-pattern", "no `=>` after its pattern")]
     [InlineData("case Circle(r):\n            let a = 1", "invalid-pattern", "without `case`")]
     [InlineData("case 0 | 1 if x: return 1", "invalid-pattern", "without `case`")]

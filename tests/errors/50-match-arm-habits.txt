@@ -26,7 +26,7 @@ error[invalid-pattern]: Race writes an arm without `case`
   |         ^^^^
   = help: write the pattern first, as in `0 => "zero"`
 
-error[invalid-pattern]: expected a pattern, found `)`
+error[invalid-pattern]: a pattern is missing before `)`
   --> 50-match-arm-habits.race:10:12  3020
    |
 10 |         (h,) => h

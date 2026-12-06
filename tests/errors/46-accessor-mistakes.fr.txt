@@ -10,7 +10,7 @@ erreur[invalid-member] : `get` prend un bloc indenté, pas `=>`
    |
 11 |         get => 1
    |             ^^
-   = aide : écrivez `get` seul sur sa ligne et indentez son bloc dessous
+   = aide : écrivez `get` seul sur sa ligne et indentez son bloc en dessous
    = note : la même erreur à la ligne 47
 
 erreur[invalid-block] : Race délimite les blocs par l'indentation, pas par des accolades
@@ -43,7 +43,7 @@ erreur[invalid-member] : `set` nomme sa valeur avec un seul nom, sans type
    = aide : écrivez `set(value)`
    = note : la même erreur à la ligne 39
 
-erreur[invalid-member] : `get` ne prend pas de type : sa propriété en a un
+erreur[invalid-member] : `get` n'a pas de type : c'est sa propriété qui en a un
   --> 46-accessor-mistakes.race:43:13  3024
    |
 43 |         get -> int
@@ -55,5 +55,5 @@ erreur[invalid-member] : ce `get` n'a pas de bloc
    |
 52 |         get
    |         ^^^
-   = aide : indentez dessous les lignes qui calculent la valeur
-   = note : une propriété sans `get` se lit déjà
+   = aide : indentez en dessous les lignes qui calculent la valeur
+   = note : sans `get`, la propriété se lit déjà directement

@@ -15,7 +15,7 @@ erreur[invalid-member] : un `init` n'a pas de type de résultat
   = aide : supprimez `: Dog`
   = note : un `init` construit un objet de son propre type
 
-erreur[invalid-block] : cette ligne ouvre un bloc, mais aucune ligne n'est indentée dessous
+erreur[invalid-block] : cette ligne ouvre un bloc, mais aucune ligne n'est indentée en dessous
   --> 44-init-mistakes.race:10:29  3008
    |
 10 |     public init(breed: text)

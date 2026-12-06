@@ -87,7 +87,7 @@
     <comment>the explanation of file-not-utf8: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-name" xml:space="preserve">
-    <value>Un nom n'utilise que les lettres ASCII, les chiffres et `_`, et commence par une lettre ou `_` : tout le monde peut le taper, deux noms différents ne se ressemblent jamais, et le code Rust ou Python qui le reçoit l'accepte tel quel ; toute lettre est permise dans le texte et les commentaires. Un mot du langage n'est pas un nom : un mot-clé comme `class` ou `self`, un type de base comme `int` ou `text`, ou un mot réservé aux versions futures de Race, `async`, `await`, `spawn` et `unsafe`, pour qu'un programme écrit aujourd'hui fonctionne encore avec elles. `python`, `init`, `get`, `set`, `extend`, `some`, `ok`, `err` et `range` ne sont des mots-clés qu'à leur place, comme `python` juste après `use`, et des noms partout ailleurs.</value>
+    <value>Un nom n'utilise que les lettres ASCII, les chiffres et `_`, et commence par une lettre ou `_` : tout le monde peut le taper, deux noms différents ne se ressemblent jamais, et le code Rust ou Python qui le reçoit l'accepte tel quel ; toute lettre est permise dans les textes et les commentaires. Un mot du langage n'est pas un nom : un mot-clé comme `class` ou `self`, un type de base comme `int` ou `text`, ou un mot réservé aux versions futures de Race, `async`, `await`, `spawn` et `unsafe`, pour qu'un programme écrit aujourd'hui fonctionne encore avec ces versions. `python`, `init`, `get`, `set`, `extend`, `some`, `ok`, `err` et `range` ne sont des mots-clés qu'à leur place, comme `python` juste après `use` ; partout ailleurs, ce sont des noms.</value>
     <comment>the explanation of invalid-name: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-number" xml:space="preserve">
@@ -183,7 +183,7 @@
     <comment>the explanation of invalid-member: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-loop" xml:space="preserve">
-    <value>Une boucle parcourt des valeurs : `for item in items`, `for (key, value) in prices`, et `while` répète tant que sa condition tient. Son en-tête n'a ni parenthèses ni `:`, et Race compte avec `range` : `for i in range(0, 10)` va de 0 inclus à 10 exclu, comme en Python. Il n'y a ni boucle en trois parties, ni `foreach`, ni `of`.</value>
+    <value>Une boucle parcourt des valeurs : `for item in items`, `for (key, value) in prices`, et `while` répète tant que sa condition est vraie. Son en-tête ne se met pas entre parenthèses et ne finit pas par `:`, et Race compte avec `range` : `for i in range(0, 10)` va de 0 inclus à 10 exclu. Il n'y a ni boucle à trois parties, ni `foreach`, ni `of`.</value>
     <comment>the explanation of invalid-loop: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="internal-error" xml:space="preserve">
