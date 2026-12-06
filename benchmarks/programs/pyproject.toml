@@ -1,0 +1,21 @@
+# The Python runtimes and packages of the benchmarks that the dev container lacks: eng/bench.py installs them with uv
+# into its work folder, outside the repository, each package from uv.lock, which pins it with its hashes. CPython 3.15t
+# is the one of .python-version, which the image has.
+[project]
+name = "benchmark-programs"
+version = "0"
+requires-python = ">=3.15"
+
+# The packages of each environment, named after its Python.
+[dependency-groups]
+cpython-ft = ["numpy==2.5.5", "pandas==3.1.2"]
+# The default build of CPython, with the GIL: Numba 0.68.1 has no wheel for the free-threaded build.
+cpython = ["numba==0.68.1", "numpy==2.5.5", "pandas==3.1.2"]
+
+[tool.uv]
+package = false
+
+# The runtimes that uv installs: the default build of CPython, and PyPy 8.0.1, which implements Python 3.12.
+[tool.racelang-bench.runtimes]
+cpython = "cpython-3.15.2-linux-x86_64-gnu"
+pypy = "pypy-3.12.15-linux-x86_64-gnu"
