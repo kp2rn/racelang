@@ -18,14 +18,14 @@ erreur[invalid-block] : Race délimite les blocs par l'indentation, pas par des 
   |
 8 | class Todo {
   |            ^
-  = aide : supprimez les accolades de tous les blocs du fichier, et indentez les lignes de chaque bloc sous son en-tête
+  = aide : supprimez les accolades de tous les blocs du fichier et indentez les lignes de chaque bloc sous son en-tête
 
 erreur[unexpected-character] : Race n'a pas de `;`
   --> 58-first-javascript-program.race:10:27  3005
    |
 10 |         this.title = title;
    |                           ^
-   = aide : supprimez le `;` après chaque instruction du fichier
+   = aide : supprimez le `;` à la fin de chaque ligne du fichier
    = note : une instruction se termine en fin de ligne
    = note : la même erreur sur 7 autres lignes : 11, 16, 24, 29, 35, 37, 40
 

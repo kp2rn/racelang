@@ -1501,7 +1501,7 @@ public sealed class ParserTests
     // A loop of C whose `;` are gone is still a loop of C.
     [InlineData("fn main()\n    for (int i = 0 i < 3 i++)\n        print(i)\n", "invalid-loop", "write `for i in ...`")]
     [InlineData("namespace Shop;\n", "invalid-declaration", "write `module Shop` on the first line")]
-    [InlineData("class P\n    x: int,\n    y: int\n", "unexpected-token", "Race ends a line without `,`")]
+    [InlineData("class P\n    x: int,\n    y: int\n", "unexpected-token", "Race does not end a line with `,`")]
     [InlineData(
         "fn f(n: int): int\n    return match n\n        0 => 1,\n        _ => 2\n",
         "unexpected-token",

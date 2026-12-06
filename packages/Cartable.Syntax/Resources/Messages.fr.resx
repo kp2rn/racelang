@@ -223,7 +223,7 @@
     <comment>unexpected-character, what is wrong: no hole</comment>
   </data>
   <data name="NoSemicolon_help" xml:space="preserve">
-    <value>supprimez le `;` après chaque instruction du fichier</value>
+    <value>supprimez le `;` à la fin de chaque ligne du fichier</value>
     <comment>unexpected-character, what to write</comment>
   </data>
   <data name="NoSemicolon_note" xml:space="preserve">
@@ -915,7 +915,7 @@
     <comment>invalid-block, what is wrong: no hole</comment>
   </data>
   <data name="BracesBlock_help" xml:space="preserve">
-    <value>supprimez les accolades de tous les blocs du fichier, et indentez les lignes de chaque bloc sous son en-tête</value>
+    <value>supprimez les accolades de tous les blocs du fichier et indentez les lignes de chaque bloc sous son en-tête</value>
     <comment>invalid-block, what to write</comment>
   </data>
   <data name="EqualsInCondition" xml:space="preserve">
@@ -971,7 +971,7 @@
     <comment>unexpected-token, what is wrong: found, the token or a phrase</comment>
   </data>
   <data name="LineEndComma" xml:space="preserve">
-    <value>Race termine une ligne sans `,`</value>
+    <value>Race ne termine pas une ligne par `,`</value>
     <comment>unexpected-token, what is wrong: no hole</comment>
   </data>
   <data name="LineEndComma_help" xml:space="preserve">
@@ -979,7 +979,7 @@
     <comment>unexpected-token, what to write</comment>
   </data>
   <data name="LineEndComma_note" xml:space="preserve">
-    <value>un champ, une variante ou une branche de `match` occupe sa propre ligne</value>
+    <value>un champ, une variante ou une branche de `match` s'écrit sur sa propre ligne</value>
     <comment>unexpected-token, why</comment>
   </data>
   <data name="ExtendsFirst" xml:space="preserve">

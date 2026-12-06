@@ -223,7 +223,7 @@
     <comment>unexpected-character, what is wrong: no hole</comment>
   </data>
   <data name="NoSemicolon_help" xml:space="preserve">
-    <value>remove the `;` after every statement in the file</value>
+    <value>remove the `;` at the end of each line of the file</value>
     <comment>unexpected-character, what to write</comment>
   </data>
   <data name="NoSemicolon_note" xml:space="preserve">
@@ -915,7 +915,7 @@
     <comment>invalid-block, what is wrong: no hole</comment>
   </data>
   <data name="BracesBlock_help" xml:space="preserve">
-    <value>remove the braces of every block in the file, and indent the lines of each block under its header</value>
+    <value>remove the braces of every block in the file and indent the lines of each block under its header</value>
     <comment>invalid-block, what to write</comment>
   </data>
   <data name="EqualsInCondition" xml:space="preserve">
@@ -971,7 +971,7 @@
     <comment>unexpected-token, what is wrong: found, the token or a phrase</comment>
   </data>
   <data name="LineEndComma" xml:space="preserve">
-    <value>Race ends a line without `,`</value>
+    <value>Race does not end a line with `,`</value>
     <comment>unexpected-token, what is wrong: no hole</comment>
   </data>
   <data name="LineEndComma_help" xml:space="preserve">
@@ -979,7 +979,7 @@
     <comment>unexpected-token, what to write</comment>
   </data>
   <data name="LineEndComma_note" xml:space="preserve">
-    <value>a field, a variant or an arm of `match` takes a line of its own</value>
+    <value>a field, a variant or an arm of `match` is written on its own line</value>
     <comment>unexpected-token, why</comment>
   </data>
   <data name="ExtendsFirst" xml:space="preserve">

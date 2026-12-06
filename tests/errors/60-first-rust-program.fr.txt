@@ -37,7 +37,7 @@ erreur[unexpected-character] : Race n'a pas de `;`
    |
 19 |     let parts: Vec<&str> = line.split(';').collect();
    |                                                     ^
-   = aide : supprimez le `;` après chaque instruction du fichier
+   = aide : supprimez le `;` à la fin de chaque ligne du fichier
    = note : une instruction se termine en fin de ligne
    = note : la même erreur sur 9 autres lignes : 20, 25, 26, 29, 32, 34, 35, 37, 43
 
@@ -46,7 +46,7 @@ erreur[invalid-block] : Race délimite les blocs par l'indentation, pas par des 
    |
 24 | fn main() {
    |           ^
-   = aide : supprimez les accolades de tous les blocs du fichier, et indentez les lignes de chaque bloc sous son en-tête
+   = aide : supprimez les accolades de tous les blocs du fichier et indentez les lignes de chaque bloc sous son en-tête
 
 erreur[invalid-operator] : Race écrit un intervalle sous la forme `range(start, stop)`
   --> 60-first-rust-program.race:42:15  3018

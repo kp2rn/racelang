@@ -18,7 +18,7 @@ error[invalid-block]: Race marks blocks by indentation, not braces
    |
 14 |         get { return 1 }
    |             ^
-   = help: remove the braces of every block in the file, and indent the lines of each block under its header
+   = help: remove the braces of every block in the file and indent the lines of each block under its header
 
 error[invalid-member]: `get` takes no parentheses
   --> 46-accessor-mistakes.race:17:12  3024
