@@ -83,6 +83,15 @@ def check(cartable: Path) -> list[str]:
         found += expect(
             "fmt, an error", run("--lang", "en", "fmt", ".", folder=folder), 1, "error[invalid-declaration]"
         )
+        (folder / "broken.race").unlink()
+        (folder / "wide.race").write_text(f'private const X is "{"a" * 128}"\n', encoding="utf-8", newline="\n")
+        found += expect("fmt, a warning", run("--lang", "en", "fmt", ".", folder=folder), 0, "warning[line-too-long]")
+        found += expect(
+            "fmt --check, a warning",
+            run("--lang", "en", "fmt", "--check", ".", folder=folder),
+            1,
+            "warning[line-too-long]",
+        )
     return found
 
 
