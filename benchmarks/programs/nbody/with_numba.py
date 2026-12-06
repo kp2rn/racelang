@@ -1,7 +1,7 @@
 """nbody of pyperformance with Numba: the bodies of ../pyperformance/bm_nbody in NumPy arrays, the same steps compiled.
 
-The distance is raised to -1.5 with a square root, as the Rust written by hand does: with `**`, as the original does,
-Numba takes five times as long.
+The distance is raised to -1.5 with a square root, as the Rust written by hand does, which changes the last bits of the
+energy: with `**`, as the original does, Numba takes three times as long.
 
     python with_numba.py <runs>   as original.py
 """
