@@ -11,3 +11,4 @@ error[invalid-operator]: Race writes a range as `range(start, stop)`
 6 |     for i in 0..3
   |               ^^
   = help: write `range(0, 3)`
+  = note: `range(start, stop)` goes from `start` included to `stop` excluded

@@ -588,8 +588,8 @@ public class C
 Code: `3025`. Severity: error.
 
 A loop goes through values: `for item in items`, `for (key, value) in prices`, and `while` repeats while its condition
-holds. Its header has no parentheses and no `:`, and Race counts with `range`: `for i in range(0, 10)` goes from 0
-included to 10 excluded, as Python does. There is no loop of three parts, `foreach` or `of`.
+holds. Its header takes no parentheses around it and no `:`, and Race counts with `range`: `for i in range(0, 10)` goes
+from 0 included to 10 excluded. There is no loop of three parts, `foreach` or `of`.
 
 Wrong:
 

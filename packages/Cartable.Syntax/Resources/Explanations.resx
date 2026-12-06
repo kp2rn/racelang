@@ -183,7 +183,7 @@
     <comment>the explanation of invalid-member: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-loop" xml:space="preserve">
-    <value>A loop goes through values: `for item in items`, `for (key, value) in prices`, and `while` repeats while its condition holds. Its header has no parentheses and no `:`, and Race counts with `range`: `for i in range(0, 10)` goes from 0 included to 10 excluded, as Python does. There is no loop of three parts, `foreach` or `of`.</value>
+    <value>A loop goes through values: `for item in items`, `for (key, value) in prices`, and `while` repeats while its condition holds. Its header takes no parentheses around it and no `:`, and Race counts with `range`: `for i in range(0, 10)` goes from 0 included to 10 excluded. There is no loop of three parts, `foreach` or `of`.</value>
     <comment>the explanation of invalid-loop: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="internal-error" xml:space="preserve">

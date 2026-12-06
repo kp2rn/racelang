@@ -4,4 +4,4 @@ erreur[invalid-text] : ce texte n'a pas de `"` fermant sur sa ligne
 4 |     print("Hello)
   |           ^
   = aide : ajoutez `"` là où le texte se termine
-  = note : un texte sur plusieurs lignes prend `"""`
+  = note : un texte sur plusieurs lignes s'écrit entre `"""`

@@ -1,4 +1,4 @@
-erreur[invalid-block] : cette ligne ouvre un bloc, mais aucune ligne n'est indentée dessous
+erreur[invalid-block] : cette ligne ouvre un bloc, mais aucune ligne n'est indentée en dessous
  --> 23-missing-block.race:5:13  3008
   |
 5 |     if n > 2

@@ -113,11 +113,35 @@ internal sealed partial class Lexer
                 quotes,
                 3,
                 MessageId.DocString,
-                ("text", words.Length is > 0 and <= 40 && words.IndexOfAny('{', '}') < 0 ? words.ToString() : "...")
+                ("text", words.Length is > 0 and <= 40 && words.IndexOfAny('{', '}') < 0 ? words.ToString() : "..."),
+                MessageArgument.Key("place", PlaceAbove(before + 1))
             );
         }
         else
             Report(DiagnosticCatalog.InvalidText, quotes, 3, MessageId.MultilineTextOpening);
+    }
+
+    // What a docstring documents, from the first word of the nearest line above it that holds code: the file when there
+    // is none, a type after `class` or one of its kin, a function otherwise. The search stops after a few lines.
+    string PlaceAbove(int lineStart)
+    {
+        var end = lineStart - 1;
+        for (var lines = 0; end > 0 && lines < 8; lines++)
+        {
+            var start = text.LastIndexOf('\n', end - 1) + 1;
+            var line = text.AsSpan(start, end - start).Trim();
+            if (line.Length > 0 && line[0] != '#' && !line.StartsWith("//", StringComparison.Ordinal))
+            {
+                foreach (var word in line.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                    if (word is not ("public" or "private" or "internal" or "protected" or "abstract" or "sealed"))
+                        return word.TrimEnd(':') is "class" or "struct" or "record" or "interface" or "enum"
+                            ? "type"
+                            : "function";
+                return "function";
+            }
+            end = start - 1;
+        }
+        return end <= 0 ? "module" : "function";
     }
 
     // Only spaces stand between a place and the end of its line, which comes before `limit` or ends the text.

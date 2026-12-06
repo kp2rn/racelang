@@ -12,7 +12,7 @@ erreur[invalid-inheritance] : Race écrit l'héritage avec `extends`
   |                      ^
   = aide : écrivez `interface Pet extends Named`
 
-erreur[invalid-inheritance] : seules une classe et une interface ont un parent
+erreur[invalid-inheritance] : seules les classes et les interfaces ont un parent
  --> 41-inheritance-colon.race:9:21  3023
   |
 9 | private struct Point: Shape

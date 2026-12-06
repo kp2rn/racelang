@@ -1,4 +1,4 @@
-erreur[invalid-text] : Race prend le type de la valeur, pas de `f`
+erreur[invalid-text] : Race déduit le type de la valeur, pas de la lettre `f`
  --> 26-python-format.race:5:26  3003
   |
 5 |     print("Total: {price:.2f}")

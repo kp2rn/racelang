@@ -112,10 +112,10 @@
   </data>
   <data name="DocString" xml:space="preserve">
     <value>Race writes documentation in `///` comments, not in a text</value>
-    <comment>invalid-text, what is wrong: text, the words between the quotes, or ...</comment>
+    <comment>invalid-text, what is wrong: text, the words between the quotes, or ...; place, module, type or function</comment>
   </data>
   <data name="DocString_help" xml:space="preserve">
-    <value>write `/// {text}` above the function</value>
+    <value>{place, select, module {write `//! {text}` at the top of the file} type {write `/// {text}` above the type} other {write `/// {text}` above the function}}</value>
     <comment>invalid-text, what to write</comment>
   </data>
   <data name="UnterminatedMultilineText" xml:space="preserve">
@@ -257,6 +257,10 @@
   <data name="RangeHabit_help" xml:space="preserve">
     <value>write `range({start}, {stop})`</value>
     <comment>invalid-operator, what to write</comment>
+  </data>
+  <data name="RangeHabit_note" xml:space="preserve">
+    <value>`range(start, stop)` goes from `start` included to `stop` excluded</value>
+    <comment>invalid-operator, why</comment>
   </data>
   <data name="Attribute" xml:space="preserve">
     <value>Race has no attributes such as `#[...]`</value>
@@ -463,7 +467,7 @@
     <comment>code-outside-function, the label of the second place</comment>
   </data>
   <data name="EntryCall" xml:space="preserve">
-    <value>Race calls `fn main()` when the program starts</value>
+    <value>Race calls `main()` itself when the program starts</value>
     <comment>code-outside-function, what is wrong: what, line or block</comment>
   </data>
   <data name="EntryCall_help" xml:space="preserve">
@@ -863,11 +867,11 @@
     <comment>unexpected-token, what is wrong: found, the token or a phrase</comment>
   </data>
   <data name="HoleShouldEnd" xml:space="preserve">
-    <value>expected `'}'` to close the hole, found {found}</value>
+    <value>a hole ends with `'}'` after its value, not with {found}</value>
     <comment>invalid-text, what is wrong: found, the token or a phrase</comment>
   </data>
   <data name="ExpectedPattern" xml:space="preserve">
-    <value>expected a pattern, found {found}</value>
+    <value>a pattern is missing before {found}</value>
     <comment>invalid-pattern, what is wrong: found, the token or a phrase</comment>
   </data>
   <data name="ExpectedPattern_note" xml:space="preserve">
@@ -899,7 +903,7 @@
     <comment>invalid-block, what is wrong: code, what follows the `:`, or ...</comment>
   </data>
   <data name="InlineBlock_help" xml:space="preserve">
-    <value>move `{code}` to the next line, indented under the header</value>
+    <value>remove the `:` and move `{code}` to the next line, indented under the header</value>
     <comment>invalid-block, what to write</comment>
   </data>
   <data name="BracesBlock" xml:space="preserve">
