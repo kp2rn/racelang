@@ -41,7 +41,8 @@ WORKLOADS = ("pandas-best-trade", "richards", "raytrace", "go", "nbody")
 ENVIRONMENT = {key: value for key, value in os.environ.items() if key != "VIRTUAL_ENV"}
 """The environment of the tools and the programs: without the environment of this script, which uv would choose."""
 PYTHON_ENVIRONMENT = ENVIRONMENT | {"PYTHONPYCACHEPREFIX": str(WORK / "pycache")}
-"""The environment of the Python versions: their bytecode cache stays out of the repository."""
+"""The environment of every Python, the one that a Rust program embeds included: one bytecode cache, outside the
+repository and outside the CPython 3.15t of the dev container, which only root may write."""
 
 RUNS = 15
 """How many times the process that measures the loop runs the work; the first WARMUP runs are left out."""
@@ -323,9 +324,10 @@ def versions(workload: str, pythons: Mapping[str, Path]) -> list[Version]:
         found.append(Version("Numba", [str(pythons["cpython"]), str(folder / "with_numba.py")], plain))
     if (folder / "with_numpy.py").exists():
         found.append(Version("NumPy", [str(pythons["cpython-ft"]), str(folder / "with_numpy.py")], plain))
-    # The spec crate that calls Python finds libpython and the packages of CPython 3.15t as CI gives them.
+    # The spec crate that calls Python finds libpython and the packages of CPython 3.15t as CI gives them, and the cache
+    # of the Python versions, without which it compiles the standard library of CPython 3.15t at every run.
     python = str(pythons["cpython-ft"])
-    native = ENVIRONMENT | {
+    native = PYTHON_ENVIRONMENT | {
         "LD_LIBRARY_PATH": capture(python, "-c", "import sysconfig; print(sysconfig.get_config_var('LIBDIR'))"),
         "PYTHONPATH": capture(python, "-c", "import site; print(site.getsitepackages()[0])"),
     }
