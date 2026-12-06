@@ -1138,6 +1138,42 @@
     <value>a misspelt key would set nothing, so every key that starts with `cartable_` is checked</value>
     <comment>invalid-editorconfig, why</comment>
   </data>
+  <data name="LineTooLong" xml:space="preserve">
+    <value>this line is {width} columns wide, over the `max_line_length` of {limit}</value>
+    <comment>line-too-long, what is wrong: width, the columns the line takes on screen; limit, the most, from the .editorconfig of the file or else 128</comment>
+  </data>
+  <data name="LineTooLong_help" xml:space="preserve">
+    <value>give a part of it a name, with a variable or a function, or split a long text or comment in two</value>
+    <comment>line-too-long, what to write</comment>
+  </data>
+  <data name="LineTooLong_note" xml:space="preserve">
+    <value>`cartable fmt` breaks a line only between the elements of a list and the steps of a chain</value>
+    <comment>line-too-long, why</comment>
+  </data>
+  <data name="TooManyParameters" xml:space="preserve">
+    <value>`{name}` takes {count} parameters, over the `cartable_max_parameters` of {limit}</value>
+    <comment>too-many-parameters, what is wrong: name, the name of the function, or init; count, its parameters; limit, the most, from the .editorconfig of the file or else 7</comment>
+  </data>
+  <data name="TooManyParameters_help" xml:space="preserve">
+    <value>group the parameters that go together in a `record`</value>
+    <comment>too-many-parameters, what to write</comment>
+  </data>
+  <data name="TooManyParameters_note" xml:space="preserve">
+    <value>a call with many arguments is easy to get wrong: two of the same type can swap unseen</value>
+    <comment>too-many-parameters, why</comment>
+  </data>
+  <data name="TooManyNestedBlocks" xml:space="preserve">
+    <value>this line opens a block {depth} levels deep, over the `cartable_max_nesting` of {limit}</value>
+    <comment>too-many-nested-blocks, what is wrong: depth, the blocks inside the function down to the one of the line, itself included; limit, the most, from the .editorconfig of the file or else 5</comment>
+  </data>
+  <data name="TooManyNestedBlocks_help" xml:space="preserve">
+    <value>move the inner blocks into a function, or leave early with `return` or `continue`</value>
+    <comment>too-many-nested-blocks, what to write</comment>
+  </data>
+  <data name="TooManyNestedBlocks_note" xml:space="preserve">
+    <value>each level is one more condition to keep in mind to read a line</value>
+    <comment>too-many-nested-blocks, why</comment>
+  </data>
   <data name="PhraseEndOfLine" xml:space="preserve">
     <value>the end of the line</value>
     <comment>phrase</comment>

@@ -1,0 +1,96 @@
+$ cartable fmt --check <folder>
+exit 1
+--- stdout
+  ñöt föŕmàttéd····  <folder>/messy.race
+éŕŕöŕ:·· 1 fîlé wîth éŕŕöŕš léft üñçhàñgéd···········, 1 fîlé ñöt föŕmàttéd······, 1 àlŕéàdý föŕmàttéd······, 2 wàŕñîñgš··· (<time>)··
+Rüñ cartable fmt tö föŕmàt ît.······
+Rüñ cartable explain invalid-declaration tö léàŕñ whý.······
+--- stderr
+éŕŕöŕ[invalid-declaration]··: Ràçé déçlàŕéš à ñàmé wîth `is`, ñöt `=`··············
+ --> <folder>/broken.race:2:16  3014
+  |
+2 |     total: int = 0
+  |                ^
+  = hélp: wŕîté `total: int is 0`······
+  = ñöté: `=` çhàñgéš thé vàlüé öf à ñàmé déçlàŕéd wîth `mut`···················
+
+wàŕñîñg[too-many-nested-blocks]···: thîš lîñé öpéñš à blöçk 2 lévélš déép, övéŕ thé `cartable_max_nesting` öf 1··························
+ --> <folder>/wide.race:3:9  A003
+  |
+3 |         if done
+  |         ^^
+  = hélp: mövé thé îññéŕ blöçkš îñtö à füñçtîöñ, öŕ léàvé éàŕlý wîth `return` öŕ `continue`·····························
+  = ñöté: éàçh lévél îš öñé möŕé çöñdîtîöñ tö kéép îñ mîñd tö ŕéàd à lîñé·······················
+
+wàŕñîñg[line-too-long]···: thîš lîñé îš 59 çölümñš wîdé, övéŕ thé `max_line_length` öf 40·····················
+ --> <folder>/wide.race:4:41  A001
+  |
+4 |             print("this text is longer than forty columns")
+  |                                         ^^^^^^^^^^^^^^^^^^^
+  = hélp: gîvé à pàŕt öf ît à ñàmé, wîth à vàŕîàblé öŕ à füñçtîöñ, öŕ šplît à löñg téxt öŕ çömméñt îñ twö·································
+  = ñöté: `cartable fmt` bŕéàkš à lîñé öñlý bétwééñ thé éléméñtš öf à lîšt àñd thé štépš öf à çhàîñ·······························
+
+
+$ cartable fmt <folder>/messy.race <folder>/wide.race
+exit 0
+--- stdout
+  föŕmàttéd···       <folder>/messy.race
+ök:· 1 fîlé föŕmàttéd·····, 1 àlŕéàdý föŕmàttéd······, 3 wàŕñîñgš··· (<time>)··
+Rüñ cartable explain too-many-parameters tö léàŕñ whý.······
+--- stderr
+wàŕñîñg[too-many-parameters]···: `f` tàkéš 3 pàŕàmétéŕš, övéŕ thé `cartable_max_parameters` öf 2······················
+ --> <folder>/messy.race:1:12  A002
+  |
+1 | private fn f(a: int, b: int, c: int)
+  |            ^
+  = hélp: gŕöüp thé pàŕàmétéŕš thàt gö tögéthéŕ îñ à `record`···················
+  = ñöté: à çàll wîth màñý àŕgüméñtš îš éàšý tö gét wŕöñg: twö öf thé šàmé týpé çàñ šwàp üñšééñ······························
+
+wàŕñîñg[too-many-nested-blocks]···: thîš lîñé öpéñš à blöçk 2 lévélš déép, övéŕ thé `cartable_max_nesting` öf 1··························
+ --> <folder>/wide.race:3:9  A003
+  |
+3 |         if done
+  |         ^^
+  = hélp: mövé thé îññéŕ blöçkš îñtö à füñçtîöñ, öŕ léàvé éàŕlý wîth `return` öŕ `continue`·····························
+  = ñöté: éàçh lévél îš öñé möŕé çöñdîtîöñ tö kéép îñ mîñd tö ŕéàd à lîñé·······················
+
+wàŕñîñg[line-too-long]···: thîš lîñé îš 59 çölümñš wîdé, övéŕ thé `max_line_length` öf 40·····················
+ --> <folder>/wide.race:4:41  A001
+  |
+4 |             print("this text is longer than forty columns")
+  |                                         ^^^^^^^^^^^^^^^^^^^
+  = hélp: gîvé à pàŕt öf ît à ñàmé, wîth à vàŕîàblé öŕ à füñçtîöñ, öŕ šplît à löñg téxt öŕ çömméñt îñ twö·································
+  = ñöté: `cartable fmt` bŕéàkš à lîñé öñlý bétwééñ thé éléméñtš öf à lîšt àñd thé štépš öf à çhàîñ·······························
+
+
+$ cartable fmt --check <folder>/messy.race <folder>/wide.race
+exit 1
+--- stdout
+éŕŕöŕ:·· 2 fîléš àlŕéàdý föŕmàttéd········, 3 wàŕñîñgš··· (<time>)··
+Rüñ cartable explain too-many-parameters tö léàŕñ whý.······
+--- stderr
+wàŕñîñg[too-many-parameters]···: `f` tàkéš 3 pàŕàmétéŕš, övéŕ thé `cartable_max_parameters` öf 2······················
+ --> <folder>/messy.race:1:12  A002
+  |
+1 | private fn f(a: int, b: int, c: int)
+  |            ^
+  = hélp: gŕöüp thé pàŕàmétéŕš thàt gö tögéthéŕ îñ à `record`···················
+  = ñöté: à çàll wîth màñý àŕgüméñtš îš éàšý tö gét wŕöñg: twö öf thé šàmé týpé çàñ šwàp üñšééñ······························
+
+wàŕñîñg[too-many-nested-blocks]···: thîš lîñé öpéñš à blöçk 2 lévélš déép, övéŕ thé `cartable_max_nesting` öf 1··························
+ --> <folder>/wide.race:3:9  A003
+  |
+3 |         if done
+  |         ^^
+  = hélp: mövé thé îññéŕ blöçkš îñtö à füñçtîöñ, öŕ léàvé éàŕlý wîth `return` öŕ `continue`·····························
+  = ñöté: éàçh lévél îš öñé möŕé çöñdîtîöñ tö kéép îñ mîñd tö ŕéàd à lîñé·······················
+
+wàŕñîñg[line-too-long]···: thîš lîñé îš 59 çölümñš wîdé, övéŕ thé `max_line_length` öf 40·····················
+ --> <folder>/wide.race:4:41  A001
+  |
+4 |             print("this text is longer than forty columns")
+  |                                         ^^^^^^^^^^^^^^^^^^^
+  = hélp: gîvé à pàŕt öf ît à ñàmé, wîth à vàŕîàblé öŕ à füñçtîöñ, öŕ šplît à löñg téxt öŕ çömméñt îñ twö·································
+  = ñöté: `cartable fmt` bŕéàkš à lîñé öñlý bétwééñ thé éléméñtš öf à lîšt àñd thé štépš öf à çhàîñ·······························
+
+

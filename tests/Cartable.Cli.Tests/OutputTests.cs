@@ -63,6 +63,29 @@ public sealed partial class OutputTests : CartableRunner
         Snapshot($"fmt-report.{language}", language, ["fmt", "--check", Folder], ["fmt", Folder], ["fmt", Folder]);
     }
 
+    // Under limits small enough for short lines: a formatted file that goes over two, one to format that goes over the
+    // third, and one with an error. --check shows the warnings of the formatted file only, and the error alone of the
+    // other; fmt formats, shows the warnings of the two files and succeeds; --check then fails on the warnings alone.
+    [Theory]
+    [MemberData(nameof(Cultures))]
+    public void Fmt_findings(string language)
+    {
+        Write(".editorconfig", "[*.race]\nmax_line_length = 40\ncartable_max_parameters = 2\ncartable_max_nesting = 1\n");
+        var wide = Write(
+            "wide.race",
+            "private fn main()\n    if ready\n        if done\n            print(\"this text is longer than forty columns\")\n"
+        );
+        var messy = Write("messy.race", "private fn  f(a: int, b: int, c: int)\n    pass\n");
+        Write("broken.race", "private fn main()\n    total: int = 0\n");
+        Snapshot(
+            $"fmt-findings.{language}",
+            language,
+            ["fmt", "--check", Folder],
+            ["fmt", messy, wide],
+            ["fmt", "--check", messy, wide]
+        );
+    }
+
     // An .editorconfig with a value of each key that a Race file cannot follow, a number too large and a key of Cartable
     // that it does not read, and one with a line of no kind below it: the files they govern stay as they are.
     [Theory]

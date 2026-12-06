@@ -11,7 +11,7 @@ Arguments:
   <paths>   Files and folders to format. Folders are searched recursively, skipping those whose name starts with a dot and links to folders. Default: the current folder.
 
 Options:
-  --check          Change no file: fail if one is not in canonical form, as in CI.
+  --check          Change no file: fail if one is not in canonical form or has a warning, as in CI.
   -h, --help       Show this help: the usage, the commands and the options.
   --lang <en|fr>   The language of messages: en (English) or fr (French). Default: the language of the system.
 

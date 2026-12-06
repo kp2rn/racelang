@@ -21,11 +21,13 @@ public sealed class FormatOptionsTests
 
     static FormatOptions Width(int limit) => new() { MaxLineLength = limit };
 
-    // What each finding names: its rule, its line, the text it marks, its value and its limit.
+    // What each finding names: its entry, its line, the text it marks, then its value and its limit, the last two
+    // arguments of its message.
     static IEnumerable<string> Describe(FormattedText formatted) =>
         formatted.Findings.Select(finding =>
-            $"{finding.Rule} {formatted.Text[..finding.Span.Start].Count(c => c == '\n') + 1}"
-            + $" `{formatted.Text.Substring(finding.Span.Start, finding.Span.Length)}` {finding.Value}/{finding.Limit}"
+            $"{finding.Slug} {formatted.Text[..finding.Span.Start].Count(c => c == '\n') + 1}"
+            + $" `{formatted.Text.Substring(finding.Span.Start, finding.Span.Length)}`"
+            + $" {finding.Arguments[^2].Text}/{finding.Arguments[^1].Text}"
         );
 
     [Fact]
@@ -135,7 +137,7 @@ public sealed class FormatOptionsTests
             ),
             formatted.Text
         );
-        Assert.Equal(["LineTooLong 6 `sed()` 45/40"], Describe(formatted));
+        Assert.Equal(["line-too-long 6 `sed()` 45/40"], Describe(formatted));
     }
 
     // Lines join inside `<...>` only when a bracket holds it (spec 3.4).
@@ -167,7 +169,7 @@ public sealed class FormatOptionsTests
             ),
             formatted.Text
         );
-        Assert.Equal(["LineTooLong 2 `p<text, int>>` 43/30"], Describe(formatted));
+        Assert.Equal(["line-too-long 2 `p<text, int>>` 43/30"], Describe(formatted));
     }
 
     // A text, a comment and a condition without brackets cannot break: their lines stay, each one a finding. A comment
@@ -189,11 +191,11 @@ public sealed class FormatOptionsTests
         Assert.Equal(source, formatted.Text);
         Assert.Equal(
             [
-                "LineTooLong 1 `A_CONSTANT is f(x)` 48/30",
-                "LineTooLong 4 `nger than the limit\"` 50/30",
-                "LineTooLong 5 `ger than the limit` 48/30",
-                "LineTooLong 6 `a and delta` 41/30",
-                "LineTooLong 7 ` beta)}\")` 39/30",
+                "line-too-long 1 `A_CONSTANT is f(x)` 48/30",
+                "line-too-long 4 `nger than the limit\"` 50/30",
+                "line-too-long 5 `ger than the limit` 48/30",
+                "line-too-long 6 `a and delta` 41/30",
+                "line-too-long 7 ` beta)}\")` 39/30",
             ],
             Describe(formatted)
         );
@@ -252,7 +254,7 @@ public sealed class FormatOptionsTests
             "        pass"
         );
         Assert.Equal(
-            ["TooManyParameters 1 `f` 3/2", "TooManyParameters 5 `init` 3/2"],
+            ["too-many-parameters 1 `f` 3/2", "too-many-parameters 5 `init` 3/2"],
             Describe(Format(source, new() { MaxParameters = 2 }))
         );
         Assert.Empty(Format(source, new() { MaxParameters = null }).Findings);
@@ -292,7 +294,7 @@ public sealed class FormatOptionsTests
         );
         // The body of an accessor is the body of its function, as a function's own is: it counts no level.
         Assert.Equal(
-            ["NestedTooDeep 4 `while` 3/2", "NestedTooDeep 9 `lambda` 3/2"],
+            ["too-many-nested-blocks 4 `while` 3/2", "too-many-nested-blocks 9 `lambda` 3/2"],
             Describe(Format(source, new() { MaxNesting = 2 }))
         );
         Assert.Empty(Format(source, new() { MaxNesting = null }).Findings);

@@ -190,6 +190,18 @@
     <value>A loop goes through values: `for item in items`, `for (key, value) in prices`, and `while` repeats while its condition holds. Its header takes no parentheses around it and no `:`, and Race counts with `range`: `for i in range(0, 10)` goes from 0 included to 10 excluded. There is no loop of three parts, `foreach` or `of`.</value>
     <comment>the explanation of invalid-loop: the rule, why, and how to write what was meant</comment>
   </data>
+  <data name="line-too-long" xml:space="preserve">
+    <value>A line is at most `max_line_length` columns wide on screen: 128, unless the `.editorconfig` of the file sets another number or `off`. `cartable fmt` breaks a wider line at its lists in brackets, one element per line, and at its chains, one step per line; what no rule breaks, such as a long text, a comment or a condition without brackets, stays, with this warning. Give a part of the line a name, with a variable or a function, or split a long text or comment in two. Like every warning of style, it makes only `cartable fmt --check` fail.</value>
+    <comment>the explanation of line-too-long: the rule, why, and how to write what was meant</comment>
+  </data>
+  <data name="too-many-parameters" xml:space="preserve">
+    <value>A function or an `init` takes at most `cartable_max_parameters` parameters: 7, unless the `.editorconfig` of the file sets another number or `off`. A call with many arguments is easy to get wrong, as two of the same type can swap unseen, and a function that needs that many often does several things. Group the parameters that go together in a `record`, or split the function. Like every warning of style, it makes only `cartable fmt --check` fail.</value>
+    <comment>the explanation of too-many-parameters: the rule, why, and how to write what was meant</comment>
+  </data>
+  <data name="too-many-nested-blocks" xml:space="preserve">
+    <value>A block is at most `cartable_max_nesting` levels deep inside its function: 5, unless the `.editorconfig` of the file sets another number or `off`. The block of an `if`, an `else`, a `for`, a `while`, a `parallel`, a `lock`, a lambda or an arm of a `match`, and the arms of a `match`, count one level each; the body of the function counts none. Each level is one more condition to keep in mind to read a line. Move the inner blocks into a function, or leave early with `return` or `continue`, so that the rest of the block loses a level. Like every warning of style, it makes only `cartable fmt --check` fail.</value>
+    <comment>the explanation of too-many-nested-blocks: the rule, why, and how to write what was meant</comment>
+  </data>
   <data name="internal-error" xml:space="preserve">
     <value>cartable stopped on an exception: it is a bug in cartable, never in your code. Please report it at &lt;https://github.com/kp2rn/racelang/issues&gt; with the command and the message.</value>
     <comment>the explanation of internal-error: the rule, why, and how to write what was meant</comment>

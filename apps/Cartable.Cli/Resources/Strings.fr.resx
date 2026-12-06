@@ -43,7 +43,7 @@ Les fichiers sont réécrits sur place. Un fichier qui a des erreurs est laissé
     <comment>the description of cartable fmt: a summary line, then details</comment>
   </data>
   <data name="FmtCheckOption" xml:space="preserve">
-    <value>Ne modifie aucun fichier : échoue si l'un d'eux n'est pas dans sa forme canonique, comme en CI.</value>
+    <value>Ne modifie aucun fichier : échoue si l'un d'eux n'est pas dans sa forme canonique ou a un avertissement, comme en CI.</value>
     <comment>the description of cartable fmt --check</comment>
   </data>
   <data name="FmtPathsArgument" xml:space="preserve">
@@ -190,6 +190,10 @@ Les fichiers sont réécrits sur place. Un fichier qui a des erreurs est laissé
     <value>{count, plural, one {# autre erreur dans {path} n'est pas affichée.} other {# autres erreurs dans {path} ne sont pas affichées.}}</value>
     <comment>after the first errors of a file that cartable fmt shows: count is the number of the others, path the file</comment>
   </data>
+  <data name="FmtMoreWarnings" xml:space="preserve">
+    <value>{count, plural, one {# autre avertissement dans {path} n'est pas affiché.} other {# autres avertissements dans {path} ne sont pas affichés.}}</value>
+    <comment>after the first warnings of a file that cartable fmt shows: count is the number of the others, path the file</comment>
+  </data>
   <data name="SettingsCannotRead" xml:space="preserve">
     <value>impossible de lire {path} : {reason}</value>
     <comment>an .editorconfig that cartable fmt could not read, which leaves the .race files below it unchanged: path is the .editorconfig, reason why, as FmtAccessDenied or SettingsNotUtf8</comment>
@@ -228,7 +232,11 @@ Les fichiers sont réécrits sur place. Un fichier qui a des erreurs est laissé
   </data>
   <data name="SummaryUnchanged" xml:space="preserve">
     <value>{count, plural, one {# déjà formaté} other {# déjà formatés}}</value>
-    <comment>the last part of the summary of cartable fmt, after files of other parts: count is a number of files</comment>
+    <comment>a part of the summary of cartable fmt after others that name files: count is a number of files</comment>
+  </data>
+  <data name="SummaryWarnings" xml:space="preserve">
+    <value>{count, plural, one {# avertissement} other {# avertissements}}</value>
+    <comment>the last part of the summary of cartable fmt: count is the number of warnings it showed</comment>
   </data>
   <data name="ListSeparator" xml:space="preserve">
     <value>, </value>
@@ -248,7 +256,7 @@ Les fichiers sont réécrits sur place. Un fichier qui a des erreurs est laissé
   </data>
   <data name="HintExplain" xml:space="preserve">
     <value>Lancez {command} pour savoir pourquoi.</value>
-    <comment>after cartable fmt found errors: command is cartable explain and the slug of the first error</comment>
+    <comment>after cartable fmt showed errors or warnings: command is cartable explain and the slug of the first error, or else of the first warning</comment>
   </data>
   <data name="MarkSuccess" xml:space="preserve">
     <value>ok :</value>

@@ -179,6 +179,19 @@ public sealed class FmtCommandTests : CartableRunner
         Assert.Contains("= note: the same error on 24 other lines: 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, ...\n", same);
     }
 
+    // So are the warnings of a file, 25 lines of different widths over the limit here, which leave the run a success.
+    [Fact]
+    public void A_file_shows_its_first_20_warnings_then_counts_the_others()
+    {
+        Write(".editorconfig", "[*.race]\nmax_line_length = 20\n");
+        var lines = Enumerable.Range(0, 25).Select(i => $"private const X is \"{new string('a', 10 + i)}\"\n");
+        var file = Write("main.race", string.Concat(lines));
+        var (code, _, error) = Cartable("fmt", file);
+        Assert.Equal(ExitCode.Success, code);
+        Assert.Equal(20, error.Split("warning[line-too-long]").Length - 1);
+        Assert.EndsWith($"5 more warnings in {file} are not shown.\n", error);
+    }
+
     [Fact]
     public void Hidden_folders_are_skipped()
     {

@@ -57,7 +57,7 @@ Three properties hold at every step:
 | `Lexing/` | `Lexer` (partial by topic: numbers, text, punctuation) and `Layout` |
 | `Parsing/` | `Parser`, partial by area of the grammar: declarations, types, statements, expressions, patterns, lists |
 | `Tree/` | `SyntaxKind`, `SyntaxFacts`, the red tree (`SyntaxNode`, `SyntaxToken`, lists) and `Green/`, the green tree |
-| `Formatting/` | `Formatter`, partial: nodes, tokens and trivia, spacing roles, RaceDoc tag alignment, the line width and the limits; `FormatOptions`, what a project sets, and the `StyleFinding` of each limit that a text goes over |
+| `Formatting/` | `Formatter`, partial: nodes, tokens and trivia, spacing roles, RaceDoc tag alignment, the line width and the limits; `FormatOptions`, what a project sets, and the warning of each limit that a text goes over |
 | `Documentation/` | `DocComment` and its parts, and the reader that fills them from comment trivia |
 
 `SyntaxTree.Parse(text)` is the entry point: it runs the pipeline and returns the root and the diagnostics in source

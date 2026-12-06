@@ -1,0 +1,96 @@
+$ cartable fmt --check <folder>
+exit 1
+--- stdout
+  not formatted  <folder>/messy.race
+error: 1 file with errors left unchanged, 1 file not formatted, 1 already formatted, 2 warnings (<time>)
+Run cartable fmt to format it.
+Run cartable explain invalid-declaration to learn why.
+--- stderr
+error[invalid-declaration]: Race declares a name with `is`, not `=`
+ --> <folder>/broken.race:2:16  3014
+  |
+2 |     total: int = 0
+  |                ^
+  = help: write `total: int is 0`
+  = note: `=` changes the value of a name declared with `mut`
+
+warning[too-many-nested-blocks]: this line opens a block 2 levels deep, over the `cartable_max_nesting` of 1
+ --> <folder>/wide.race:3:9  A003
+  |
+3 |         if done
+  |         ^^
+  = help: move the inner blocks into a function, or leave early with `return` or `continue`
+  = note: each level is one more condition to keep in mind to read a line
+
+warning[line-too-long]: this line is 59 columns wide, over the `max_line_length` of 40
+ --> <folder>/wide.race:4:41  A001
+  |
+4 |             print("this text is longer than forty columns")
+  |                                         ^^^^^^^^^^^^^^^^^^^
+  = help: give a part of it a name, with a variable or a function, or split a long text or comment in two
+  = note: `cartable fmt` breaks a line only between the elements of a list and the steps of a chain
+
+
+$ cartable fmt <folder>/messy.race <folder>/wide.race
+exit 0
+--- stdout
+  formatted      <folder>/messy.race
+ok: 1 file formatted, 1 already formatted, 3 warnings (<time>)
+Run cartable explain too-many-parameters to learn why.
+--- stderr
+warning[too-many-parameters]: `f` takes 3 parameters, over the `cartable_max_parameters` of 2
+ --> <folder>/messy.race:1:12  A002
+  |
+1 | private fn f(a: int, b: int, c: int)
+  |            ^
+  = help: group the parameters that go together in a `record`
+  = note: a call with many arguments is easy to get wrong: two of the same type can swap unseen
+
+warning[too-many-nested-blocks]: this line opens a block 2 levels deep, over the `cartable_max_nesting` of 1
+ --> <folder>/wide.race:3:9  A003
+  |
+3 |         if done
+  |         ^^
+  = help: move the inner blocks into a function, or leave early with `return` or `continue`
+  = note: each level is one more condition to keep in mind to read a line
+
+warning[line-too-long]: this line is 59 columns wide, over the `max_line_length` of 40
+ --> <folder>/wide.race:4:41  A001
+  |
+4 |             print("this text is longer than forty columns")
+  |                                         ^^^^^^^^^^^^^^^^^^^
+  = help: give a part of it a name, with a variable or a function, or split a long text or comment in two
+  = note: `cartable fmt` breaks a line only between the elements of a list and the steps of a chain
+
+
+$ cartable fmt --check <folder>/messy.race <folder>/wide.race
+exit 1
+--- stdout
+error: 2 files already formatted, 3 warnings (<time>)
+Run cartable explain too-many-parameters to learn why.
+--- stderr
+warning[too-many-parameters]: `f` takes 3 parameters, over the `cartable_max_parameters` of 2
+ --> <folder>/messy.race:1:12  A002
+  |
+1 | private fn f(a: int, b: int, c: int)
+  |            ^
+  = help: group the parameters that go together in a `record`
+  = note: a call with many arguments is easy to get wrong: two of the same type can swap unseen
+
+warning[too-many-nested-blocks]: this line opens a block 2 levels deep, over the `cartable_max_nesting` of 1
+ --> <folder>/wide.race:3:9  A003
+  |
+3 |         if done
+  |         ^^
+  = help: move the inner blocks into a function, or leave early with `return` or `continue`
+  = note: each level is one more condition to keep in mind to read a line
+
+warning[line-too-long]: this line is 59 columns wide, over the `max_line_length` of 40
+ --> <folder>/wide.race:4:41  A001
+  |
+4 |             print("this text is longer than forty columns")
+  |                                         ^^^^^^^^^^^^^^^^^^^
+  = help: give a part of it a name, with a variable or a function, or split a long text or comment in two
+  = note: `cartable fmt` breaks a line only between the elements of a list and the steps of a chain
+
+

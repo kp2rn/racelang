@@ -134,6 +134,9 @@ internal enum UiText
     /// <summary>After the first errors of a file that cartable fmt shows: count is the number of the others, path the file.</summary>
     FmtMoreErrors,
 
+    /// <summary>After the first warnings of a file that cartable fmt shows: count is the number of the others, path the file.</summary>
+    FmtMoreWarnings,
+
     /// <summary>An .editorconfig that cartable fmt could not read: path is the file, reason why, as FmtAccessDenied.</summary>
     SettingsCannotRead,
 
@@ -161,8 +164,11 @@ internal enum UiText
     /// <summary>The summary of cartable fmt when every file is formatted already: count is a number of files.</summary>
     SummaryUnchangedAlone,
 
-    /// <summary>The last part of the summary of cartable fmt, after files of other parts: count is a number of files.</summary>
+    /// <summary>A part of the summary of cartable fmt after others that name files: count is a number of files.</summary>
     SummaryUnchanged,
+
+    /// <summary>The last part of the summary of cartable fmt: count is the number of warnings it showed.</summary>
+    SummaryWarnings,
 
     /// <summary>What separates the parts of a summary, with its spaces.</summary>
     ListSeparator,
@@ -176,7 +182,10 @@ internal enum UiText
     /// <summary>After cartable fmt --check: command is cartable fmt, count the number of files to format.</summary>
     HintFormat,
 
-    /// <summary>After cartable fmt found errors: command is cartable explain and the slug of the first one.</summary>
+    /// <summary>
+    /// After cartable fmt showed errors or warnings: command is cartable explain and the slug of the first error, or else
+    /// of the first warning.
+    /// </summary>
     HintExplain,
 
     /// <summary>The mark of a success where no check mark shows.</summary>

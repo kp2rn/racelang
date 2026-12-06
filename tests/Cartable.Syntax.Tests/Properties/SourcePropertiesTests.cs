@@ -145,7 +145,7 @@ public sealed class SourcePropertiesTests
     {
         Assert.Equal(formatted.Text, Formatter.Format(SyntaxTree.Parse(formatted.Text), options)!.Text);
         var named = formatted
-            .Findings.Where(finding => finding.Rule == StyleRule.LineTooLong)
+            .Findings.Where(finding => finding.Descriptor == DiagnosticCatalog.LineTooLong)
             .Select(finding => formatted.Text[..finding.Span.Start].Count(c => c == '\n'))
             .ToHashSet();
         var lines = formatted.Text.Split('\n');

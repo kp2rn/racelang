@@ -11,8 +11,9 @@ namespace Cartable.Cli.Commands.Fmt;
 
 /// <summary>
 /// <c>cartable fmt [--check] [paths...]</c>: rewrites <c>.race</c> files in the canonical form of spec 3.5, with the
-/// options of their <c>.editorconfig</c>, in place. A file with errors is not formatted: its errors are shown. With
-/// <c>--check</c>, nothing changes and the command fails when a file is not in canonical form, as in CI.
+/// options of their <c>.editorconfig</c>, in place, and warns of what goes over its limits. A file with errors is not
+/// formatted: its errors are shown. With <c>--check</c>, nothing changes and the command fails when a file is not in
+/// canonical form or has a warning, as in CI.
 /// </summary>
 internal static class FmtCommand
 {
@@ -61,9 +62,14 @@ internal static class FmtCommand
             FmtReport.WriteFile(terminal, file);
             files.Add(file);
         }
-        FmtReport.WriteSummary(terminal, files, clock.Elapsed);
+        FmtReport.WriteSummary(terminal, files, check, clock.Elapsed);
+        // A warning fails a check only: cartable fmt did all it could with the file.
         return files.Any(file => file.Outcome == FileOutcome.InternalError) ? ExitCode.InternalError
-            : files.Any(file => file.Outcome is not (FileOutcome.Unchanged or FileOutcome.Formatted)) ? ExitCode.Failure
+            : files.Any(file =>
+                file.Outcome is not (FileOutcome.Unchanged or FileOutcome.Formatted)
+                || check && file.OnDisk is { Findings.IsEmpty: false }
+            )
+                ? ExitCode.Failure
             : ExitCode.Success;
     }
 
@@ -93,7 +99,7 @@ internal static class FmtCommand
             // Formatted means that the formatter gave a text, so `formatted` is not null.
             if (outcome == FileOutcome.Formatted)
                 Replace(path, formatted!.Text);
-            // shortcut: the findings are kept for the text on disk, not shown, until the catalog has entries for them.
+            // The findings are shown with the text on disk, where their places are: none for a file left not formatted.
             var onDisk = outcome is FileOutcome.Unchanged or FileOutcome.Formatted ? formatted : null;
             return new FormattedFile(shown, text, outcome, tree.Diagnostics, OnDisk: onDisk);
         }

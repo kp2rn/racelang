@@ -1138,6 +1138,42 @@
     <value>une clé mal écrite ne réglerait rien : toute clé qui commence par `cartable_` est donc vérifiée</value>
     <comment>invalid-editorconfig, why</comment>
   </data>
+  <data name="LineTooLong" xml:space="preserve">
+    <value>cette ligne fait {width} colonnes de large, au-delà du `max_line_length` de {limit}</value>
+    <comment>line-too-long, what is wrong: width, the columns the line takes on screen; limit, the most, from the .editorconfig of the file or else 128</comment>
+  </data>
+  <data name="LineTooLong_help" xml:space="preserve">
+    <value>nommez-en une partie, avec une variable ou une fonction, ou coupez en deux un long texte ou commentaire</value>
+    <comment>line-too-long, what to write</comment>
+  </data>
+  <data name="LineTooLong_note" xml:space="preserve">
+    <value>`cartable fmt` ne coupe une ligne qu'entre les éléments d'une liste et les étapes d'une chaîne</value>
+    <comment>line-too-long, why</comment>
+  </data>
+  <data name="TooManyParameters" xml:space="preserve">
+    <value>`{name}` prend {count} paramètres, au-delà du `cartable_max_parameters` de {limit}</value>
+    <comment>too-many-parameters, what is wrong: name, the name of the function, or init; count, its parameters; limit, the most, from the .editorconfig of the file or else 7</comment>
+  </data>
+  <data name="TooManyParameters_help" xml:space="preserve">
+    <value>regroupez dans un `record` les paramètres qui vont ensemble</value>
+    <comment>too-many-parameters, what to write</comment>
+  </data>
+  <data name="TooManyParameters_note" xml:space="preserve">
+    <value>un appel à beaucoup d'arguments est facile à mal écrire : deux du même type peuvent s'échanger sans qu'on le voie</value>
+    <comment>too-many-parameters, why</comment>
+  </data>
+  <data name="TooManyNestedBlocks" xml:space="preserve">
+    <value>cette ligne ouvre un bloc à {depth} niveaux de profondeur, au-delà du `cartable_max_nesting` de {limit}</value>
+    <comment>too-many-nested-blocks, what is wrong: depth, the blocks inside the function down to the one of the line, itself included; limit, the most, from the .editorconfig of the file or else 5</comment>
+  </data>
+  <data name="TooManyNestedBlocks_help" xml:space="preserve">
+    <value>déplacez les blocs intérieurs dans une fonction, ou sortez plus tôt avec `return` ou `continue`</value>
+    <comment>too-many-nested-blocks, what to write</comment>
+  </data>
+  <data name="TooManyNestedBlocks_note" xml:space="preserve">
+    <value>chaque niveau est une condition de plus à garder en tête pour lire une ligne</value>
+    <comment>too-many-nested-blocks, why</comment>
+  </data>
   <data name="PhraseEndOfLine" xml:space="preserve">
     <value>la fin de la ligne</value>
     <comment>phrase</comment>

@@ -1,0 +1,96 @@
+$ cartable fmt --check <folder>
+exit 1
+--- stdout
+  not formatted  <folder>/messy.race
+<FSI>error:<PDI> <FSI>1 file with errors left unchanged, 1 file not formatted, 1 already formatted, 2 warnings<PDI> <FSI>(<time>)<PDI>
+Run <FSI>cartable fmt<PDI> to format it.
+Run <FSI>cartable explain invalid-declaration<PDI> to learn why.
+--- stderr
+<FSI>error[<FSI>invalid-declaration<PDI>]<PDI>: <FSI>Race declares a name with `is`, not `=`<PDI>
+ --> <folder>/broken.race:2:16  3014
+  |
+2 |     total: int = 0
+  |                ^
+  = help: <FSI>write `<FSI>total: int<PDI> is <FSI>0<PDI>`<PDI>
+  = note: <FSI>`=` changes the value of a name declared with `mut`<PDI>
+
+<FSI>warning[<FSI>too-many-nested-blocks<PDI>]<PDI>: <FSI>this line opens a block <FSI>2<PDI> levels deep, over the `cartable_max_nesting` of <FSI>1<PDI><PDI>
+ --> <folder>/wide.race:3:9  A003
+  |
+3 |         if done
+  |         ^^
+  = help: <FSI>move the inner blocks into a function, or leave early with `return` or `continue`<PDI>
+  = note: <FSI>each level is one more condition to keep in mind to read a line<PDI>
+
+<FSI>warning[<FSI>line-too-long<PDI>]<PDI>: <FSI>this line is <FSI>59<PDI> columns wide, over the `max_line_length` of <FSI>40<PDI><PDI>
+ --> <folder>/wide.race:4:41  A001
+  |
+4 |             print("this text is longer than forty columns")
+  |                                         ^^^^^^^^^^^^^^^^^^^
+  = help: <FSI>give a part of it a name, with a variable or a function, or split a long text or comment in two<PDI>
+  = note: <FSI>`cartable fmt` breaks a line only between the elements of a list and the steps of a chain<PDI>
+
+
+$ cartable fmt <folder>/messy.race <folder>/wide.race
+exit 0
+--- stdout
+  formatted      <folder>/messy.race
+<FSI>ok:<PDI> <FSI>1 file formatted, 1 already formatted, 3 warnings<PDI> <FSI>(<time>)<PDI>
+Run <FSI>cartable explain too-many-parameters<PDI> to learn why.
+--- stderr
+<FSI>warning[<FSI>too-many-parameters<PDI>]<PDI>: <FSI>`<FSI>f<PDI>` takes <FSI>3<PDI> parameters, over the `cartable_max_parameters` of <FSI>2<PDI><PDI>
+ --> <folder>/messy.race:1:12  A002
+  |
+1 | private fn f(a: int, b: int, c: int)
+  |            ^
+  = help: <FSI>group the parameters that go together in a `record`<PDI>
+  = note: <FSI>a call with many arguments is easy to get wrong: two of the same type can swap unseen<PDI>
+
+<FSI>warning[<FSI>too-many-nested-blocks<PDI>]<PDI>: <FSI>this line opens a block <FSI>2<PDI> levels deep, over the `cartable_max_nesting` of <FSI>1<PDI><PDI>
+ --> <folder>/wide.race:3:9  A003
+  |
+3 |         if done
+  |         ^^
+  = help: <FSI>move the inner blocks into a function, or leave early with `return` or `continue`<PDI>
+  = note: <FSI>each level is one more condition to keep in mind to read a line<PDI>
+
+<FSI>warning[<FSI>line-too-long<PDI>]<PDI>: <FSI>this line is <FSI>59<PDI> columns wide, over the `max_line_length` of <FSI>40<PDI><PDI>
+ --> <folder>/wide.race:4:41  A001
+  |
+4 |             print("this text is longer than forty columns")
+  |                                         ^^^^^^^^^^^^^^^^^^^
+  = help: <FSI>give a part of it a name, with a variable or a function, or split a long text or comment in two<PDI>
+  = note: <FSI>`cartable fmt` breaks a line only between the elements of a list and the steps of a chain<PDI>
+
+
+$ cartable fmt --check <folder>/messy.race <folder>/wide.race
+exit 1
+--- stdout
+<FSI>error:<PDI> <FSI>2 files already formatted, 3 warnings<PDI> <FSI>(<time>)<PDI>
+Run <FSI>cartable explain too-many-parameters<PDI> to learn why.
+--- stderr
+<FSI>warning[<FSI>too-many-parameters<PDI>]<PDI>: <FSI>`<FSI>f<PDI>` takes <FSI>3<PDI> parameters, over the `cartable_max_parameters` of <FSI>2<PDI><PDI>
+ --> <folder>/messy.race:1:12  A002
+  |
+1 | private fn f(a: int, b: int, c: int)
+  |            ^
+  = help: <FSI>group the parameters that go together in a `record`<PDI>
+  = note: <FSI>a call with many arguments is easy to get wrong: two of the same type can swap unseen<PDI>
+
+<FSI>warning[<FSI>too-many-nested-blocks<PDI>]<PDI>: <FSI>this line opens a block <FSI>2<PDI> levels deep, over the `cartable_max_nesting` of <FSI>1<PDI><PDI>
+ --> <folder>/wide.race:3:9  A003
+  |
+3 |         if done
+  |         ^^
+  = help: <FSI>move the inner blocks into a function, or leave early with `return` or `continue`<PDI>
+  = note: <FSI>each level is one more condition to keep in mind to read a line<PDI>
+
+<FSI>warning[<FSI>line-too-long<PDI>]<PDI>: <FSI>this line is <FSI>59<PDI> columns wide, over the `max_line_length` of <FSI>40<PDI><PDI>
+ --> <folder>/wide.race:4:41  A001
+  |
+4 |             print("this text is longer than forty columns")
+  |                                         ^^^^^^^^^^^^^^^^^^^
+  = help: <FSI>give a part of it a name, with a variable or a function, or split a long text or comment in two<PDI>
+  = note: <FSI>`cartable fmt` breaks a line only between the elements of a list and the steps of a chain<PDI>
+
+
