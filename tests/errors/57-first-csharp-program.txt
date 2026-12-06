@@ -1,0 +1,67 @@
+error[invalid-import]: Race imports with `use`
+ --> 57-first-csharp-program.race:4:1  3022
+  |
+4 | using System;
+  | ^^^^^
+  = note: the standard library is under `std`, as in `use std.fs`, and a Python package comes with `use python`
+
+error[invalid-declaration]: Race writes the type after the name
+ --> 57-first-csharp-program.race:7:12  3014
+  |
+7 |     public string Name;
+  |            ^^^^^^
+  = help: write `public Name: text`
+
+error[invalid-declaration]: Race writes the type after the name
+ --> 57-first-csharp-program.race:8:12  3014
+  |
+8 |     public double Price;
+  |            ^^^^^^
+  = help: write `public Price: float`
+
+error[invalid-declaration]: Race writes the type after the name
+ --> 57-first-csharp-program.race:9:12  3014
+  |
+9 |     public int Stock = 0;
+  |            ^^^
+  = help: write `public Stock: int is 0`
+
+error[invalid-member]: a constructor is an `init`
+  --> 57-first-csharp-program.race:11:12  3024
+   |
+11 |     public Product(string name, double price)
+   |            ^^^^^^^
+   = help: write `public init(...)`
+
+error[unexpected-character]: Race has no `;`
+  --> 57-first-csharp-program.race:12:25  3005
+   |
+12 |         this.Name = name;
+   |                         ^
+   = help: remove the `;` after every statement in the file
+   = note: a statement ends with its line
+   = note: the same error on 13 other lines: 13, 16, 20, 21, 22, 24, 26, 28, 34, 36, ...
+
+error[invalid-function]: Race declares a function with `fn`
+  --> 57-first-csharp-program.race:15:12  3015
+   |
+15 |     public double Value()
+   |            ^^^^^^
+   = help: write `public fn Value(): float`
+   = note: its parameters are written `name: Type`, and its result type after `:`
+
+error[invalid-function]: Race declares a function with `fn`
+  --> 57-first-csharp-program.race:18:8  3015
+   |
+18 | static void Main(string[] args)
+   |        ^^^^
+   = help: write `fn main()`
+   = note: its parameters are written `name: Type`, and its result type after `:`
+
+error[invalid-text]: Race needs no `$` before a text
+  --> 57-first-csharp-program.race:30:27  3003
+   |
+30 |         Console.WriteLine($"{i}: {products[i].Name}");
+   |                           ^
+   = help: remove the `$`
+   = note: every text in Race is interpolated

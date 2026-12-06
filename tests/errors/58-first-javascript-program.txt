@@ -1,0 +1,117 @@
+error[invalid-import]: Race imports with `use`
+ --> 58-first-javascript-program.race:4:1  3022
+  |
+4 | import { readFileSync } from "fs";
+  | ^^^^^^
+  = note: the standard library is under `std`, as in `use std.fs`, and a Python package comes with `use python`
+
+error[invalid-declaration]: Race declares a name with `is`, not `=`
+ --> 58-first-javascript-program.race:6:17  3014
+  |
+6 | const MAX_ITEMS = 10;
+  |                 ^
+  = help: write `const MAX_ITEMS is 10`
+  = note: `=` changes the value of a name declared with `mut`
+
+error[invalid-block]: Race marks blocks by indentation, not braces
+ --> 58-first-javascript-program.race:8:12  3008
+  |
+8 | class Todo {
+  |            ^
+  = help: remove the braces of every block in the file, and indent the lines of each block under its header
+
+error[unexpected-character]: Race has no `;`
+  --> 58-first-javascript-program.race:10:27  3005
+   |
+10 |         this.title = title;
+   |                           ^
+   = help: remove the `;` after every statement in the file
+   = note: a statement ends with its line
+   = note: the same error on 7 other lines: 11, 16, 24, 29, 35, 37, 40
+
+error[invalid-function]: Race declares a function with `fn`, not `function`
+  --> 58-first-javascript-program.race:15:1  3015
+   |
+15 | function parseLine(line) {
+   | ^^^^^^^^
+   = help: write `fn parseLine(...)`, with a type for each parameter
+
+error[invalid-operator]: Race writes `==`, not `===`
+  --> 58-first-javascript-program.race:17:40  3018
+   |
+17 |     return new Todo(parts[0], parts[1] === "yes");
+   |                                        ^^^
+
+error[invalid-declaration]: Race declares a name without `let`
+  --> 58-first-javascript-program.race:21:5  3014
+   |
+21 |     let todos = [];
+   |     ^^^
+   = help: write `todos is []`, or `mut todos is []` for a name whose value changes
+
+error[invalid-declaration]: Race declares a name with `is`, not `=`
+  --> 58-first-javascript-program.race:22:17  3014
+   |
+22 |     const lines = ["Buy milk,yes", "Write code,no"];
+   |                 ^
+   = help: write `lines is ["Buy milk,yes", "Write code,no"]`
+   = note: `=` changes the value of a name declared with `mut`
+
+error[invalid-loop]: Race writes a loop as `for name in values`
+  --> 58-first-javascript-program.race:23:5  3025
+   |
+23 |     for (const line of lines) {
+   |     ^^^
+   = help: write `for line in lines`
+
+error[invalid-declaration]: Race declares a name without `let`
+  --> 58-first-javascript-program.race:26:5  3014
+   |
+26 |     let doneCount = 0;
+   |     ^^^
+   = help: write `doneCount is 0`, or `mut doneCount is 0` for a name whose value changes
+
+error[invalid-loop]: Race counts with `range`
+  --> 58-first-javascript-program.race:27:5  3025
+   |
+27 |     for (let i = 0; i < todos.length; i++) {
+   |     ^^^
+   = help: write `for i in range(0, todos.length)`
+   = note: `range(start, stop)` goes from `start` included to `stop` excluded
+
+error[invalid-declaration]: Race declares a name with `is`, not `=`
+  --> 58-first-javascript-program.race:32:17  3014
+   |
+32 |     const names = todos.map(t => t.title);
+   |                 ^
+   = help: write `names is ...`
+   = note: `=` changes the value of a name declared with `mut`
+
+error[invalid-text]: Race writes text between double quotes, not backticks
+  --> 58-first-javascript-program.race:33:17  3003
+   |
+33 |     console.log(`Done: ${doneCount} of ${todos.length}`);
+   |                 ^
+   = help: write `"Done: {doneCount} of {todos.length}"`
+   = note: every text is interpolated: `{name}` inserts a value, without `$`
+
+error[invalid-operator]: Race writes `or`, not `||`
+  --> 58-first-javascript-program.race:34:24  3018
+   |
+34 |     if (doneCount == 0 || todos.length > MAX_ITEMS) {
+   |                        ^^
+
+error[invalid-declaration]: Race declares a name with `is`, not `=`
+  --> 58-first-javascript-program.race:39:16  3014
+   |
+39 |     const last = todos[todos.length - 1] ?? null;
+   |                ^
+   = help: write `last is ...`
+   = note: `=` changes the value of a name declared with `mut`
+
+error[code-outside-function]: Race calls `main()` itself when the program starts
+  --> 58-first-javascript-program.race:42:1  3013
+   |
+42 | main();
+   | ^^^^
+   = help: remove this line

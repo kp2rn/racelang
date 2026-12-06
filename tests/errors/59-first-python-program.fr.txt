@@ -1,0 +1,109 @@
+erreur[unexpected-character] : les commentaires de Race commencent par `//`, pas par `#`
+ --> 59-first-python-program.race:3:1  3005
+  |
+3 | # Grades report: my first Race program
+  | ^
+
+erreur[invalid-import] : Race importe avec `use`
+ --> 59-first-python-program.race:4:1  3022
+  |
+4 | import math
+  | ^^^^^^
+  = aide : écrivez `use python math` pour un paquet Python
+  = note : la bibliothèque standard se trouve dans `std`, comme dans `use std.math`
+
+erreur[invalid-import] : Race importe avec `use`
+ --> 59-first-python-program.race:5:1  3022
+  |
+5 | from statistics import mean
+  | ^^^^
+  = aide : écrivez `use python statistics.mean` pour prendre un nom d'un paquet Python
+  = note : la bibliothèque standard se trouve dans `std`, comme dans `use std.time.now`
+
+erreur[invalid-declaration] : Race n'admet pas de variable au niveau du fichier
+ --> 59-first-python-program.race:7:1  3014
+  |
+7 | PASS_MARK = 10
+  | ^^^^^^^^^
+  = aide : écrivez `const PASS_MARK is 10`
+  = note : une variable se déclare dans une fonction, comme `fn main()`
+
+erreur[invalid-block] : Race ouvre un bloc par l'indentation, pas par `:`
+ --> 59-first-python-program.race:9:14  3008
+  |
+9 | class Student:
+  |              ^
+  = aide : supprimez le `:` à la fin de chaque en-tête du fichier
+  = note : la même erreur sur 3 autres lignes : 26, 29, 40
+
+erreur[invalid-member] : un constructeur est un `init`
+  --> 59-first-python-program.race:10:5  3024
+   |
+10 |     def __init__(self, name: text, grades: int[]):
+   |     ^^^
+   = aide : écrivez `public init(name: text, grades: int[])`
+
+erreur[invalid-function] : Race déclare une fonction avec `fn`, pas avec `def`
+  --> 59-first-python-program.race:14:5  3015
+   |
+14 |     def average(self) -> float:
+   |     ^^^
+   = aide : écrivez `fn average(): float`
+
+erreur[invalid-function] : Race déclare une fonction avec `fn`, pas avec `def`
+  --> 59-first-python-program.race:17:1  3015
+   |
+17 | def letter(avg: float) -> text:
+   | ^^^
+   = aide : écrivez `fn letter(avg: float): text`
+
+erreur[invalid-text] : Race écrit la documentation dans des commentaires `///`, pas dans un texte
+  --> 59-first-python-program.race:18:5  3003
+   |
+18 |     """Turn an average into a letter."""
+   |     ^^^
+   = aide : écrivez `/// Turn an average into a letter.` au-dessus de la fonction
+
+erreur[invalid-text] : Race n'a pas besoin de `f` avant un texte
+  --> 59-first-python-program.race:32:15  3003
+   |
+32 |         print(f"{s.name}: {avg:.2f} ({letter(avg)})")
+   |               ^
+   = aide : supprimez le `f`
+   = note : tout texte est interpolé en Race
+   = note : la même erreur à la ligne 36
+
+erreur[unexpected-token] : il faut `]` ici, pas `for`
+  --> 59-first-python-program.race:33:21  3011
+   |
+33 |     passed = [s.name for s in students if s.average() >= PASS_MARK]
+   |                     ^
+
+erreur[invalid-call] : Race nomme un argument avec `:`, pas avec `=`
+  --> 59-first-python-program.race:35:29  3017
+   |
+35 |     best = max(students, key=lambda s: s.average())
+   |                             ^
+   = aide : écrivez `key: ...`
+
+erreur[invalid-block] : Race commence un bloc à la ligne suivante, pas après `:`
+  --> 59-first-python-program.race:37:38  3008
+   |
+37 |     if len(passed) == 0 and total > 0: print("Nobody passed")
+   |                                      ^
+   = aide : supprimez le `:` et placez `print("Nobody passed")` sur la ligne suivante, en retrait sous l'en-tête
+
+erreur[invalid-call] : Race lit un nombre dans un texte avec `int.parse`
+  --> 59-first-python-program.race:38:13  3017
+   |
+38 |     count = int("3")
+   |             ^^^^^^^^
+   = aide : écrivez `int.parse("3")`
+   = note : la lecture peut échouer : son résultat est donc `int?`
+
+erreur[code-outside-function] : Race appelle `main()` de lui-même au démarrage du programme
+  --> 59-first-python-program.race:43:1  3013
+   |
+43 | if __name__ == "__main__":
+   | ^^
+   = aide : supprimez cette ligne et le bloc en dessous

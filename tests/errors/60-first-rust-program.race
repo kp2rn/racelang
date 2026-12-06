@@ -1,0 +1,45 @@
+// expect: invalid-import:ImportColon unexpected-character:Attribute invalid-declaration:ShareWord invalid-declaration:ImplBlock unexpected-token:ExpectedToken unexpected-character:NoSemicolon unexpected-character:NoSemicolon invalid-block:BracesBlock unexpected-character:NoSemicolon unexpected-character:NoSemicolon unexpected-character:NoSemicolon unexpected-character:NoSemicolon unexpected-character:NoSemicolon unexpected-character:NoSemicolon unexpected-character:NoSemicolon invalid-operator:RangeHabit unexpected-character:NoSemicolon
+// The first program of someone who writes Rust, as it stood before its first round of fixes.
+// Temperatures: my first Race program
+use std::collections::HashMap;
+
+#[derive(Debug, Clone)]
+pub struct Reading {
+    city: String,
+    celsius: f64,
+}
+
+impl Reading {
+    pub fn fahrenheit(&self) -> f64 {
+        self.celsius * 9.0 / 5.0 + 32.0
+    }
+}
+
+fn parse(line: &str) -> Option<Reading> {
+    let parts: Vec<&str> = line.split(';').collect();
+    let value = parts[1].parse::<f64>().ok()?;
+    Some(Reading { city: parts[0].to_string(), celsius: value })
+}
+
+fn main() {
+    let lines = vec!["Paris;12.5", "Oslo;-3.0", "Rome;18.25"];
+    let mut readings = Vec::new();
+    for line in lines.iter() {
+        if let Some(r) = parse(line) {
+            readings.push(r);
+        }
+    }
+    let mut total = 0.0;
+    for r in &readings {
+        total += r.celsius;
+        println!("{}: {:.1}F", r.city, r.fahrenheit());
+    }
+    let avg = total / readings.len() as f64;
+    match readings.len() {
+        0 => println!("no data"),
+        n => println!("{} readings, average {:.2}", n, avg),
+    }
+    for i in 0..3 {
+        println!("{}", i);
+    }
+}

@@ -1,0 +1,57 @@
+error[invalid-import]: Race imports with `.`, not `::`
+ --> 60-first-rust-program.race:4:8  3022
+  |
+4 | use std::collections::HashMap;
+  |        ^^
+  = help: write `use std.collections.HashMap`
+
+error[unexpected-character]: Race has no attributes such as `#[...]`
+ --> 60-first-rust-program.race:6:1  3005
+  |
+6 | #[derive(Debug, Clone)]
+  | ^
+  = help: remove it
+
+error[invalid-declaration]: Race shares a declaration with `public`, not `pub`
+ --> 60-first-rust-program.race:7:1  3014
+  |
+7 | pub struct Reading {
+  | ^^^
+  = help: write `public` in place of `pub`
+
+error[invalid-declaration]: Race adds methods to a type with `extend`, not `impl`
+  --> 60-first-rust-program.race:12:1  3014
+   |
+12 | impl Reading {
+   | ^^^^
+   = help: write `extend Reading`
+
+error[unexpected-token]: expected `)`, found `&`
+  --> 60-first-rust-program.race:18:15  3011
+   |
+18 | fn parse(line: &str) -> Option<Reading> {
+   |               ^
+
+error[unexpected-character]: Race has no `;`
+  --> 60-first-rust-program.race:19:53  3005
+   |
+19 |     let parts: Vec<&str> = line.split(';').collect();
+   |                                                     ^
+   = help: remove the `;` after every statement in the file
+   = note: a statement ends with its line
+   = note: the same error on 9 other lines: 20, 25, 26, 29, 32, 34, 35, 37, 43
+
+error[invalid-block]: Race marks blocks by indentation, not braces
+  --> 60-first-rust-program.race:24:11  3008
+   |
+24 | fn main() {
+   |           ^
+   = help: remove the braces of every block in the file, and indent the lines of each block under its header
+
+error[invalid-operator]: Race writes a range as `range(start, stop)`
+  --> 60-first-rust-program.race:42:15  3018
+   |
+42 |     for i in 0..3 {
+   |               ^^
+   = help: write `range(0, 3)`
+   = note: `range(start, stop)` goes from `start` included to `stop` excluded

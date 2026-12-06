@@ -1,0 +1,41 @@
+// expect: invalid-import:OtherImport invalid-declaration:TypeFirst invalid-declaration:TypeFirst invalid-declaration:TypeFirst invalid-member:WriteInit unexpected-character:NoSemicolon unexpected-character:NoSemicolon invalid-function:TypedFunction unexpected-character:NoSemicolon invalid-function:TypedFunction unexpected-character:NoSemicolon unexpected-character:NoSemicolon unexpected-character:NoSemicolon unexpected-character:NoSemicolon unexpected-character:NoSemicolon unexpected-character:NoSemicolon invalid-text:TextPrefix unexpected-character:NoSemicolon unexpected-character:NoSemicolon unexpected-character:NoSemicolon unexpected-character:NoSemicolon unexpected-character:NoSemicolon
+// The first program of someone who writes C#, as it stood before its first round of fixes.
+// Shop inventory: my first Race program
+using System;
+
+public class Product
+    public string Name;
+    public double Price;
+    public int Stock = 0;
+
+    public Product(string name, double price)
+        this.Name = name;
+        this.Price = price;
+
+    public double Value()
+        return Price * Stock;
+
+static void Main(string[] args)
+{
+    var products = new List<Product>();
+    products.Add(new Product("Pen", 1.5));
+    products.Add(new Product("Book", 12.0));
+
+    double total = 0.0;
+    foreach (var p in products)
+        total += p.Value();
+
+    for (int i = 0; i < products.Count; i++)
+    {
+        Console.WriteLine($"{i}: {products[i].Name}");
+    }
+
+    if (total > 50 && products.Count != 0)
+        Console.WriteLine("Big order: " + total.ToString());
+    else
+        Console.WriteLine("Small order");
+
+    string label = total > 10 ? "many" : "few";
+    int count = products.Count;
+    Console.WriteLine(label);
+}
