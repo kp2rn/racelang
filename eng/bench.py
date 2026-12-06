@@ -119,8 +119,8 @@ ABLATIONS: dict[str, list[tuple[str, str, Callable[[str], str]]]] = {
 }
 """For a workload, changes of its spec crate that each undo something that section 17 asks: what it costs.
 
-Rule 12 has no such row: an index of race-std compiles to the machine code of `xs[i as usize]`, but for the call that
-stops the program on an index out of range, so the Rust without it would run the same instructions.
+Rule 12 has no such row: an index of race-std makes the one test of `xs[i as usize]` and calls a cold function when it
+fails. Built with plain indexes instead, richards, raytrace, go and nbody ran at most 1% faster, best against best.
 """
 
 
@@ -229,7 +229,7 @@ def machine(pythons: Mapping[str, Path]) -> str:
             "- Rust by hand: `cargo build --release` with the settings of examples/, which are the defaults: "
             "opt-level 3, 16 codegen units, no LTO, no overflow checks, the default target CPU",
             "- Race spec: the same with `overflow-checks = true` (rule 28). Rule 12 has no row of its own: an index of "
-            "race-std runs the machine code of `xs[i as usize]`",
+            "race-std makes the one test of `xs[i as usize]`",
             f"- Each loop: {RUNS} runs in one process, the first {WARMUP} left out; each whole program: {WHOLE} "
             "processes, one run each; the ratios compare the best runs. Python keeps its bytecode cache in the work "
             "folder, so only its first run compiles",
