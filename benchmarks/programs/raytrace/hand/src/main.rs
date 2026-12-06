@@ -1,7 +1,7 @@
-//! raytrace of pyperformance (../pyperformance/bm_raytrace), a simple raytracer by Callum and Tony Garnock-Jones
-//! under the MIT license (its text is in ../pyperformance/COPYING), as a Rust developer writes it: one vector type
-//! with its operators, shapes in an enum, no list built for each ray. The arithmetic is the one of the Python, in the
-//! same order, so the image is the same.
+//! raytrace of pyperformance (../pyperformance/bm_raytrace), a simple raytracer, "Copyright Callum and Tony
+//! Garnock-Jones, 2008", under the MIT license (its text is in ../pyperformance/COPYING), as a Rust developer writes
+//! it: one vector type with its operators, shapes in an enum, no list built for each ray. The arithmetic is the one of
+//! the Python, in the same order, so the image is the same.
 
 use std::f64::consts::PI;
 use std::ops::{Add, Mul, Sub};

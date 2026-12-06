@@ -5,8 +5,9 @@
 //! object in one place, where the Python shares tasks and packets between lists: the work area
 //! owns them in two lists, and a link, a queue or a task is a position in them. The methods of the
 //! tasks are methods of the work area, the four kinds of tasks are a `kind`, the records of their
-//! state one struct, and the code that tracing runs, never, is left out. Under the MIT license of
-//! ../pyperformance/COPYING, as pyperformance distributes it.
+//! state one struct, and the code that tracing runs, never, is left out. The original names "Java
+//! version: Copyright (C) 1995 Sun Microsystems, Inc."; pyperformance distributes it under the MIT
+//! license of ../pyperformance/COPYING.
 
 use std::env;
 use std::time::Instant;
