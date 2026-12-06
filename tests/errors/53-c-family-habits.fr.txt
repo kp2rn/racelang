@@ -3,7 +3,7 @@ erreur[invalid-block] : Race délimite les blocs par l'indentation, pas par des 
   |
 5 | {
   | ^
-  = aide : supprimez les accolades de tous les blocs du fichier, et indentez les lignes de chaque bloc sous son en-tête
+  = aide : supprimez les accolades de tous les blocs du fichier et indentez les lignes de chaque bloc sous son en-tête
 
 erreur[invalid-function] : Race déclare une fonction avec `fn`
  --> 53-c-family-habits.race:9:1  3015

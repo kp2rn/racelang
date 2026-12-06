@@ -38,7 +38,7 @@ erreur[unexpected-character] : Race n'a pas de `;`
    |
 12 |         this.Name = name;
    |                         ^
-   = aide : supprimez le `;` après chaque instruction du fichier
+   = aide : supprimez le `;` à la fin de chaque ligne du fichier
    = note : une instruction se termine en fin de ligne
    = note : la même erreur sur 13 autres lignes : 13, 16, 20, 21, 22, 24, 26, 28, 34, 36, ...
 

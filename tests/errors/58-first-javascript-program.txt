@@ -18,14 +18,14 @@ error[invalid-block]: Race marks blocks by indentation, not braces
   |
 8 | class Todo {
   |            ^
-  = help: remove the braces of every block in the file, and indent the lines of each block under its header
+  = help: remove the braces of every block in the file and indent the lines of each block under its header
 
 error[unexpected-character]: Race has no `;`
   --> 58-first-javascript-program.race:10:27  3005
    |
 10 |         this.title = title;
    |                           ^
-   = help: remove the `;` after every statement in the file
+   = help: remove the `;` at the end of each line of the file
    = note: a statement ends with its line
    = note: the same error on 7 other lines: 11, 16, 24, 29, 35, 37, 40
 

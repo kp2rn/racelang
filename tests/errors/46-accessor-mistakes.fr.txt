@@ -18,7 +18,7 @@ erreur[invalid-block] : Race délimite les blocs par l'indentation, pas par des 
    |
 14 |         get { return 1 }
    |             ^
-   = aide : supprimez les accolades de tous les blocs du fichier, et indentez les lignes de chaque bloc sous son en-tête
+   = aide : supprimez les accolades de tous les blocs du fichier et indentez les lignes de chaque bloc sous son en-tête
 
 erreur[invalid-member] : `get` n'a pas de parenthèses
   --> 46-accessor-mistakes.race:17:12  3024
