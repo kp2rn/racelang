@@ -1,10 +1,29 @@
 //! go of pyperformance (../pyperformance/bm_go), a Go player that searches with UCT and random playouts, as a Rust
-//! developer writes it: squares and search nodes in vectors, indexes for the links, and the Mersenne Twister of
-//! CPython's module random, so that the choices are those of the Python. Under the MIT license of
-//! ../pyperformance/COPYING, as pyperformance distributes it.
+//! developer writes it: squares and search nodes in vectors, indexes for the links, a set of positions that hashes its
+//! random Zobrist keys as they are, and the Mersenne Twister of CPython's module random, so that the choices are those
+//! of the Python. Under the MIT license of ../pyperformance/COPYING, as pyperformance distributes it.
 
 use std::collections::HashSet;
+use std::hash::{BuildHasherDefault, Hasher};
 use std::time::Instant;
+
+/// Hashes a Zobrist key as it is: the key is already random, so SipHash would only cost time.
+#[derive(Default)]
+struct ZobristHasher(u64);
+
+impl Hasher for ZobristHasher {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+
+    fn write(&mut self, _: &[u8]) {
+        unreachable!("the set holds u64 keys only")
+    }
+
+    fn write_u64(&mut self, key: u64) {
+        self.0 = key;
+    }
+}
 
 const SIZE: usize = 9;
 const AREA: usize = SIZE * SIZE;
@@ -144,7 +163,7 @@ struct Board {
     empties: Vec<usize>,
     empty_pos: Vec<usize>,
     hash: u64,
-    hash_set: HashSet<u64>,
+    hash_set: HashSet<u64, BuildHasherDefault<ZobristHasher>>,
     color: Color,
     finished: bool,
     last_was_pass: bool,
@@ -185,7 +204,7 @@ impl Board {
             empties: Vec::new(),
             empty_pos: Vec::new(),
             hash: 0,
-            hash_set: HashSet::new(),
+            hash_set: HashSet::default(),
             color: Color::Black,
             finished: false,
             last_was_pass: false,
