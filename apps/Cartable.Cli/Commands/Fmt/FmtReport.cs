@@ -25,15 +25,22 @@ internal static class FmtReport
                 terminal.Out.WriteParts((Label(UiText.FmtNotFormatted), Theme.Attention), (file.Path, Theme.Path));
                 break;
             case FileOutcome.HasErrors:
-                // Each message once: the same one on other lines is a note of the first.
-                var errors = DiagnosticFormatter.Layout(file.Diagnostics, file.Text, file.Path, CultureInfo.CurrentUICulture);
-                foreach (var lines in errors.Take(ShownErrors))
+                // Each message once: the same one on other lines is a note of the first. Only the messages shown are
+                // laid out.
+                var (errors, count) = DiagnosticFormatter.Layout(
+                    file.Diagnostics,
+                    file.Text,
+                    file.Path,
+                    CultureInfo.CurrentUICulture,
+                    ShownErrors
+                );
+                foreach (var lines in errors)
                     DiagnosticView.Write(terminal.Error, lines);
-                if (errors.Length > ShownErrors)
+                if (count > ShownErrors)
                     terminal.Error.WriteTemplate(
                         UiText.FmtMoreErrors,
                         Theme.Muted,
-                        ("count", errors.Length - ShownErrors, Theme.Muted),
+                        ("count", count - ShownErrors, Theme.Muted),
                         ("path", file.Path, Theme.Path)
                     );
                 break;

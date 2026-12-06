@@ -113,36 +113,71 @@ public static class DiagnosticFormatter
         string text,
         string path,
         CultureInfo? culture = null
+    ) => Layout(diagnostics, text, path, culture, int.MaxValue).Shown;
+
+    /// <summary>
+    /// The first messages of a text laid out as <see cref="Layout(IEnumerable{Diagnostic}, string, string, CultureInfo?)"/>
+    /// lays out all, and how many there are: a file with thousands of errors costs the grouping of each, and the layout of
+    /// the messages shown only.
+    /// </summary>
+    /// <param name="diagnostics">The diagnostics of <paramref name="text"/>, in the order of their places.</param>
+    /// <param name="text">The source the diagnostics were found in.</param>
+    /// <param name="path">The path to show, as the user typed it.</param>
+    /// <param name="culture">The language of the messages; the current UI language when null.</param>
+    /// <param name="limit">The most messages to lay out.</param>
+    /// <returns>The layout of the first messages, and the count of all the messages.</returns>
+    public static (ImmutableArray<ImmutableArray<DiagnosticLine>> Shown, int Count) Layout(
+        IEnumerable<Diagnostic> diagnostics,
+        string text,
+        string path,
+        CultureInfo? culture,
+        int limit
     )
     {
         var language = culture ?? CultureInfo.CurrentUICulture;
         var starts = LineStarts.GetValue(text, LineStartsOf);
-        return
-        [
-            .. diagnostics
-                .GroupBy(diagnostic =>
-                    (
-                        diagnostic.Descriptor,
-                        diagnostic.Message,
-                        string.Join('\n', diagnostic.Arguments.Select(argument => argument.ToString(language))),
-                        diagnostic.Related is null ? -1 : diagnostic.Span.Start
-                    )
-                )
-                .Select(group =>
-                    Layout(
-                        group.First(),
-                        text,
-                        path,
-                        language,
-                        [
-                            .. group
-                                .Select(other => LineOf(Math.Min(other.Span.Start, text.Length), starts) + 1)
-                                .Distinct()
-                                .Skip(1),
-                        ]
-                    )
+        // A phrase stands for its text in the key: the same phrase gives the same text in a language.
+        var groups = new Dictionary<(DiagnosticDescriptor, MessageId, string, int), List<Diagnostic>>();
+        var order = new List<List<Diagnostic>>();
+        foreach (var diagnostic in diagnostics)
+        {
+            var key = (
+                diagnostic.Descriptor,
+                diagnostic.Message,
+                string.Join(
+                    '\n',
+                    diagnostic.Arguments.Select(argument => argument.Phrase is { } phrase ? $"#{phrase}" : argument.Text)
                 ),
-        ];
+                diagnostic.Related is null ? -1 : diagnostic.Span.Start
+            );
+            if (!groups.TryGetValue(key, out var group))
+            {
+                groups[key] = group = [];
+                order.Add(group);
+            }
+            group.Add(diagnostic);
+        }
+        return (
+            [
+                .. order
+                    .Take(limit)
+                    .Select(group =>
+                        Layout(
+                            group[0],
+                            text,
+                            path,
+                            language,
+                            [
+                                .. group
+                                    .Select(other => LineOf(Math.Min(other.Span.Start, text.Length), starts) + 1)
+                                    .Distinct()
+                                    .Skip(1),
+                            ]
+                        )
+                    ),
+            ],
+            order.Count
+        );
     }
 
     static ImmutableArray<DiagnosticLine> Layout(
