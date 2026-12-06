@@ -48,6 +48,9 @@ internal sealed partial class Parser
     // The `namespace` lines of C# whose `}` is still to come: the `}` alone on its line is skipped with them.
     int namespaces;
 
+    // The name of the last parameter written type first that an error already covers (ParseParameter).
+    int foreignParametersEnd = -1;
+
     // Inside the body of a type or of an extension, rather than at the top of a file.
     bool inType;
 
