@@ -14,21 +14,21 @@ error[invalid-declaration]: Race declares a name with `is`, not `=`
   = help: write `total: int is 0`
   = note: `=` changes the value of a name declared with `mut`
 
-warning[too-many-nested-blocks]: this line opens a block 2 levels deep, over the `cartable_max_nesting` of 1
- --> <folder>/wide.race:3:9  A003
+warning[too-many-nested-blocks]: this line opens a block 3 levels deep, over the `cartable_max_nesting` of 2
+ --> <folder>/wide.race:4:13  A003
   |
-3 |         if done
-  |         ^^
+4 |             if late
+  |             ^^
   = help: move the inner blocks into a function, or leave early with `return` or `continue`
   = note: each level is one more condition to keep in mind to read a line
 
-warning[line-too-long]: this line is 59 columns wide, over the `max_line_length` of 40
- --> <folder>/wide.race:4:41  A001
+warning[line-too-long]: this line is 63 columns wide, over the `max_line_length` of 40
+ --> <folder>/wide.race:5:41  A001
   |
-4 |             print("this text is longer than forty columns")
-  |                                         ^^^^^^^^^^^^^^^^^^^
-  = help: give a part of it a name, with a variable or a function, or split a long text or comment in two
-  = note: `cartable fmt` breaks a line only between the elements of a list and the steps of a chain
+5 |                 print("this text is longer than forty columns")
+  |                                         ^^^^^^^^^^^^^^^^^^^^^^^
+  = help: put the expression in parentheses and break it where it reads well, give a part of it a name, or split a long text with `+` and a long comment over two lines
+  = note: `cartable fmt` breaks a line only between the elements of a list and the steps of a chain, and keeps the line breaks written inside brackets
 
 
 $ cartable fmt <folder>/messy.race <folder>/wide.race
@@ -46,21 +46,21 @@ warning[too-many-parameters]: `f` takes 3 parameters, over the `cartable_max_par
   = help: group the parameters that go together in a `record`
   = note: a call with many arguments is easy to get wrong: two of the same type can swap unseen
 
-warning[too-many-nested-blocks]: this line opens a block 2 levels deep, over the `cartable_max_nesting` of 1
- --> <folder>/wide.race:3:9  A003
+warning[too-many-nested-blocks]: this line opens a block 3 levels deep, over the `cartable_max_nesting` of 2
+ --> <folder>/wide.race:4:13  A003
   |
-3 |         if done
-  |         ^^
+4 |             if late
+  |             ^^
   = help: move the inner blocks into a function, or leave early with `return` or `continue`
   = note: each level is one more condition to keep in mind to read a line
 
-warning[line-too-long]: this line is 59 columns wide, over the `max_line_length` of 40
- --> <folder>/wide.race:4:41  A001
+warning[line-too-long]: this line is 63 columns wide, over the `max_line_length` of 40
+ --> <folder>/wide.race:5:41  A001
   |
-4 |             print("this text is longer than forty columns")
-  |                                         ^^^^^^^^^^^^^^^^^^^
-  = help: give a part of it a name, with a variable or a function, or split a long text or comment in two
-  = note: `cartable fmt` breaks a line only between the elements of a list and the steps of a chain
+5 |                 print("this text is longer than forty columns")
+  |                                         ^^^^^^^^^^^^^^^^^^^^^^^
+  = help: put the expression in parentheses and break it where it reads well, give a part of it a name, or split a long text with `+` and a long comment over two lines
+  = note: `cartable fmt` breaks a line only between the elements of a list and the steps of a chain, and keeps the line breaks written inside brackets
 
 
 $ cartable fmt --check <folder>/messy.race <folder>/wide.race
@@ -77,20 +77,20 @@ warning[too-many-parameters]: `f` takes 3 parameters, over the `cartable_max_par
   = help: group the parameters that go together in a `record`
   = note: a call with many arguments is easy to get wrong: two of the same type can swap unseen
 
-warning[too-many-nested-blocks]: this line opens a block 2 levels deep, over the `cartable_max_nesting` of 1
- --> <folder>/wide.race:3:9  A003
+warning[too-many-nested-blocks]: this line opens a block 3 levels deep, over the `cartable_max_nesting` of 2
+ --> <folder>/wide.race:4:13  A003
   |
-3 |         if done
-  |         ^^
+4 |             if late
+  |             ^^
   = help: move the inner blocks into a function, or leave early with `return` or `continue`
   = note: each level is one more condition to keep in mind to read a line
 
-warning[line-too-long]: this line is 59 columns wide, over the `max_line_length` of 40
- --> <folder>/wide.race:4:41  A001
+warning[line-too-long]: this line is 63 columns wide, over the `max_line_length` of 40
+ --> <folder>/wide.race:5:41  A001
   |
-4 |             print("this text is longer than forty columns")
-  |                                         ^^^^^^^^^^^^^^^^^^^
-  = help: give a part of it a name, with a variable or a function, or split a long text or comment in two
-  = note: `cartable fmt` breaks a line only between the elements of a list and the steps of a chain
+5 |                 print("this text is longer than forty columns")
+  |                                         ^^^^^^^^^^^^^^^^^^^^^^^
+  = help: put the expression in parentheses and break it where it reads well, give a part of it a name, or split a long text with `+` and a long comment over two lines
+  = note: `cartable fmt` breaks a line only between the elements of a list and the steps of a chain, and keeps the line breaks written inside brackets
 
 

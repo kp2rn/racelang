@@ -17,7 +17,7 @@ Run <FSI>cartable explain invalid-editorconfig<PDI> to learn why.
 2 | indent_style = tab
   |                ^^^
   = help: <FSI>write `<FSI>indent_style<PDI> = <FSI>space<PDI>` in a `[*.race]` section at the end of the file<PDI>
-  = note: <FSI>an editor that follows `<FSI>indent_style<PDI> = <FSI>tab<PDI>` would undo what `cartable fmt` writes<PDI>
+  = note: <FSI>an editor that follows `<FSI>indent_style<PDI> = <FSI>tab<PDI>` undoes what `cartable fmt` writes<PDI>
 
 <FSI>error[<FSI>invalid-editorconfig<PDI>]<PDI>: <FSI>a level of indentation takes 1 to <FSI>16<PDI> spaces, not `<FSI>40<PDI>`<PDI>
  --> <folder>/.editorconfig:3:15  2003
@@ -39,7 +39,7 @@ Run <FSI>cartable explain invalid-editorconfig<PDI> to learn why.
 5 | end_of_line = crlf
   |               ^^^^
   = help: <FSI>write `<FSI>end_of_line<PDI> = <FSI>lf<PDI>` in a `[*.race]` section at the end of the file<PDI>
-  = note: <FSI>an editor that follows `<FSI>end_of_line<PDI> = <FSI>crlf<PDI>` would undo what `cartable fmt` writes<PDI>
+  = note: <FSI>an editor that follows `<FSI>end_of_line<PDI> = <FSI>crlf<PDI>` undoes what `cartable fmt` writes<PDI>
 
 <FSI>error[<FSI>invalid-editorconfig<PDI>]<PDI>: <FSI>a Race file takes `<FSI>charset<PDI> = <FSI>utf-8<PDI>`, not `<FSI>latin1<PDI>`<PDI>
  --> <folder>/.editorconfig:6:11  2003
@@ -47,7 +47,7 @@ Run <FSI>cartable explain invalid-editorconfig<PDI> to learn why.
 6 | charset = latin1
   |           ^^^^^^
   = help: <FSI>write `<FSI>charset<PDI> = <FSI>utf-8<PDI>` in a `[*.race]` section at the end of the file<PDI>
-  = note: <FSI>an editor that follows `<FSI>charset<PDI> = <FSI>latin1<PDI>` would undo what `cartable fmt` writes<PDI>
+  = note: <FSI>an editor that follows `<FSI>charset<PDI> = <FSI>latin1<PDI>` undoes what `cartable fmt` writes<PDI>
 
 <FSI>error[<FSI>invalid-editorconfig<PDI>]<PDI>: <FSI>a Race file takes `<FSI>insert_final_newline<PDI> = <FSI>true<PDI>`, not `<FSI>false<PDI>`<PDI>
  --> <folder>/.editorconfig:7:24  2003
@@ -55,7 +55,7 @@ Run <FSI>cartable explain invalid-editorconfig<PDI> to learn why.
 7 | insert_final_newline = false
   |                        ^^^^^
   = help: <FSI>write `<FSI>insert_final_newline<PDI> = <FSI>true<PDI>` in a `[*.race]` section at the end of the file<PDI>
-  = note: <FSI>an editor that follows `<FSI>insert_final_newline<PDI> = <FSI>false<PDI>` would undo what `cartable fmt` writes<PDI>
+  = note: <FSI>an editor that follows `<FSI>insert_final_newline<PDI> = <FSI>false<PDI>` undoes what `cartable fmt` writes<PDI>
 
 <FSI>error[<FSI>invalid-editorconfig<PDI>]<PDI>: <FSI>a Race file takes `<FSI>trim_trailing_whitespace<PDI> = <FSI>true<PDI>`, not `<FSI>false<PDI>`<PDI>
  --> <folder>/.editorconfig:8:28  2003
@@ -63,7 +63,7 @@ Run <FSI>cartable explain invalid-editorconfig<PDI> to learn why.
 8 | trim_trailing_whitespace = false
   |                            ^^^^^
   = help: <FSI>write `<FSI>trim_trailing_whitespace<PDI> = <FSI>true<PDI>` in a `[*.race]` section at the end of the file<PDI>
-  = note: <FSI>an editor that follows `<FSI>trim_trailing_whitespace<PDI> = <FSI>false<PDI>` would undo what `cartable fmt` writes<PDI>
+  = note: <FSI>an editor that follows `<FSI>trim_trailing_whitespace<PDI> = <FSI>false<PDI>` undoes what `cartable fmt` writes<PDI>
 
 <FSI>error[<FSI>invalid-editorconfig<PDI>]<PDI>: <FSI>`<FSI>cartable_max_parameters<PDI> = <FSI>many<PDI>` is not a limit<PDI>
  --> <folder>/.editorconfig:9:27  2003
@@ -79,12 +79,12 @@ Run <FSI>cartable explain invalid-editorconfig<PDI> to learn why.
    |                        ^^^^^^^^^^^
    = help: <FSI>write `<FSI>cartable_max_nesting<PDI> = off` for no limit<PDI>
 
-<FSI>error[<FSI>invalid-editorconfig<PDI>]<PDI>: <FSI>Cartable has no key `<FSI>cartable_max_depth<PDI>`<PDI>
+<FSI>error[<FSI>invalid-editorconfig<PDI>]<PDI>: <FSI>`<FSI>cartable_max_depth<PDI>` is not a key of Cartable<PDI>
   --> <folder>/.editorconfig:11:1  2003
    |
 11 | cartable_max_depth = 3
    | ^^^^^^^^^^^^^^^^^^
    = help: <FSI>write `cartable_max_parameters` or `cartable_max_nesting`<PDI>
-   = note: <FSI>a misspelt key would set nothing, so every key that starts with `cartable_` is checked<PDI>
+   = note: <FSI>a misspelt key sets nothing, so every key that starts with `cartable_` is checked<PDI>
 
 

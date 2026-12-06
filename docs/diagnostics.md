@@ -627,8 +627,10 @@ Code: `A001`. Severity: warning.
 A line is at most `max_line_length` columns wide on screen: 128, unless the `.editorconfig` of the file sets another
 number or `off`. `cartable fmt` breaks a wider line at its lists in brackets, one element per line, and at its chains,
 one step per line; what no rule breaks, such as a long text, a comment or a condition without brackets, stays, with this
-warning. Give a part of the line a name, with a variable or a function, or split a long text or comment in two. Like
-every warning of style, it makes only `cartable fmt --check` fail.
+warning. Put the expression in parentheses and break it where it reads well, as `cartable fmt` keeps the line breaks
+written inside brackets, or give a part of it a name, with a variable or a function; split a long text in two texts
+joined by `+`, and a long comment over two lines. Like every warning of style, it makes only `cartable fmt --check`
+fail.
 
 ### `too-many-parameters`
 

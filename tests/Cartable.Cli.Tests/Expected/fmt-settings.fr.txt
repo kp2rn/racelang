@@ -11,15 +11,15 @@ erreur[invalid-editorconfig] : cette ligne n'est ni une `[section]`, ni une pair
   | ^^^^^^^
   = aide : fermez une section par `]`, donnez sa valeur à une clé avec `=`, ou commencez un commentaire par `#`
 
-erreur[invalid-editorconfig] : un fichier Race prend `indent_style = space`, pas `tab`
+erreur[invalid-editorconfig] : un fichier Race demande `indent_style = space`, pas `tab`
  --> <folder>/.editorconfig:2:16  2003
   |
 2 | indent_style = tab
   |                ^^^
   = aide : écrivez `indent_style = space` dans une section `[*.race]` à la fin du fichier
-  = note : un éditeur qui suit `indent_style = tab` déferait ce qu'écrit `cartable fmt`
+  = note : un éditeur qui suit `indent_style = tab` défait ce qu'écrit `cartable fmt`
 
-erreur[invalid-editorconfig] : un niveau d'indentation prend de 1 à 16 espaces, pas `40`
+erreur[invalid-editorconfig] : un niveau d'indentation compte de 1 à 16 espaces, pas `40`
  --> <folder>/.editorconfig:3:15  2003
   |
 3 | indent_size = 40
@@ -33,37 +33,37 @@ erreur[invalid-editorconfig] : `max_line_length = wide` n'est pas une limite
   |                   ^^^^
   = aide : écrivez un nombre entier à partir de 1, ou `off` pour n'avoir aucune limite
 
-erreur[invalid-editorconfig] : un fichier Race prend `end_of_line = lf`, pas `crlf`
+erreur[invalid-editorconfig] : un fichier Race demande `end_of_line = lf`, pas `crlf`
  --> <folder>/.editorconfig:5:15  2003
   |
 5 | end_of_line = crlf
   |               ^^^^
   = aide : écrivez `end_of_line = lf` dans une section `[*.race]` à la fin du fichier
-  = note : un éditeur qui suit `end_of_line = crlf` déferait ce qu'écrit `cartable fmt`
+  = note : un éditeur qui suit `end_of_line = crlf` défait ce qu'écrit `cartable fmt`
 
-erreur[invalid-editorconfig] : un fichier Race prend `charset = utf-8`, pas `latin1`
+erreur[invalid-editorconfig] : un fichier Race demande `charset = utf-8`, pas `latin1`
  --> <folder>/.editorconfig:6:11  2003
   |
 6 | charset = latin1
   |           ^^^^^^
   = aide : écrivez `charset = utf-8` dans une section `[*.race]` à la fin du fichier
-  = note : un éditeur qui suit `charset = latin1` déferait ce qu'écrit `cartable fmt`
+  = note : un éditeur qui suit `charset = latin1` défait ce qu'écrit `cartable fmt`
 
-erreur[invalid-editorconfig] : un fichier Race prend `insert_final_newline = true`, pas `false`
+erreur[invalid-editorconfig] : un fichier Race demande `insert_final_newline = true`, pas `false`
  --> <folder>/.editorconfig:7:24  2003
   |
 7 | insert_final_newline = false
   |                        ^^^^^
   = aide : écrivez `insert_final_newline = true` dans une section `[*.race]` à la fin du fichier
-  = note : un éditeur qui suit `insert_final_newline = false` déferait ce qu'écrit `cartable fmt`
+  = note : un éditeur qui suit `insert_final_newline = false` défait ce qu'écrit `cartable fmt`
 
-erreur[invalid-editorconfig] : un fichier Race prend `trim_trailing_whitespace = true`, pas `false`
+erreur[invalid-editorconfig] : un fichier Race demande `trim_trailing_whitespace = true`, pas `false`
  --> <folder>/.editorconfig:8:28  2003
   |
 8 | trim_trailing_whitespace = false
   |                            ^^^^^
   = aide : écrivez `trim_trailing_whitespace = true` dans une section `[*.race]` à la fin du fichier
-  = note : un éditeur qui suit `trim_trailing_whitespace = false` déferait ce qu'écrit `cartable fmt`
+  = note : un éditeur qui suit `trim_trailing_whitespace = false` défait ce qu'écrit `cartable fmt`
 
 erreur[invalid-editorconfig] : `cartable_max_parameters = many` n'est pas une limite
  --> <folder>/.editorconfig:9:27  2003
@@ -79,12 +79,12 @@ erreur[invalid-editorconfig] : `cartable_max_nesting = 99999999999` est un nombr
    |                        ^^^^^^^^^^^
    = aide : écrivez `cartable_max_nesting = off` pour n'avoir aucune limite
 
-erreur[invalid-editorconfig] : Cartable n'a pas de clé `cartable_max_depth`
+erreur[invalid-editorconfig] : `cartable_max_depth` n'est pas une clé de Cartable
   --> <folder>/.editorconfig:11:1  2003
    |
 11 | cartable_max_depth = 3
    | ^^^^^^^^^^^^^^^^^^
    = aide : écrivez `cartable_max_parameters` ou `cartable_max_nesting`
-   = note : une clé mal écrite ne réglerait rien : toute clé qui commence par `cartable_` est donc vérifiée
+   = note : une clé mal écrite ne règle rien : toute clé qui commence par `cartable_` est donc vérifiée
 
 

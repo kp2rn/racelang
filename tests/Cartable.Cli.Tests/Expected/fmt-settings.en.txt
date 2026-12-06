@@ -17,7 +17,7 @@ error[invalid-editorconfig]: a Race file takes `indent_style = space`, not `tab`
 2 | indent_style = tab
   |                ^^^
   = help: write `indent_style = space` in a `[*.race]` section at the end of the file
-  = note: an editor that follows `indent_style = tab` would undo what `cartable fmt` writes
+  = note: an editor that follows `indent_style = tab` undoes what `cartable fmt` writes
 
 error[invalid-editorconfig]: a level of indentation takes 1 to 16 spaces, not `40`
  --> <folder>/.editorconfig:3:15  2003
@@ -39,7 +39,7 @@ error[invalid-editorconfig]: a Race file takes `end_of_line = lf`, not `crlf`
 5 | end_of_line = crlf
   |               ^^^^
   = help: write `end_of_line = lf` in a `[*.race]` section at the end of the file
-  = note: an editor that follows `end_of_line = crlf` would undo what `cartable fmt` writes
+  = note: an editor that follows `end_of_line = crlf` undoes what `cartable fmt` writes
 
 error[invalid-editorconfig]: a Race file takes `charset = utf-8`, not `latin1`
  --> <folder>/.editorconfig:6:11  2003
@@ -47,7 +47,7 @@ error[invalid-editorconfig]: a Race file takes `charset = utf-8`, not `latin1`
 6 | charset = latin1
   |           ^^^^^^
   = help: write `charset = utf-8` in a `[*.race]` section at the end of the file
-  = note: an editor that follows `charset = latin1` would undo what `cartable fmt` writes
+  = note: an editor that follows `charset = latin1` undoes what `cartable fmt` writes
 
 error[invalid-editorconfig]: a Race file takes `insert_final_newline = true`, not `false`
  --> <folder>/.editorconfig:7:24  2003
@@ -55,7 +55,7 @@ error[invalid-editorconfig]: a Race file takes `insert_final_newline = true`, no
 7 | insert_final_newline = false
   |                        ^^^^^
   = help: write `insert_final_newline = true` in a `[*.race]` section at the end of the file
-  = note: an editor that follows `insert_final_newline = false` would undo what `cartable fmt` writes
+  = note: an editor that follows `insert_final_newline = false` undoes what `cartable fmt` writes
 
 error[invalid-editorconfig]: a Race file takes `trim_trailing_whitespace = true`, not `false`
  --> <folder>/.editorconfig:8:28  2003
@@ -63,7 +63,7 @@ error[invalid-editorconfig]: a Race file takes `trim_trailing_whitespace = true`
 8 | trim_trailing_whitespace = false
   |                            ^^^^^
   = help: write `trim_trailing_whitespace = true` in a `[*.race]` section at the end of the file
-  = note: an editor that follows `trim_trailing_whitespace = false` would undo what `cartable fmt` writes
+  = note: an editor that follows `trim_trailing_whitespace = false` undoes what `cartable fmt` writes
 
 error[invalid-editorconfig]: `cartable_max_parameters = many` is not a limit
  --> <folder>/.editorconfig:9:27  2003
@@ -79,12 +79,12 @@ error[invalid-editorconfig]: `cartable_max_nesting = 99999999999` is too large a
    |                        ^^^^^^^^^^^
    = help: write `cartable_max_nesting = off` for no limit
 
-error[invalid-editorconfig]: Cartable has no key `cartable_max_depth`
+error[invalid-editorconfig]: `cartable_max_depth` is not a key of Cartable
   --> <folder>/.editorconfig:11:1  2003
    |
 11 | cartable_max_depth = 3
    | ^^^^^^^^^^^^^^^^^^
    = help: write `cartable_max_parameters` or `cartable_max_nesting`
-   = note: a misspelt key would set nothing, so every key that starts with `cartable_` is checked
+   = note: a misspelt key sets nothing, so every key that starts with `cartable_` is checked
 
 

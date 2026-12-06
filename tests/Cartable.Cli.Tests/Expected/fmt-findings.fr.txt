@@ -14,21 +14,21 @@ erreur[invalid-declaration] : Race déclare un nom avec `is`, pas avec `=`
   = aide : écrivez `total: int is 0`
   = note : `=` change la valeur d'un nom déclaré avec `mut`
 
-avertissement[too-many-nested-blocks] : cette ligne ouvre un bloc à 2 niveaux de profondeur, au-delà du `cartable_max_nesting` de 1
- --> <folder>/wide.race:3:9  A003
+avertissement[too-many-nested-blocks] : cette ligne ouvre un bloc à 3 niveaux de profondeur, au-delà des 2 que permet `cartable_max_nesting`
+ --> <folder>/wide.race:4:13  A003
   |
-3 |         if done
-  |         ^^
+4 |             if late
+  |             ^^
   = aide : déplacez les blocs intérieurs dans une fonction, ou sortez plus tôt avec `return` ou `continue`
   = note : chaque niveau est une condition de plus à garder en tête pour lire une ligne
 
-avertissement[line-too-long] : cette ligne fait 59 colonnes de large, au-delà du `max_line_length` de 40
- --> <folder>/wide.race:4:41  A001
+avertissement[line-too-long] : cette ligne fait 63 colonnes de large, au-delà des 40 que permet `max_line_length`
+ --> <folder>/wide.race:5:41  A001
   |
-4 |             print("this text is longer than forty columns")
-  |                                         ^^^^^^^^^^^^^^^^^^^
-  = aide : nommez-en une partie, avec une variable ou une fonction, ou coupez en deux un long texte ou commentaire
-  = note : `cartable fmt` ne coupe une ligne qu'entre les éléments d'une liste et les étapes d'une chaîne
+5 |                 print("this text is longer than forty columns")
+  |                                         ^^^^^^^^^^^^^^^^^^^^^^^
+  = aide : mettez l'expression entre parenthèses et coupez-la là où elle se lit bien, nommez-en une partie, ou coupez un long texte avec `+` et un long commentaire sur deux lignes
+  = note : `cartable fmt` ne coupe une ligne qu'entre les éléments d'une liste et les étapes d'une chaîne, et garde les sauts de ligne écrits entre parenthèses, crochets ou accolades
 
 
 $ cartable fmt <folder>/messy.race <folder>/wide.race
@@ -38,29 +38,29 @@ exit 0
 ok : 1 fichier formaté, 1 déjà formaté, 3 avertissements (<time>)
 Lancez cartable explain too-many-parameters pour savoir pourquoi.
 --- stderr
-avertissement[too-many-parameters] : `f` prend 3 paramètres, au-delà du `cartable_max_parameters` de 2
+avertissement[too-many-parameters] : `f` prend 3 paramètres, au-delà des 2 que permet `cartable_max_parameters`
  --> <folder>/messy.race:1:12  A002
   |
 1 | private fn f(a: int, b: int, c: int)
   |            ^
   = aide : regroupez dans un `record` les paramètres qui vont ensemble
-  = note : un appel à beaucoup d'arguments est facile à mal écrire : deux du même type peuvent s'échanger sans qu'on le voie
+  = note : on se trompe facilement dans un appel à beaucoup d'arguments : deux arguments du même type peuvent être intervertis sans qu'on le voie
 
-avertissement[too-many-nested-blocks] : cette ligne ouvre un bloc à 2 niveaux de profondeur, au-delà du `cartable_max_nesting` de 1
- --> <folder>/wide.race:3:9  A003
+avertissement[too-many-nested-blocks] : cette ligne ouvre un bloc à 3 niveaux de profondeur, au-delà des 2 que permet `cartable_max_nesting`
+ --> <folder>/wide.race:4:13  A003
   |
-3 |         if done
-  |         ^^
+4 |             if late
+  |             ^^
   = aide : déplacez les blocs intérieurs dans une fonction, ou sortez plus tôt avec `return` ou `continue`
   = note : chaque niveau est une condition de plus à garder en tête pour lire une ligne
 
-avertissement[line-too-long] : cette ligne fait 59 colonnes de large, au-delà du `max_line_length` de 40
- --> <folder>/wide.race:4:41  A001
+avertissement[line-too-long] : cette ligne fait 63 colonnes de large, au-delà des 40 que permet `max_line_length`
+ --> <folder>/wide.race:5:41  A001
   |
-4 |             print("this text is longer than forty columns")
-  |                                         ^^^^^^^^^^^^^^^^^^^
-  = aide : nommez-en une partie, avec une variable ou une fonction, ou coupez en deux un long texte ou commentaire
-  = note : `cartable fmt` ne coupe une ligne qu'entre les éléments d'une liste et les étapes d'une chaîne
+5 |                 print("this text is longer than forty columns")
+  |                                         ^^^^^^^^^^^^^^^^^^^^^^^
+  = aide : mettez l'expression entre parenthèses et coupez-la là où elle se lit bien, nommez-en une partie, ou coupez un long texte avec `+` et un long commentaire sur deux lignes
+  = note : `cartable fmt` ne coupe une ligne qu'entre les éléments d'une liste et les étapes d'une chaîne, et garde les sauts de ligne écrits entre parenthèses, crochets ou accolades
 
 
 $ cartable fmt --check <folder>/messy.race <folder>/wide.race
@@ -69,28 +69,28 @@ exit 1
 erreur : 2 fichiers déjà formatés, 3 avertissements (<time>)
 Lancez cartable explain too-many-parameters pour savoir pourquoi.
 --- stderr
-avertissement[too-many-parameters] : `f` prend 3 paramètres, au-delà du `cartable_max_parameters` de 2
+avertissement[too-many-parameters] : `f` prend 3 paramètres, au-delà des 2 que permet `cartable_max_parameters`
  --> <folder>/messy.race:1:12  A002
   |
 1 | private fn f(a: int, b: int, c: int)
   |            ^
   = aide : regroupez dans un `record` les paramètres qui vont ensemble
-  = note : un appel à beaucoup d'arguments est facile à mal écrire : deux du même type peuvent s'échanger sans qu'on le voie
+  = note : on se trompe facilement dans un appel à beaucoup d'arguments : deux arguments du même type peuvent être intervertis sans qu'on le voie
 
-avertissement[too-many-nested-blocks] : cette ligne ouvre un bloc à 2 niveaux de profondeur, au-delà du `cartable_max_nesting` de 1
- --> <folder>/wide.race:3:9  A003
+avertissement[too-many-nested-blocks] : cette ligne ouvre un bloc à 3 niveaux de profondeur, au-delà des 2 que permet `cartable_max_nesting`
+ --> <folder>/wide.race:4:13  A003
   |
-3 |         if done
-  |         ^^
+4 |             if late
+  |             ^^
   = aide : déplacez les blocs intérieurs dans une fonction, ou sortez plus tôt avec `return` ou `continue`
   = note : chaque niveau est une condition de plus à garder en tête pour lire une ligne
 
-avertissement[line-too-long] : cette ligne fait 59 colonnes de large, au-delà du `max_line_length` de 40
- --> <folder>/wide.race:4:41  A001
+avertissement[line-too-long] : cette ligne fait 63 colonnes de large, au-delà des 40 que permet `max_line_length`
+ --> <folder>/wide.race:5:41  A001
   |
-4 |             print("this text is longer than forty columns")
-  |                                         ^^^^^^^^^^^^^^^^^^^
-  = aide : nommez-en une partie, avec une variable ou une fonction, ou coupez en deux un long texte ou commentaire
-  = note : `cartable fmt` ne coupe une ligne qu'entre les éléments d'une liste et les étapes d'une chaîne
+5 |                 print("this text is longer than forty columns")
+  |                                         ^^^^^^^^^^^^^^^^^^^^^^^
+  = aide : mettez l'expression entre parenthèses et coupez-la là où elle se lit bien, nommez-en une partie, ou coupez un long texte avec `+` et un long commentaire sur deux lignes
+  = note : `cartable fmt` ne coupe une ligne qu'entre les éléments d'une liste et les étapes d'une chaîne, et garde les sauts de ligne écrits entre parenthèses, crochets ou accolades
 
 

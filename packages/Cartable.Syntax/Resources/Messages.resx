@@ -1099,7 +1099,7 @@
     <comment>invalid-editorconfig, what to write</comment>
   </data>
   <data name="EditorConfigFixed_note" xml:space="preserve">
-    <value>an editor that follows `{key} = {value}` would undo what `cartable fmt` writes</value>
+    <value>an editor that follows `{key} = {value}` undoes what `cartable fmt` writes</value>
     <comment>invalid-editorconfig, why</comment>
   </data>
   <data name="EditorConfigIndentSize" xml:space="preserve">
@@ -1127,7 +1127,7 @@
     <comment>invalid-editorconfig, what to write</comment>
   </data>
   <data name="EditorConfigUnknownKey" xml:space="preserve">
-    <value>Cartable has no key `{key}`</value>
+    <value>`{key}` is not a key of Cartable</value>
     <comment>invalid-editorconfig, what is wrong: key, a key with the prefix cartable_, lowercased</comment>
   </data>
   <data name="EditorConfigUnknownKey_help" xml:space="preserve">
@@ -1135,7 +1135,7 @@
     <comment>invalid-editorconfig, what to write</comment>
   </data>
   <data name="EditorConfigUnknownKey_note" xml:space="preserve">
-    <value>a misspelt key would set nothing, so every key that starts with `cartable_` is checked</value>
+    <value>a misspelt key sets nothing, so every key that starts with `cartable_` is checked</value>
     <comment>invalid-editorconfig, why</comment>
   </data>
   <data name="LineTooLong" xml:space="preserve">
@@ -1143,11 +1143,11 @@
     <comment>line-too-long, what is wrong: width, the columns the line takes on screen; limit, the most, from the .editorconfig of the file or else 128</comment>
   </data>
   <data name="LineTooLong_help" xml:space="preserve">
-    <value>give a part of it a name, with a variable or a function, or split a long text or comment in two</value>
+    <value>put the expression in parentheses and break it where it reads well, give a part of it a name, or split a long text with `+` and a long comment over two lines</value>
     <comment>line-too-long, what to write</comment>
   </data>
   <data name="LineTooLong_note" xml:space="preserve">
-    <value>`cartable fmt` breaks a line only between the elements of a list and the steps of a chain</value>
+    <value>`cartable fmt` breaks a line only between the elements of a list and the steps of a chain, and keeps the line breaks written inside brackets</value>
     <comment>line-too-long, why</comment>
   </data>
   <data name="TooManyParameters" xml:space="preserve">
