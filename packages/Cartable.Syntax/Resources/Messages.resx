@@ -464,10 +464,10 @@
   </data>
   <data name="CountingLoop" xml:space="preserve">
     <value>Race counts with `range`</value>
-    <comment>invalid-loop, what is wrong: name, the counter; start and stop, its bounds, or ...</comment>
+    <comment>invalid-loop, what is wrong: name, the counter; range, the call of `range` that counts the same</comment>
   </data>
   <data name="CountingLoop_help" xml:space="preserve">
-    <value>write `for {name} in range({start}, {stop})`</value>
+    <value>write `for {name} in {range}`</value>
     <comment>invalid-loop, what to write</comment>
   </data>
   <data name="CountingLoop_note" xml:space="preserve">

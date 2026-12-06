@@ -28,9 +28,8 @@ internal sealed partial class Parser
             return ParseVariable(typeFirst: true);
         switch (CurrentKind)
         {
-            // `for (int i = 0; i < n; i++)`, `for (const x of xs)`, `foreach (var x in xs)`; `for (a, b) in pairs` is Race.
-            case ForKeyword when Peek(1) == OpenParenToken && !InFollows(index + 1):
-            case IdentifierToken when Current.Text == "foreach" && Peek(1) == OpenParenToken:
+            // `for (int i = 0; i < n; i++)`, `for (const x of xs)`, `foreach (var x in xs)`.
+            case ForKeyword or IdentifierToken when AtOtherLoop():
                 return ParseOtherLoop();
             // Rust, C# and JavaScript habits: `let x = 1`, `let mut x = 1`, `var x = 1`.
             case IdentifierToken when Current.Text is "let" or "var" && AtName(1):
@@ -224,6 +223,43 @@ internal sealed partial class Parser
 
     // The loops of C, C# and JavaScript: one error, with the Race loop when its parts read simply, then the line and
     // its block skipped.
+    // The parentheses after `for` hold what no pattern of Race holds, a `;`, or `in` or `of` at their top level, and
+    // `in` does not follow them: `for (a, b) in pairs` is Race. After `foreach`, a call is Race too, `foreach(x in xs)`
+    // among them: a declaration word must start the parentheses, `foreach (var x in xs)`.
+    bool AtOtherLoop()
+    {
+        var foreachWord = Current is { Kind: IdentifierToken, Text: "foreach" };
+        if (
+            CurrentKind != ForKeyword && !foreachWord
+            || Peek(1) != OpenParenToken
+            || ClosingBracket(index + 1) is not { } close
+        )
+            return false;
+        if (
+            foreachWord
+            && !(Peek(3) == IdentifierToken && (Peek(2) == IdentifierToken || SyntaxFacts.IsPredefinedType(Peek(2))))
+        )
+            return false;
+        if (!foreachWord && TokenAt(close + 1).Kind == InKeyword)
+            return false;
+        for (var (at, depth) = (index + 2, 0); at < close; at++)
+        {
+            var token = TokenAt(at);
+            depth += token.Kind switch
+            {
+                OpenParenToken or OpenBracketToken or OpenBraceToken => 1,
+                CloseParenToken or CloseBracketToken or CloseBraceToken => -1,
+                _ => 0,
+            };
+            if (
+                depth == 0
+                && (token.Kind == InKeyword || token is { Kind: BadToken, Text: ";" } or { Kind: IdentifierToken, Text: "of" })
+            )
+                return true;
+        }
+        return false;
+    }
+
     GreenNode ParseOtherLoop()
     {
         var span = CurrentSpan;
@@ -236,47 +272,71 @@ internal sealed partial class Parser
                 parts.Add((from, at));
                 from = at + 1;
             }
-        // `(int i = 0; i < n; i++)`: three parts, the first `[type] name = start`, the second `name < stop`.
-        if (parts.Count == 3 && Counter(parts[0]) is var (name, start) && Bound(parts[1], name) is var stop)
+        // `(int i = 0; i < n; i++)`: a counter that goes up by a known step to a bound it stops before.
+        if (parts.Count == 3 && Counted(parts) is { } range)
             Report(
                 DiagnosticCatalog.InvalidLoop,
                 span,
                 MessageId.CountingLoop,
-                ("name", name),
-                ("start", start),
-                ("stop", stop)
+                ("name", TokenText(parts[1].From)),
+                ("range", range)
             );
         // `([const | var | let | type] x of|in xs)`: the loop variable and what it goes through.
         else if (parts.Count == 1 && Each(parts[0]) is var (each, values))
             Report(DiagnosticCatalog.InvalidLoop, span, MessageId.LoopForm, ("name", each), ("values", values));
         else
-            Report(DiagnosticCatalog.InvalidLoop, span, MessageId.LoopForm, ("name", "..."), ("values", "..."));
+        {
+            // A counter that counts down or by an unknown step: its name only.
+            var counter = parts.Count == 3 && TokenAt(parts[1].From).Kind == IdentifierToken ? TokenText(parts[1].From) : "...";
+            Report(DiagnosticCatalog.InvalidLoop, span, MessageId.LoopForm, ("name", counter), ("values", "..."));
+        }
         var incomplete = GreenFactory.IncompleteStatement(SkipRestOfLine());
         SkipBlockOrBraces();
         return incomplete;
     }
 
-    // `in` right after the bracket that opens at `open` closes.
-    bool InFollows(int open) => ClosingBracket(open) is { } close && TokenAt(close + 1).Kind == InKeyword;
+    string TokenText(int at) => TokenAt(at).Text;
 
-    // `int i = 0`, `i = 0`: the counter and its start, short and read as one token each.
-    (string Name, string Start) Counter((int From, int To) part)
+    // `int i = 0; i < n; i++`: the `range` that counts the same, or null when the loop counts down, by an unknown step,
+    // or to a bound other than `<`. The parts are quoted only when they read as Race.
+    string? Counted(List<(int From, int To)> parts)
     {
-        var at = part.From;
-        if (part.To - at == 4 && (SyntaxFacts.IsPredefinedType(TokenAt(at).Kind) || TokenAt(at).Kind == IdentifierToken))
+        var (init, test, step) = (parts[0], parts[1], parts[2]);
+        var at = init.From;
+        if (TokenAt(at + 1).Kind == IdentifierToken)
             at++;
-        return part.To - at == 3 && TokenAt(at).Kind == IdentifierToken && TokenAt(at + 1).Kind == EqualsToken
-            ? (TokenAt(at).Text, TokenAt(at + 2).Text)
-            : ("...", "...");
+        if (TokenAt(at).Kind != IdentifierToken || TokenAt(at + 1).Kind != EqualsToken)
+            return null;
+        var name = TokenText(at);
+        if (TokenText(test.From) != name || TokenAt(test.From + 1).Kind != LessThanToken)
+            return null;
+        var by = StepOf(step, name);
+        if (by is null)
+            return null;
+        var (start, stop) = (QuotedExpression(Source(at + 2, init.To)), QuotedExpression(Source(test.From + 2, test.To)));
+        return by == "1" ? $"range({start}, {stop})" : $"range({start}, {stop}, {by})";
     }
 
-    // `i < n`: the bound of the counter, one token.
-    string Bound((int From, int To) part, string name) =>
-        part.To - part.From == 3 && TokenAt(part.From).Text == name && TokenAt(part.From + 1).Kind == LessThanToken
-            ? TokenAt(part.From + 2).Text
-            : "...";
+    // `i++`, `++i` and `i += 1` count by 1, `i += 2` by 2; any other step gives null.
+    string? StepOf((int From, int To) part, string name)
+    {
+        var (from, length) = (part.From, part.To - part.From);
+        bool Plus(int at) => TokenAt(at).Kind == PlusToken;
+        if (length == 3 && TokenText(from) == name && Plus(from + 1) && Plus(from + 2))
+            return "1";
+        if (length == 3 && Plus(from) && Plus(from + 1) && TokenText(from + 2) == name)
+            return "1";
+        if (
+            length == 3
+            && TokenText(from) == name
+            && TokenAt(from + 1).Kind == PlusEqualsToken
+            && TokenAt(from + 2).Kind == IntLiteralToken
+        )
+            return TokenText(from + 2);
+        return null;
+    }
 
-    // `const x of xs`, `var x in xs`, `x in xs`: the loop variable and what it goes through, as written.
+    // `const x of xs`, `var x in xs`, `x in xs`: the loop variable and what it goes through, quoted when it reads as Race.
     (string Name, string Values) Each((int From, int To) part)
     {
         var at = part.From;
@@ -284,8 +344,7 @@ internal sealed partial class Parser
             at++;
         if (TokenAt(at).Kind != IdentifierToken || TokenAt(at + 1) is not ({ Kind: InKeyword } or { Text: "of" }))
             return ("...", "...");
-        var values = Source(at + 2, part.To);
-        return (TokenAt(at).Text, values.Length is > 0 and <= 40 ? values : "...");
+        return (TokenText(at), QuotedExpression(Source(at + 2, part.To)));
     }
 
     GreenNode ParseFor(GreenToken? parallel) =>

@@ -309,6 +309,16 @@ internal sealed partial class Parser
         : whole ? Text(node)
         : Shown(node);
 
+    // Code quoted from the source in a help, before the parser read it: shown when it is short, on one line, without a
+    // comment, and reads as a value of Race on its own, else `...`.
+    static string QuotedExpression(string code) =>
+        code.Length is > 0 and <= 40
+        && code.IndexOfAny(['\n', '\r']) < 0
+        && !code.Contains("//", StringComparison.Ordinal)
+        && SyntaxTree.Parse($"const X is {code}\n").Diagnostics.IsEmpty
+            ? code
+            : "...";
+
     // A token the parser or the layout created empty in place of a missing one, such as a `)` left open. A long chain
     // of operators nests deep, so the walk keeps its own stack.
     static bool LacksToken(GreenNode node)
