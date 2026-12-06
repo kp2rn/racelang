@@ -307,11 +307,12 @@ spaces of a level and the width of a line, in its `.editorconfig` ([cli.md](../c
   has one element per line, or a chain, a pipeline or a chain of two calls or more, which then has one step per line,
   before each pipe or each `.` of a call. Of points side by side, a list after which the rest of the line fits comes
   first, the one that holds the most, the last of equals; when there is none, the last one. A list of one element
-  breaks only when its element then fits, or holds a point. Nothing breaks past the limit, nor inside a text; a chain
-  does not break as the operand of an operator, where its steps would line up with those of the chain beside it, nor
-  in the header of a block or the value of a property with accessors, where its last step would stand where the block
-  starts. A comment at the end of a line never makes its code break. What no rule breaks, such as a text, a comment or
-  a condition without brackets, stays.
+  breaks only when its element then fits, or holds a point. Nothing breaks past the limit, nor inside a text. A chain
+  does not break as the operand of an operator, a sign or `not` too, in parentheses or after `try` too: its steps
+  would line up with those of the chain beside it, or its first line read as all that the operator applies to. Nor
+  does it break in the header of a block or the value of a property with accessors, where its last step would stand
+  where the block starts. A comment at the end of a line never makes its code break. What no rule breaks, such as a
+  text, a comment or a condition without brackets, stays.
 - A lambda's block is indented one level deeper than the line of its `=>`. When the block is the last
   element, the closing bracket starts the next line, at the indentation of the line that opened it; when another
   element follows, a comma starts the next line, at that of the `=>`. Alone,

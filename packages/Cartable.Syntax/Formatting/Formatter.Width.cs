@@ -169,30 +169,35 @@ public sealed partial class Formatter
     // The points of a tree. A list in brackets with an element breaks, as spec 3.4 joins its lines: a list of `<` only
     // inside a bracket that is not outside the block of a lambda around it. A pipeline breaks before each of its pipes, a
     // chain of two calls or more before the dot of each call, but not in the header of a block, whose last line would
-    // then stand where the block starts, and not as an operand: the steps of two chains side by side would line up as
-    // one. Nothing in a text breaks: its holes end on its lines.
+    // then stand where the block starts, and not as an operand, of a sign or `not` too, or in parentheses or after `try`
+    // that are one: the steps of two chains side by side would line up as one, and the first line of a chain after a
+    // sign would read as all it applies to. Nothing in a text breaks: its holes end on its lines.
     static Breaks FindBreaks(GreenNode root)
     {
         var breaks = new Breaks(new(ReferenceEqualityComparer.Instance), new(ReferenceEqualityComparer.Instance));
-        // The nodes being read, each with its next slot, the points around it, whether a bracket holds it and whether it
-        // is in the header of a block: on a stack, not in a recursion, as a long chain is a deep tree.
-        var stack = new Stack<(GreenNode Node, int Slot, int Depth, bool InBracket, bool InHeader)>([
-            (root, 0, 0, false, false),
+        // The nodes being read, each with its next slot, the points around it, whether a bracket holds it, whether it is
+        // in the header of a block and whether it is an operand: on a stack, not in a recursion, as a long chain is a
+        // deep tree.
+        var stack = new Stack<(GreenNode Node, int Slot, int Depth, bool InBracket, bool InHeader, bool Operand)>([
+            (root, 0, 0, false, false, false),
         ]);
         while (stack.TryPop(out var top))
         {
-            var (node, slot, depth, inBracket, inHeader) = top;
+            var (node, slot, depth, inBracket, inHeader, operand) = top;
             if (slot == node.SlotCount)
                 continue;
-            stack.Push((node, slot + 1, depth, inBracket, inHeader));
+            stack.Push((node, slot + 1, depth, inBracket, inHeader, operand));
             if (node.GetSlot(slot) is not GreenNode child || child.Kind == TextExpression)
                 continue;
             // The block of a lambda is lines of their own, outside the brackets and the header around it.
             var lambdaBlock = node.Kind == LambdaExpression && child.Kind == Block;
             var header = !lambdaBlock && (inHeader || IsHeader(node, slot));
+            var isOperand =
+                node.Kind is BinaryExpression or IsExpression or CastExpression or ConditionalExpression or UnaryExpression
+                || operand && node.Kind is ParenthesizedExpression or TryExpression;
             var starts =
                 child.Kind == List ? ElementStarts(node, slot, inBracket)
-                : header || node.Kind is BinaryExpression or IsExpression or CastExpression or ConditionalExpression ? null
+                : header || isOperand ? null
                 : ChainSteps(node, slot, child);
             if (starts is not null)
             {
@@ -202,7 +207,7 @@ public sealed partial class Formatter
                         breaks.ChainOf[step] = child;
             }
             var inBrackets = !lambdaBlock && (inBracket || InBrackets(node, slot));
-            stack.Push((child, 0, starts is null ? depth : depth + 1, inBrackets, header));
+            stack.Push((child, 0, starts is null ? depth : depth + 1, inBrackets, header, isOperand));
         }
         return breaks;
     }
