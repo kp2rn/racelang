@@ -491,6 +491,24 @@ internal sealed partial class Parser
 
     GreenNode ParsePrimary()
     {
+        // `Reading { city: c }` of Rust and C#: a value built with braces, reported once; its fields are read as a map.
+        if (
+            Current is { Kind: IdentifierToken, Text: var type }
+            && char.IsUpper(type[0])
+            && Peek(1) == OpenBraceToken
+            && Peek(2) == IdentifierToken
+            && Peek(3) == ColonToken
+            && ClosingBracket(index + 1) is { } close
+        )
+            Report(
+                DiagnosticCatalog.InvalidCall,
+                CurrentSpan,
+                MessageId.BraceConstruction,
+                (
+                    "call",
+                    QuotedExpression($"{type}({Source(index + 2, close)})") is var call and not "..." ? call : $"{type}(...)"
+                )
+            );
         // `new Point(1, 2)` of C#, Java and JavaScript: reported once, and the call read without it.
         if (Current is { Kind: IdentifierToken, Text: "new" } && Peek(1) == IdentifierToken)
         {

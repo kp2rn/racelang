@@ -109,6 +109,8 @@ internal sealed partial class Parser
     // NEWLINE INDENT item {item} DEDENT, after a block header. A header without its block gets an empty one.
     (GreenToken NewLine, GreenToken Indent, GreenNode? Items, GreenToken Dedent) ParseIndented(Func<GreenNode> parseItem)
     {
+        // An error on the header line, from this phase or an earlier one, already explains a missing block.
+        var headerError = LineHasError();
         var errors = diagnostics.Count;
         if (CurrentKind == ColonToken && Peek(1) == NewLineToken)
         {
@@ -142,13 +144,12 @@ internal sealed partial class Parser
         // line, skipped with one error.
         if (CurrentKind == OpenBraceToken)
         {
-            if (diagnostics.Count == errors)
+            if (!headerError && diagnostics.Count == errors)
                 Report(DiagnosticCatalog.InvalidBlock, CurrentSpan, MessageId.BracesBlock);
             SkipLine();
             return (newLine, Missing(IndentToken), null, Missing(DedentToken));
         }
-        // An error on the header line already explains a missing block.
-        if (CurrentKind != IndentToken && diagnostics.Count > errors)
+        if (CurrentKind != IndentToken && (headerError || diagnostics.Count > errors))
             return (newLine, Missing(IndentToken), null, Missing(DedentToken));
         if (CurrentKind != IndentToken)
         {

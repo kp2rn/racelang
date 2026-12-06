@@ -420,14 +420,15 @@ public sealed class ParserTests
         "code-outside-function",
         "and the block under it"
     )]
-    [InlineData("void f()\n    pass\n", "invalid-function", "write `fn f(...)`")]
-    [InlineData("string name()\n    return \"a\"\n", "invalid-function", "write `fn name(...): text`")]
+    [InlineData("void f()\n    pass\n", "invalid-function", "write `fn f()`")]
+    [InlineData("string name(n: int)\n    return \"a\"\n", "invalid-function", "write `fn name(...): text`")]
     [InlineData(
         "public class P\n    public static void Main(args: text[])\n        pass\n",
         "invalid-function",
-        "write `fn Main(...)`"
+        "write `public static fn Main(...)`"
     )]
-    [InlineData("public static void Main(args: text[])\n{\n    print(1)\n}\n", "invalid-function", "write `fn Main(...)`")]
+    // At the top of a file, `Main` is the entry point, and `static` belongs to members only.
+    [InlineData("public static void Main(args: text[])\n{\n    print(1)\n}\n", "invalid-function", "write `public fn main()`")]
     [InlineData("use std::collections::HashMap\n", "invalid-import", "write `use std.collections.HashMap`")]
     [InlineData("private fn f()\n    int count = 0\n", "invalid-declaration", "write `count: int is 0`")]
     [InlineData("private fn f()\n    string s = \"a\"\n", "invalid-declaration", "write `s: text is \"a\"`")]
@@ -1425,6 +1426,74 @@ public sealed class ParserTests
         var diagnostic = Assert.Single(Parse($"private const X is {new string('(', 10_000)}\n").Diagnostics);
         Assert.Equal((19, "unclosed-bracket"), (diagnostic.Span.Start, diagnostic.Slug));
         Assert.Equal(new string(')', 8) + "...", diagnostic.Arguments[1].Text);
+    }
+
+    // A line of another language, at the top of a file, in a type or in a function, gets one error that writes it in
+    // Race, never a generic one nor a help that leads to code Race refuses.
+    [Theory]
+    [InlineData("PASS_MARK = 10\n", "invalid-declaration", "write `const PASS_MARK is 10`")]
+    [InlineData("PASS_MARK is 10\n", "invalid-declaration", "write `const PASS_MARK is 10`")]
+    [InlineData("Console.WriteLine(\"Hello\");\n", "code-outside-function", "move it into `fn main()`")]
+    [InlineData(
+        "public class P\n    public Point Origin()\n        return Point()\n",
+        "invalid-function",
+        "write `public fn Origin(): Point`"
+    )]
+    [InlineData("public class P\n    public string Name;\n", "invalid-declaration", "write `public Name: text`")]
+    [InlineData("public class P\n    public int Stock = 0;\n", "invalid-declaration", "write `public Stock: int is 0`")]
+    [InlineData("class Todo\n    constructor(title)\n        pass\n", "invalid-member", "write `public init(...)`")]
+    [InlineData(
+        "class Todo\n    init(title: text) {\n        pass\n    }\n",
+        "invalid-block",
+        "Race marks blocks by indentation"
+    )]
+    [InlineData(
+        "class P\n    public init(string name, double price)\n        pass\n",
+        "invalid-function",
+        "write `name: text`"
+    )]
+    [InlineData("namespace Shop;\n", "invalid-declaration", "write `module Shop` on the first line")]
+    [InlineData("fn f()\n    print(Some(Reading { city: c }))\n", "invalid-call", "write `Reading(city: c)`")]
+    [InlineData("fn f(n: int)\n    print(`Done: ${n}`)\n", "invalid-text", "write `\"Done: {n}\"`")]
+    [InlineData("fn f()\n    int total = 0;\n", "invalid-declaration", "write `total: int is 0`")]
+    [InlineData("fn f()\n    let total = 0;\n", "invalid-declaration", "write `total is 0`")]
+    [InlineData(
+        "fn f(line: text)\n    const parts = line.split(\",\")\n",
+        "invalid-declaration",
+        "write `parts is line.split(\",\")`"
+    )]
+    // A header whose line has an error, from the lexer or the parser, gets no second error for its block.
+    [InlineData("fn main()\n    for i in 0..3 {\n        print(i)\n    }\n", "invalid-operator", "write `range(0, 3)`")]
+    [InlineData("fn main()\n    if x = 1\n    {\n        print(1)\n    }\n", "invalid-operator", "write `==`")]
+    // A text left open at the end of the file closes the brackets of its line without a second error.
+    [InlineData("fn main()\n    print(\"Hello)\n", "invalid-text", "")]
+    // An indented line under a line with an error, at the top of a file, needs no error of its own.
+    [InlineData("const X is 1 +\n    const Y is 2\n", "unexpected-token", "")]
+    public void A_line_of_another_language_gets_the_Race_to_write(string source, string slug, string message)
+    {
+        var diagnostic = Assert.Single(Parse(source).Diagnostics);
+        Assert.Equal(slug, diagnostic.Slug);
+        Assert.Contains(message, Said(diagnostic));
+    }
+
+    // Statements at the top of a file get one error, which counts them and marks the last.
+    [Fact]
+    public void A_run_of_statements_at_the_top_of_a_file_is_one_error()
+    {
+        const string source = "print(1)\nx is 2\nprint(x)\n\nfn main()\n    pass\n";
+        var diagnostic = Assert.Single(Parse(source).Diagnostics);
+        Assert.Equal(("code-outside-function", "3"), (diagnostic.Slug, diagnostic.Arguments[1].Text));
+        Assert.Equal(new TextSpan(source.IndexOf("print(x)", StringComparison.Ordinal), 5), diagnostic.Related);
+        Assert.Contains("move them into `fn main()`", Said(diagnostic));
+    }
+
+    // What a `namespace` holds is read as the declarations of the file: a mistake in it is still reported.
+    [Fact]
+    public void A_namespace_is_read_through()
+    {
+        var tree = Parse("namespace Shop {\n    fn main()\n        print(1 2)\n}\n");
+        Assert.Equal(["invalid-declaration", "missing-comma"], tree.Diagnostics.Select(d => d.Slug));
+        Assert.Contains("(FunctionDeclaration", Show(tree.Root.Green));
     }
 
     // Each closer and each opening `"""` costs the same however many came before on its line: these took seconds per

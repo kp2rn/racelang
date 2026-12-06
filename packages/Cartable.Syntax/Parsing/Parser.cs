@@ -37,8 +37,16 @@ internal sealed partial class Parser
     // In a class, a struct or a record, what looks like a variant with a block is a constructor of another language.
     bool inConstructed;
 
-    // Statements at the top of a file are reported once per run of lines, not once per line.
-    bool strayCodeReported;
+    // Statements at the top of a file, or in a type, are reported once per run of lines: the error, at the first, counts
+    // them and marks the last as its second place once the run ends (CloseStrayRun).
+    bool inStrayRun;
+    int strayError = -1;
+    int strayCount;
+    TextSpan strayLast;
+    MessageArgument strayWhere;
+
+    // The `namespace` lines of C# whose `}` is still to come: the `}` alone on its line is skipped with them.
+    int namespaces;
 
     // Inside the body of a type or of an extension, rather than at the top of a file.
     bool inType;
@@ -51,17 +59,26 @@ internal sealed partial class Parser
     int depth;
     bool nestingReported;
 
-    Parser(ImmutableArray<GreenToken> tokens)
+    // Where the lexer and the layout found errors, in order: a line with one needs no second error from the parser.
+    readonly int[] earlierErrors;
+
+    Parser(ImmutableArray<GreenToken> tokens, int[] earlierErrors)
     {
         this.tokens = tokens;
+        this.earlierErrors = earlierErrors;
         starts = new int[tokens.Length];
         for (var i = 1; i < tokens.Length; i++)
             starts[i] = starts[i - 1] + tokens[i - 1].FullWidth;
     }
 
-    public static (GreenNode Root, ImmutableArray<Diagnostic> Diagnostics) Parse(ImmutableArray<GreenToken> tokens)
+    /// <param name="tokens">The tokens of the layout.</param>
+    /// <param name="earlierErrors">Where the lexer and the layout found errors, in order.</param>
+    public static (GreenNode Root, ImmutableArray<Diagnostic> Diagnostics) Parse(
+        ImmutableArray<GreenToken> tokens,
+        int[]? earlierErrors = null
+    )
     {
-        var parser = new Parser(tokens);
+        var parser = new Parser(tokens, earlierErrors ?? []);
         var root = parser.ParseCompilationUnit();
         return (root, [.. parser.diagnostics]);
     }
@@ -126,10 +143,10 @@ internal sealed partial class Parser
     }
 
     // The declaration as Race writes it, `head is value`, for an error reported before its value was read.
-    void FillDeclaration(int reported, string head, GreenNode value, int errors)
+    void FillDeclaration(int reported, string head, GreenNode value, int errors, int? until = null)
     {
         if (reported >= 0)
-            Fill(reported, ("head", head), ("value", Quoted(value, errors)));
+            Fill(reported, ("head", head), ("value", Quoted(value, errors, until: until)));
     }
 
     // The name Race gives a type that C# or Java writes another way: `string` is `text`.
@@ -149,6 +166,13 @@ internal sealed partial class Parser
             "ulong" => "u64",
             _ => word,
         };
+
+    // A word that names a type in C, C# or Java before a name: a type of Race, a word that RaceType renames, or a name
+    // that starts with an upper-case letter, as types do.
+    bool TypeLike(int at) =>
+        SyntaxFacts.IsPredefinedType(TokenAt(at).Kind)
+        || TokenAt(at) is { Kind: IdentifierToken, Text: var word }
+            && (char.IsUpper(word[0]) || RaceType(word) != word || InferredType(word) || word == "void");
 
     // A word of C, C# or Java that stands for a type the compiler infers: Race writes nothing in its place.
     static bool InferredType(string word) => word is "auto" or "var" or "dynamic";
@@ -308,14 +332,31 @@ internal sealed partial class Parser
         return source.ToString();
     }
 
+    // The line that the current token ends has an error already, from the parser or from an earlier phase, between its
+    // first token and this one.
+    bool LineHasError()
+    {
+        var first = index;
+        while (first > 0 && tokens[first - 1].Kind is not (NewLineToken or IndentToken or DedentToken))
+            first--;
+        var (from, to) = (SpanOf(first).Start, CurrentSpan.Start);
+        for (var i = diagnostics.Count - 1; i >= 0 && i >= diagnostics.Count - 8; i--)
+            if (diagnostics[i].Span.Start >= from && diagnostics[i].Span.Start <= to)
+                return true;
+        var at = Array.BinarySearch(earlierErrors, from);
+        if (at < 0)
+            at = ~at;
+        return at < earlierErrors.Length && earlierErrors[at] <= to;
+    }
+
     // A node quoted in a help, which fits on one line: its source when it is short, else `...`.
     static string Shown(GreenNode node) => Text(node) is { Length: > 0 and <= 40 } text && !text.Contains('\n') ? text : "...";
 
     // The user's code quoted in a help, which never shows code Race refuses: shown when it was read without an error
     // since `errors` and lacks no token, else `...`. A value is shown when short (Shown); the operands of a conversion
     // or a chain whole, on one line.
-    string Quoted(GreenNode node, int errors, bool whole = false) =>
-        diagnostics.Count != errors || Unquotable(node) ? "..."
+    string Quoted(GreenNode node, int errors, bool whole = false, int? until = null) =>
+        (until ?? diagnostics.Count) != errors || Unquotable(node) ? "..."
         : whole ? Text(node)
         : Shown(node);
 

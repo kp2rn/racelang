@@ -10,7 +10,8 @@ error[invalid-text]: Race writes text between double quotes, not backticks
   |
 7 |     print(`hello ${names[0]}`)
   |           ^
-  = note: every text is interpolated: `{name}` inserts a value
+  = help: write `"hello {names[0]}"`
+  = note: every text is interpolated: `{name}` inserts a value, without `$`
 
 error[invalid-operator]: Race writes `else`, not `??`
  --> 54-javascript-habits.race:8:28  3018

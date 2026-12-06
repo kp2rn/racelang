@@ -5,9 +5,16 @@ namespace Cartable.Syntax;
 /// <summary>
 /// A value of a diagnostic message: <see cref="Text"/> quoted from the source, the same in every language, or a
 /// <see cref="Phrase"/> of the message catalog, such as "the end of the line", translated with the message. A key
-/// (<see cref="IsKey"/>) also chooses a branch of a <c>select</c> in the template.
+/// (<see cref="IsKey"/>) also chooses a branch of a <c>select</c> in the template, and a number (<see cref="IsNumber"/>)
+/// of a <c>plural</c>.
 /// </summary>
-public readonly record struct MessageArgument(string Name, string Text, MessageId? Phrase = null, bool IsKey = false)
+public readonly record struct MessageArgument(
+    string Name,
+    string Text,
+    MessageId? Phrase = null,
+    bool IsKey = false,
+    bool IsNumber = false
+)
 {
     /// <summary>A value quoted from the source, the same in every language: <c>("found", "`;`")</c>.</summary>
     /// <param name="argument">The name of the hole it fills, and its text.</param>
@@ -24,6 +31,13 @@ public readonly record struct MessageArgument(string Name, string Text, MessageI
     /// <param name="key">The word, as the template names its branch.</param>
     /// <returns>An argument whose <see cref="Text"/> is the word.</returns>
     public static MessageArgument Key(string name, string key) => new(name, key, IsKey: true);
+
+    /// <summary>A count that chooses a branch of a <c>plural</c> in the template: how many lines, how many statements.</summary>
+    /// <param name="name">The name of the hole it fills.</param>
+    /// <param name="count">The count.</param>
+    /// <returns>An argument whose <see cref="Text"/> is the count, in digits.</returns>
+    public static MessageArgument Number(string name, int count) =>
+        new(name, count.ToString(CultureInfo.InvariantCulture), IsNumber: true);
 
     /// <summary>
     /// The value in a language. A text of the source shows on one line, a line break and the spaces after it as one

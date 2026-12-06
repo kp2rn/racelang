@@ -134,6 +134,9 @@ public enum MessageId
     PythonDef,
 
     /// <summary><c>invalid-function</c></summary>
+    ParameterTypeFirst,
+
+    /// <summary><c>invalid-function</c></summary>
     TypedFunction,
 
     /// <summary><c>invalid-function</c></summary>
@@ -180,6 +183,9 @@ public enum MessageId
 
     /// <summary><c>invalid-declaration</c></summary>
     DeclareWithEquals,
+
+    /// <summary><c>invalid-declaration</c></summary>
+    Namespace,
 
     /// <summary><c>invalid-declaration</c></summary>
     TypeFirst,
@@ -240,6 +246,9 @@ public enum MessageId
 
     /// <summary><c>invalid-call</c>: value, type</summary>
     ConvertWithAs,
+
+    /// <summary><c>invalid-call</c></summary>
+    BraceConstruction,
 
     /// <summary><c>invalid-call</c></summary>
     NewHabit,

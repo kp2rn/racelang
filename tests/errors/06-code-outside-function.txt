@@ -1,6 +1,9 @@
-error[code-outside-function]: this statement is outside any function
+error[code-outside-function]: these 3 statements are outside any function
  --> 06-code-outside-function.race:3:1  3013
   |
 3 | print("Starting")
   | ^^^^^
-  = help: move it into `fn main()`, which runs when the program starts
+...
+5 | print(limit)
+  | ----- the last of them
+  = help: move them into `fn main()`, which runs when the program starts

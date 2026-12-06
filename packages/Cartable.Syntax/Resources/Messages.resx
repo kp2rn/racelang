@@ -240,10 +240,14 @@
   </data>
   <data name="BacktickText" xml:space="preserve">
     <value>Race writes text between double quotes, not backticks</value>
-    <comment>invalid-text, what is wrong: no hole</comment>
+    <comment>invalid-text, what is wrong: shown, yes when text holds the text as Race writes it; text</comment>
+  </data>
+  <data name="BacktickText_help" xml:space="preserve">
+    <value>{shown, select, no {} other {write `{text}`}}</value>
+    <comment>invalid-text, what to write</comment>
   </data>
   <data name="BacktickText_note" xml:space="preserve">
-    <value>every text is interpolated: `'{'name'}'` inserts a value</value>
+    <value>every text is interpolated: `'{'name'}'` inserts a value, without `$`</value>
     <comment>invalid-text, why</comment>
   </data>
   <data name="RangeHabit" xml:space="preserve">
@@ -410,12 +414,20 @@
     <value>{parameters, select, none {write `fn {name}()`} other {write `fn {name}(...)`, with a type for each parameter}}</value>
     <comment>invalid-function, what to write</comment>
   </data>
+  <data name="ParameterTypeFirst" xml:space="preserve">
+    <value>Race writes the type of a parameter after its name</value>
+    <comment>invalid-function, what is wrong: name and type, the parameter as Race writes it</comment>
+  </data>
+  <data name="ParameterTypeFirst_help" xml:space="preserve">
+    <value>write `{name}: {type}`</value>
+    <comment>invalid-function, what to write</comment>
+  </data>
   <data name="TypedFunction" xml:space="preserve">
     <value>Race declares a function with `fn`</value>
-    <comment>invalid-function, what is wrong: name; type, the result type as written; result, none or some</comment>
+    <comment>invalid-function, what is wrong: declaration, the head of the function as Race writes it</comment>
   </data>
   <data name="TypedFunction_help" xml:space="preserve">
-    <value>{result, select, none {write `fn {name}(...)`} other {write `fn {name}(...): {type}`}}</value>
+    <value>write `{declaration}`</value>
     <comment>invalid-function, what to write</comment>
   </data>
   <data name="TypedFunction_note" xml:space="preserve">
@@ -439,12 +451,16 @@
     <comment>invalid-function, what to write</comment>
   </data>
   <data name="CodeOutsideFunction" xml:space="preserve">
-    <value>this statement is outside any function</value>
-    <comment>code-outside-function, what is wrong: where, file or type</comment>
+    <value>{count, plural, one {this statement is outside any function} other {these # statements are outside any function}}</value>
+    <comment>code-outside-function, what is wrong: where, file or type; count, the statements of the run, its last one the second place</comment>
   </data>
   <data name="CodeOutsideFunction_help" xml:space="preserve">
-    <value>{where, select, type {move it into a method of this type} other {move it into `fn main()`, which runs when the program starts}}</value>
+    <value>{where, select, type {{count, plural, one {move it into a method of this type} other {move them into a method of this type}}} other {{count, plural, one {move it into `fn main()`, which runs when the program starts} other {move them into `fn main()`, which runs when the program starts}}}}</value>
     <comment>code-outside-function, what to write</comment>
+  </data>
+  <data name="CodeOutsideFunction_label" xml:space="preserve">
+    <value>the last of them</value>
+    <comment>code-outside-function, the label of the second place</comment>
   </data>
   <data name="EntryCall" xml:space="preserve">
     <value>Race calls `fn main()` when the program starts</value>
@@ -550,12 +566,24 @@
     <value>`=` changes the value of a name declared with `mut`</value>
     <comment>invalid-declaration, why</comment>
   </data>
+  <data name="Namespace" xml:space="preserve">
+    <value>Race names the module of a file with `module`, not `namespace`</value>
+    <comment>invalid-declaration, what is wrong: name, the dotted name as written</comment>
+  </data>
+  <data name="Namespace_help" xml:space="preserve">
+    <value>write `module {name}` on the first line of the file</value>
+    <comment>invalid-declaration, what to write</comment>
+  </data>
+  <data name="Namespace_note" xml:space="preserve">
+    <value>a file is one module: its declarations need no block around them</value>
+    <comment>invalid-declaration, why</comment>
+  </data>
   <data name="TypeFirst" xml:space="preserve">
     <value>Race writes the type after the name</value>
-    <comment>invalid-declaration, what is wrong: head, the name and its type; value, the value or ...</comment>
+    <comment>invalid-declaration, what is wrong: declaration, the declaration as Race writes it</comment>
   </data>
   <data name="TypeFirst_help" xml:space="preserve">
-    <value>write `{head} is {value}`</value>
+    <value>write `{declaration}`</value>
     <comment>invalid-declaration, what to write</comment>
   </data>
   <data name="ShareWord" xml:space="preserve">
@@ -636,6 +664,14 @@
   </data>
   <data name="ConvertWithAs_help" xml:space="preserve">
     <value>write `{value} as {type}`</value>
+    <comment>invalid-call, what to write</comment>
+  </data>
+  <data name="BraceConstruction" xml:space="preserve">
+    <value>Race builds a value by calling its type, not with braces</value>
+    <comment>invalid-call, what is wrong: call, the call that builds the value, or ...</comment>
+  </data>
+  <data name="BraceConstruction_help" xml:space="preserve">
+    <value>write `{call}`</value>
     <comment>invalid-call, what to write</comment>
   </data>
   <data name="NewHabit" xml:space="preserve">
