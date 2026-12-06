@@ -28,7 +28,7 @@ erreur[invalid-loop] : Race compte avec `range`
    = aide : écrivez `for i in range(0, 3)`
    = note : `range(start, stop)` va de `start` inclus à `stop` exclu
 
-erreur[invalid-loop] : Race écrit une boucle `for name in values`
+erreur[invalid-loop] : Race écrit une boucle sous la forme `for name in values`
   --> 53-c-family-habits.race:16:5  3025
    |
 16 |     foreach (var x in [1, 2])

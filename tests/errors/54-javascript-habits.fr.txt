@@ -1,4 +1,4 @@
-erreur[invalid-loop] : Race écrit une boucle `for name in values`
+erreur[invalid-loop] : Race écrit une boucle sous la forme `for name in values`
  --> 54-javascript-habits.race:5:5  3025
   |
 5 |     for (const name of names)

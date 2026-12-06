@@ -436,6 +436,18 @@ public sealed class ParserTests
         "invalid-loop",
         "write `for i in range(0, n)`"
     )]
+    // The help keeps what the loop does: its step, and a loop that counts down or by an unknown step gets no `range`.
+    [InlineData(
+        "private fn f(n: int)\n    for (int i = 0; i < n; i += 2)\n        print(i)\n",
+        "invalid-loop",
+        "write `for i in range(0, n, 2)`"
+    )]
+    [InlineData("private fn f()\n    for (int i = 10; i > 0; i--)\n        print(i)\n", "invalid-loop", "write `for i in ...`")]
+    [InlineData(
+        "private fn f(items: int[])\n    for (const item of items.filter(x => x > 0))\n        print(item)\n",
+        "invalid-loop",
+        "write `for item in ...`"
+    )]
     [InlineData(
         "private fn f(xs: int[])\n    for (const x of xs) {\n        print(x)\n    }\n",
         "invalid-loop",
@@ -466,15 +478,26 @@ public sealed class ParserTests
         Assert.Contains(message, Said(diagnostic));
     }
 
-    // Race that looks like a habit stays Race: a tuple after `for`, a range, `==` and a text in a hole.
+    // Race that looks like a habit stays Race: each habit keys on what Race never accepts, so a call of a function
+    // named `foreach` or `new`, a tuple after `for`, a range, `==` and a text in a hole are read as they are.
     [Theory]
     [InlineData("for (index, line) in pairs\n    print(index)")]
+    [InlineData("for (index) in pairs\n    print(index)")]
     [InlineData("for i in range(0, 10)\n    print(i)")]
+    [InlineData("foreach([1, 2], print)")]
+    [InlineData("foreach(a in [1], print)")]
+    [InlineData("g(lambda x =>\n    foreach([x], print)\n)")]
+    [InlineData("y is foreach(pairs, print)")]
+    [InlineData("new(1)")]
+    [InlineData("p is new")]
+    [InlineData("main()")]
     [InlineData("print(a == b and c != d)")]
     [InlineData("x is a else 0")]
     [InlineData("count: int is 0")]
     [InlineData("print(\"n is {n}\")")]
     [InlineData("p is Point(1, 2)")]
+    [InlineData("x is a < b")]
+    [InlineData("xs is [1, 2][0:1]")]
     public void Race_that_looks_like_a_habit_stays_Race(string statement) =>
         Assert.Empty(
             Parse(
