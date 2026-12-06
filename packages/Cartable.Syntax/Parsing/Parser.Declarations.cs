@@ -517,12 +517,12 @@ internal sealed partial class Parser
             Report(DiagnosticCatalog.InvalidDeclaration, CurrentSpan, MessageId.FieldWord, ("word", word));
         // `void main()`, `int Add(int a, int b)` of C, C# and Java: the result type before the name. `Main` at the top
         // of a file is the entry point, `fn main()`.
-        else if (TypeLike(index) && Peek(1) == IdentifierToken && Peek(2) == OpenParenToken)
+        else if (TypeBeforeName(index) is { } function && TokenAt(function + 1).Kind == OpenParenToken)
         {
-            var name = TokenAt(index + 1).Text;
+            var name = TokenAt(function).Text;
             var entry = topLevel && name == "Main";
-            var parameters = entry || Peek(3) == CloseParenToken ? "()" : "(...)";
-            var result = word == "void" ? "" : ": " + RaceType(Current.Text);
+            var parameters = entry || TokenAt(function + 2).Kind == CloseParenToken ? "()" : "(...)";
+            var result = word == "void" ? "" : ": " + ForeignType(index, function);
             Report(
                 DiagnosticCatalog.InvalidFunction,
                 CurrentSpan,
@@ -532,14 +532,13 @@ internal sealed partial class Parser
         }
         // `public string Name;` and `int count = 0` of C# and Java: a field or a variable, the type first.
         else if (
-            TypeLike(index)
-            && Peek(1) == IdentifierToken
-            && Peek(2) is NewLineToken or EndOfFileToken or EqualsToken or BadToken
+            TypeBeforeName(index) is { } field
+            && TokenAt(field + 1).Kind is NewLineToken or EndOfFileToken or EqualsToken or BadToken
         )
         {
-            var name = TokenAt(index + 1).Text;
-            var type = InferredType(word) ? "" : ": " + RaceType(Current.Text);
-            var value = Peek(2) == EqualsToken ? ValueOnLine(index + 3) : null;
+            var name = TokenAt(field).Text;
+            var type = InferredType(word) ? "" : ": " + ForeignType(index, field);
+            var value = TokenAt(field + 1).Kind == EqualsToken ? ValueOnLine(field + 2) : null;
             if (topLevel)
                 Report(
                     DiagnosticCatalog.InvalidDeclaration,
@@ -722,22 +721,23 @@ internal sealed partial class Parser
         var from = name + 2;
         if (TokenAt(from).Kind == SelfKeyword)
             from += TokenAt(from + 1).Kind == CommaToken ? 2 : 1;
-        // Each parameter, from its start to the next `,` outside brackets, is `name: Type`.
-        var (depth, segment) = (0, from);
-        for (var at = from; at < close; at++)
-            if (TokenAt(at).Kind is OpenParenToken or OpenBracketToken or LessThanToken)
+        // Each parameter, from its start to the next `,` outside brackets, is `name: Type`; its type as Race names it.
+        var (parameters, depth, segment) = (new List<string>(), 0, from);
+        for (var at = from; at <= close; at++)
+            if (at == close || depth == 0 && TokenAt(at).Kind == CommaToken)
+            {
+                if (at > segment && TokenAt(segment + 1).Kind != ColonToken)
+                    return null;
+                if (at > segment)
+                    parameters.Add($"{TokenAt(segment).Text}: {ForeignType(segment + 2, at)}");
+                segment = at + 1;
+            }
+            else if (TokenAt(at).Kind is OpenParenToken or OpenBracketToken or LessThanToken)
                 depth++;
             else if (TokenAt(at).Kind is CloseParenToken or CloseBracketToken or GreaterThanToken)
                 depth--;
-            else if (depth == 0 && TokenAt(at).Kind == CommaToken)
-            {
-                if (TokenAt(segment + 1).Kind != ColonToken)
-                    return null;
-                segment = at + 1;
-            }
-        if (from < close && TokenAt(segment + 1).Kind != ColonToken)
-            return null;
-        // `end` is the last token of the header: the `)`, or the last of the result type after `->`.
+        // `end` is the last token of the header: the `)`, or the last of the result type after `->`, which `None` of
+        // Python leaves out.
         var (end, result) = (close, "");
         if (TokenAt(close + 1).Kind == ArrowToken)
         {
@@ -747,7 +747,10 @@ internal sealed partial class Parser
 
             )
                 end++;
-            result = end > close + 1 ? ": " + Source(close + 2, end + 1) : ": ...";
+            result =
+                end == close + 1 ? ": ..."
+                : end == close + 2 && TokenAt(end).Text == "None" ? ""
+                : ": " + ForeignType(close + 2, end + 1);
         }
         // Then the line ends, or a `:` or a `{` opens the block; `: base(name)` of C# is more than a header.
         if (
@@ -756,7 +759,7 @@ internal sealed partial class Parser
                 : TokenAt(end + 1).Kind is not (NewLineToken or OpenBraceToken or EndOfFileToken)
         )
             return null;
-        var header = $"{start}({(from < close ? Source(from, close) : "")}){result}";
+        var header = $"{start}({string.Join(", ", parameters)}){result}";
         return
             header.Length <= 60
             && !header.Contains('\n')
@@ -1024,16 +1027,22 @@ internal sealed partial class Parser
         // A Python habit: `self` first among the parameters of a method, which Race gives without a declaration.
         if (CurrentKind == SelfKeyword)
             Report(DiagnosticCatalog.InvalidFunction, CurrentSpan, MessageId.SelfParameter);
-        // `string name` of C, C# and Java: the type before the name, reported once and skipped. The help writes this
-        // parameter and the next ones written the same way, which one error per line would leave for later rounds.
-        else if (TypeFirstParameter(index))
+        // `string name`, `int[] xs` and `final int x` of C, C# and Java: the type before the name, reported once and
+        // skipped. The help writes this parameter and the next ones written the same way, which one error per line would
+        // leave for later rounds.
+        else if (ForeignParameter(index) is { } first)
         {
-            var (parameters, last) = (new List<string>(), index);
-            for (var at = index; TypeFirstParameter(at); at += 3)
+            var (parameters, last) = (new List<string>(), first.Name);
+            for (var at = index; ForeignParameter(at) is { } parameter; at = parameter.Name + 2)
             {
-                parameters.Add($"{TokenAt(at + 1).Text}: {RaceType(TokenAt(at).Text)}");
-                last = at + 1;
-                if (TokenAt(at + 2).Kind != CommaToken)
+                var written = TokenAt(parameter.Name).Text;
+                parameters.Add(
+                    InferredType(TokenAt(parameter.Type).Text)
+                        ? written
+                        : $"{written}: {ForeignType(parameter.Type, parameter.Name)}"
+                );
+                last = parameter.Name;
+                if (TokenAt(parameter.Name + 1).Kind != CommaToken)
                     break;
             }
             Report(
@@ -1042,17 +1051,21 @@ internal sealed partial class Parser
                 MessageId.ParameterTypeFirst,
                 ("parameters", string.Join(", ", parameters))
             );
-            Skip();
+            while (index < first.Name)
+                Skip();
         }
         var (name, type) = (ExpectName(), ParseTypeAnnotationIfAny());
         return GreenFactory.Parameter(name, type, ParseDefaultValue(name.Text + (type is null ? "" : Text(type))));
     }
 
-    // A parameter of C, C# or Java at a token: a type, then its name and what ends a parameter.
-    bool TypeFirstParameter(int at) =>
-        TypeLike(at)
-        && TokenAt(at + 1).Kind == IdentifierToken
-        && TokenAt(at + 2).Kind is CommaToken or CloseParenToken or EqualsToken;
+    // A parameter of C, C# or Java at a token: `final` or `const` if any, a type, its name and what ends a parameter.
+    (int Type, int Name)? ForeignParameter(int at)
+    {
+        var type = TokenAt(at) is { Text: "final" } or { Kind: ConstKeyword } ? at + 1 : at;
+        return TypeBeforeName(type) is { } name && TokenAt(name + 1).Kind is CommaToken or CloseParenToken or EqualsToken
+            ? (type, name)
+            : null;
+    }
 
     // `is 1`, the default value of a parameter, if any.
     GreenNode? ParseDefaultValue(string head)

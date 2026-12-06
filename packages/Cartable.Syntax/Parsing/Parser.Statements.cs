@@ -16,14 +16,18 @@ internal sealed partial class Parser
     {
         if (AtVariable())
             return ParseVariable();
-        // `int count = 0` and `Point p = Point(1, 2)` of C, C# and Java: the type before the name.
+        // `int count = 0`, `List<int> xs = []`, `string s` and `Point p = Point(1, 2)` of C, C# and Java: the type
+        // before the name. Without `=`, only a word that names a type starts one.
         if (
-            (
-                SyntaxFacts.IsPredefinedType(CurrentKind)
-                || CurrentKind == IdentifierToken && Current.Text is not ("let" or "var")
+            Current.Text is not ("let" or "var")
+            && (
+                TypeBeforeName(index) is { } name
+                    ? TokenAt(name + 1).Kind is EqualsToken or NewLineToken or EndOfFileToken
+                        || TokenAt(name + 1) is { Kind: BadToken, Text: ";" }
+                    : (SyntaxFacts.IsPredefinedType(CurrentKind) || CurrentKind == IdentifierToken)
+                        && Peek(1) == IdentifierToken
+                        && Peek(2) == EqualsToken
             )
-            && Peek(1) == IdentifierToken
-            && Peek(2) == EqualsToken
         )
             return ParseVariable(typeFirst: true);
         switch (CurrentKind)
@@ -128,9 +132,15 @@ internal sealed partial class Parser
     GreenNode ParseVariable(bool habit = false, bool typeFirst = false)
     {
         var (habitSpan, habitWord) = (CurrentSpan, Current.Text);
+        // A type written first is skipped whole, `List<int>`, and written after the name as Race names it.
+        var nameAt = typeFirst ? TypeBeforeName(index) ?? index + 1 : index + 1;
+        var foreignType = ForeignType(index, nameAt);
+        if (typeFirst)
+            habitSpan = new TextSpan(habitSpan.Start, SpanOf(nameAt - 1).End - habitSpan.Start);
         habit |= typeFirst;
         if (habit)
-            Skip();
+            while (index < nameAt)
+                Skip();
         // `shared is 3` has no modifier: the keyword stands for the name.
         var modifier = CurrentKind is MutKeyword or SharedKeyword or AtomicKeyword && Peek(1) != IsKeyword ? Eat() : null;
         var errors = diagnostics.Count;
@@ -165,7 +175,7 @@ internal sealed partial class Parser
                 MessageId.TypeFirst,
                 (
                     "declaration",
-                    $"{(head == "..." || InferredType(habitWord) ? head : $"{head}: {RaceType(habitWord)}")} is {Quoted(value, errors, until: afterValue)}"
+                    $"{(head == "..." || InferredType(habitWord) ? head : $"{head}: {foreignType}")} is {Quoted(value, errors, until: afterValue)}"
                 )
             );
         else if (habit)
@@ -223,9 +233,10 @@ internal sealed partial class Parser
 
     // The loops of C, C# and JavaScript: one error, with the Race loop when its parts read simply, then the line and
     // its block skipped.
-    // The parentheses after `for` hold what no pattern of Race holds, a `;`, or `in` or `of` at their top level, and
-    // `in` does not follow them: `for (a, b) in pairs` is Race. After `foreach`, a call is Race too, `foreach(x in xs)`
-    // among them: a declaration word must start the parentheses, `foreach (var x in xs)`.
+    // The parentheses after `for` hold what no pattern of Race holds, a `;`, or `in` or `of` at their top level, or
+    // start with a declaration, `int i` without its `;`, and `in` does not follow them: `for (a, b) in pairs` is Race.
+    // After `foreach`, a call is Race too, `foreach(x in xs)` among them: a declaration word must start the parentheses,
+    // `foreach (var x in xs)`.
     bool AtOtherLoop()
     {
         var foreachWord = Current is { Kind: IdentifierToken, Text: "foreach" };
@@ -242,6 +253,8 @@ internal sealed partial class Parser
             return false;
         if (!foreachWord && TokenAt(close + 1).Kind == InKeyword)
             return false;
+        if (LoopDeclaration(index + 2) is not null)
+            return true;
         for (var (at, depth) = (index + 2, 0); at < close; at++)
         {
             var token = TokenAt(at);
@@ -297,6 +310,14 @@ internal sealed partial class Parser
 
     string TokenText(int at) => TokenAt(at).Text;
 
+    // A declaration that opens the parentheses of a loop at `at`, `int i`, `let i` or `const line`: where its name is.
+    int? LoopDeclaration(int at) =>
+        TokenAt(at) is { Kind: ConstKeyword } or { Kind: IdentifierToken, Text: "let" }
+            ? TokenAt(at + 1).Kind == IdentifierToken
+                ? at + 1
+                : null
+            : TypeBeforeName(at);
+
     // `int i = 0; i < n; i++`: the `range` that counts the same, or null when the loop counts down, by an unknown step,
     // or to a bound other than `<`. The parts are quoted only when they read as Race.
     string? Counted(List<(int From, int To)> parts)
@@ -342,8 +363,9 @@ internal sealed partial class Parser
         var at = part.From;
         if (TokenAt(at + 1).Kind == IdentifierToken)
             at++;
+        // Not `x in xs`: the name of a declaration that starts the part, `int i = 0 i < n` whose `;` are gone, if any.
         if (TokenAt(at).Kind != IdentifierToken || TokenAt(at + 1) is not ({ Kind: InKeyword } or { Text: "of" }))
-            return ("...", "...");
+            return (LoopDeclaration(part.From) is { } name ? TokenText(name) : "...", "...");
         return (TokenText(at), QuotedExpression(Source(at + 2, part.To)));
     }
 
