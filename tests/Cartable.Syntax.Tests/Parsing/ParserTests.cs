@@ -1398,6 +1398,17 @@ public sealed class ParserTests
     {
         var diagnostic = Assert.Single(Parse($"private const X is {new string('(', 10_000)}\n").Diagnostics);
         Assert.Equal((19, "unclosed-bracket"), (diagnostic.Span.Start, diagnostic.Slug));
-        Assert.Equal(new string(')', 10_000), diagnostic.Arguments[1].Text);
+        Assert.Equal(new string(')', 8) + "...", diagnostic.Arguments[1].Text);
+    }
+
+    // Each closer and each opening `"""` costs the same however many came before on its line: these took seconds per
+    // thousand when each scanned the brackets left open, or its whole line.
+    [Fact]
+    public void Long_lines_of_closers_and_quotes_are_read_at_once()
+    {
+        var closers = Parse($"private fn f()\n    x is {new string('(', 50_000)}{new string(']', 50_000)}\n");
+        Assert.Equal("unclosed-bracket", closers.Diagnostics[0].Slug);
+        var quotes = Parse($"private const X is {string.Concat(Enumerable.Repeat("\"\"\"a\"\"\"", 20_000))}\n");
+        Assert.NotEmpty(quotes.Diagnostics);
     }
 }

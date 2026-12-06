@@ -87,29 +87,42 @@ internal sealed partial class Lexer
         );
     }
 
-    // Words after an opening `"""`. A line that holds nothing but a whole `"""..."""` is the docstring of Python.
+    // Words after an opening `"""` on its line. A `"""..."""` that stands alone on its line is the docstring of Python.
+    // The check looks back over the spaces before the quotes and ahead within a short window, so that a line of many
+    // quotes costs no more than another.
     void ReportTextOpening(int quotes)
     {
-        var lineStart = text.LastIndexOf('\n', Math.Max(0, quotes - 1)) + 1;
-        var lineEnd = text.IndexOf('\n', quotes) is var at and >= 0 ? at : text.Length;
-        var line = text[lineStart..lineEnd].Trim();
-        if (
-            line.Length >= 6
-            && line.StartsWith("\"\"\"", StringComparison.Ordinal)
-            && line.EndsWith("\"\"\"", StringComparison.Ordinal)
-        )
+        const int window = 200;
+        var before = quotes - 1;
+        while (before >= 0 && text[before] is ' ' or '\t')
+            before--;
+        var from = quotes + 3;
+        var span = Math.Min(window, text.Length - from);
+        var close = before < 0 || text[before] == '\n' ? text.IndexOf("\"\"\"", from, span, StringComparison.Ordinal) : -1;
+        if (close >= 0 && text.AsSpan(from, close - from).IndexOfAny('\n', '\r') < 0 && EndsLine(close + 3, from + span))
         {
-            var words = line[3..^3].Trim();
+            var words = text.AsSpan(from, close - from).Trim();
             Report(
                 DiagnosticCatalog.InvalidText,
                 quotes,
                 3,
                 MessageId.DocString,
-                ("text", words.Length is > 0 and <= 40 && words.IndexOfAny(['{', '}']) < 0 ? words : "...")
+                ("text", words.Length is > 0 and <= 40 && words.IndexOfAny('{', '}') < 0 ? words.ToString() : "...")
             );
         }
         else
             Report(DiagnosticCatalog.InvalidText, quotes, 3, MessageId.MultilineTextOpening);
+    }
+
+    // Only spaces stand between a place and the end of its line, which comes before `limit` or ends the text.
+    bool EndsLine(int at, int limit)
+    {
+        for (; at < limit && at < text.Length; at++)
+            if (text[at] is '\n' or '\r')
+                return true;
+            else if (text[at] is not (' ' or '\t'))
+                return false;
+        return at == text.Length;
     }
 
     SyntaxKind LexOpeningQuote()
