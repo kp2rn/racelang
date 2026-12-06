@@ -149,12 +149,12 @@ internal sealed partial class Parser
             Fill(reported, ("head", head), ("value", Quoted(value, errors, until: until)));
     }
 
-    // The name Race gives a type that C# or Java writes another way: `string` is `text`.
+    // The name Race gives a type that C#, Java, Python or TypeScript writes another way: `string` is `text`.
     static string RaceType(string word) =>
         word switch
         {
-            "string" or "String" => "text",
-            "double" or "Double" => "float",
+            "string" or "String" or "str" => "text",
+            "double" or "Double" or "number" => "float",
             "boolean" or "Boolean" => "bool",
             "Integer" => "int",
             "long" or "Long" => "i64",
@@ -176,6 +176,37 @@ internal sealed partial class Parser
 
     // A word of C, C# or Java that stands for a type the compiler infers: Race writes nothing in its place.
     static bool InferredType(string word) => word is "auto" or "var" or "dynamic";
+
+    // A type written before a name, as C, C# and Java do, from `at`: a type word, its `<...>`, its `[]` and a `?`.
+    // Returns where the name stands after it, or null when no name follows such a type.
+    int? TypeBeforeName(int at)
+    {
+        if (!TypeLike(at))
+            return null;
+        var end = at + 1;
+        for (var depth = 0; TokenAt(end).Kind == LessThanToken || depth > 0; end++)
+            if (TokenAt(end).Kind == LessThanToken)
+                depth++;
+            else if (TokenAt(end).Kind == GreaterThanToken)
+                depth--;
+            else if (
+                TokenAt(end).Kind
+                    is not (IdentifierToken or CommaToken or DotToken or OpenBracketToken or CloseBracketToken or QuestionToken)
+                && !TypeLike(end)
+            )
+                return null;
+        while (TokenAt(end).Kind == OpenBracketToken && TokenAt(end + 1).Kind == CloseBracketToken)
+            end += 2;
+        if (TokenAt(end).Kind == QuestionToken)
+            end++;
+        return TokenAt(end).Kind == IdentifierToken ? end : null;
+    }
+
+    // The tokens of a type of another language as Race writes them, each word through RaceType: `string[]` is `text[]`.
+    string ForeignType(int from, int to) =>
+        string.Concat(
+            Enumerable.Range(from, to - from).Select(at => TokenAt(at).Kind == CommaToken ? ", " : RaceType(TokenAt(at).Text))
+        );
 
     // The modifiers of a declaration as they start a help, `public static `, or nothing.
     static string Words(GreenNode? modifiers) => modifiers is null ? "" : Text(modifiers) + " ";

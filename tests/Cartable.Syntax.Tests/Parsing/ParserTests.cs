@@ -1484,6 +1484,22 @@ public sealed class ParserTests
     )]
     [InlineData("fn f(name: text, double price)\n    pass\n", "invalid-function", "write `price: float`")]
     [InlineData("fn f(int x = 1, int y)\n    pass\n", "invalid-function", "write `x: int`")]
+    // A type of another language is written as Race names it, whatever its shape, and a word it infers is dropped.
+    [InlineData("fn f(int[] xs)\n    pass\n", "invalid-function", "write `xs: int[]`")]
+    [InlineData("fn f(List<int> xs, string? s)\n    pass\n", "invalid-function", "write `xs: List<int>, s: text?`")]
+    [InlineData("fn f(final int x, var y, auto z)\n    pass\n", "invalid-function", "write `x: int, y, z`")]
+    [InlineData("fn f()\n    string s\n", "invalid-declaration", "write `s: text is ...`")]
+    [InlineData("fn f()\n    int n;\n", "invalid-declaration", "write `n: int is ...`")]
+    [InlineData("List<int> numbers()\n    return []\n", "invalid-function", "write `fn numbers(): List<int>`")]
+    [InlineData("def greet(name: str) -> str:\n    return name\n", "invalid-function", "write `fn greet(name: text): text`")]
+    [InlineData("def show(n: number) -> None:\n    pass\n", "invalid-function", "write `fn show(n: float)`")]
+    [InlineData(
+        "class Todo\n    constructor(title: string, done: boolean)\n        pass\n",
+        "invalid-member",
+        "write `public init(title: text, done: bool)`"
+    )]
+    // A loop of C whose `;` are gone is still a loop of C.
+    [InlineData("fn main()\n    for (int i = 0 i < 3 i++)\n        print(i)\n", "invalid-loop", "write `for i in ...`")]
     [InlineData("namespace Shop;\n", "invalid-declaration", "write `module Shop` on the first line")]
     [InlineData("class P\n    x: int,\n    y: int\n", "unexpected-token", "Race ends a line without `,`")]
     [InlineData(
