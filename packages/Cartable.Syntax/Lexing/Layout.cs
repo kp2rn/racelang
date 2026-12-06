@@ -27,6 +27,8 @@ internal static class Layout
         var diagnostics = ImmutableArray.CreateBuilder<Diagnostic>();
         var indents = new Stack<int>([0]);
         var brackets = new List<OpenBracket>();
+        // Where the brackets of each kind, `(`, `[` and `{`, are open in `brackets`: the match of a closer at once.
+        Stack<int>[] opened = [new(), new(), new()];
         var blocks = new Stack<LambdaBlock>();
         var lineOpen = false; // tokens were added since the last NEWLINE
         var lineIndentation = 0; // of the first line of the current logical line
@@ -151,12 +153,14 @@ internal static class Layout
 
             // A closer of another kind than the last bracket closes the one it matches: the brackets opened after that
             // one, in the innermost lambda's block or outside any, were never closed.
-            if (IsCloser(token.Kind) && brackets is [.., var last] && Closer(last.Token.Kind) != token.Kind)
-            {
-                var match = brackets.FindLastIndex(open => Closer(open.Token.Kind) == token.Kind);
-                if (match >= 0 && match + 1 >= Outside())
-                    CloseBrackets(match + 1, new TextSpan(start, token.Text.Length));
-            }
+            if (
+                IsCloser(token.Kind)
+                && brackets is [.., var last]
+                && Closer(last.Token.Kind) != token.Kind
+                && opened[KindOf(token.Kind)].TryPeek(out var match)
+                && match + 1 >= Outside()
+            )
+                CloseBrackets(match + 1, new TextSpan(start, token.Text.Length));
 
             if (EndsBlock(token.Kind))
                 EndBlock();
@@ -169,9 +173,9 @@ internal static class Layout
             lineOpen = true;
             previousEnd = start + token.Text.Length;
             if (token.Kind is OpenParenToken or OpenBracketToken or OpenBraceToken)
-                brackets.Add(new OpenBracket(token, start, line, physicalIndentation));
+                Push(new OpenBracket(token, start, line, physicalIndentation));
             else if (IsCloser(token.Kind) && brackets is [.., var open] && Closer(open.Token.Kind) == token.Kind)
-                brackets.RemoveAt(brackets.Count - 1);
+                Pop();
             else if (token is { Kind: StringEndToken, Text: "" })
                 brokenTextLine = line;
             if (brackets is [.., var innermost] && token.TrailingTrivia.Any(SwallowsCloser))
@@ -180,6 +184,18 @@ internal static class Layout
         return (output.ToImmutable(), diagnostics.ToImmutable());
 
         void Add(SyntaxKind kind) => output.Add(new GreenToken(kind, "", [], []));
+
+        void Push(OpenBracket open)
+        {
+            opened[KindOf(open.Token.Kind)].Push(brackets.Count);
+            brackets.Add(open);
+        }
+
+        void Pop()
+        {
+            opened[KindOf(brackets[^1].Token.Kind)].Pop();
+            brackets.RemoveAt(brackets.Count - 1);
+        }
 
         void Report(
             DiagnosticDescriptor code,
@@ -193,7 +209,7 @@ internal static class Layout
         // without a second error.
         void CloseBrokenText()
         {
-            for (; brackets is [.., var last] && last.Line == brokenTextLine; brackets.RemoveAt(brackets.Count - 1))
+            for (; brackets is [.., var last] && last.Line == brokenTextLine; Pop())
                 Add(Closer(last.Token.Kind));
         }
 
@@ -234,9 +250,15 @@ internal static class Layout
         {
             if (brackets.Count <= first)
                 return;
-            var close = string.Concat(
-                brackets.Skip(first).Reverse().Select(open => SyntaxFacts.GetText(Closer(open.Token.Kind)))
-            );
+            // The closers the line needs, innermost first; past a few, the help shows the first ones and `...`.
+            const int shown = 8;
+            var close =
+                string.Concat(
+                    brackets
+                        .Skip(Math.Max(first, brackets.Count - shown))
+                        .Reverse()
+                        .Select(open => SyntaxFacts.GetText(Closer(open.Token.Kind)))
+                ) + (brackets.Count - first > shown ? "..." : "");
             diagnostics.Add(
                 new Diagnostic(
                     DiagnosticCatalog.UnclosedBracket,
@@ -248,10 +270,19 @@ internal static class Layout
                     closedAt
                 )
             );
-            for (; brackets.Count > first; brackets.RemoveAt(brackets.Count - 1))
+            for (; brackets.Count > first; Pop())
                 Add(Closer(brackets[^1].Token.Kind));
         }
     }
+
+    // The place of a kind of bracket in `opened`, for an opener or a closer.
+    static int KindOf(SyntaxKind kind) =>
+        kind switch
+        {
+            OpenParenToken or CloseParenToken => 0,
+            OpenBracketToken or CloseBracketToken => 1,
+            _ => 2,
+        };
 
     static SyntaxKind Closer(SyntaxKind open) =>
         open switch
