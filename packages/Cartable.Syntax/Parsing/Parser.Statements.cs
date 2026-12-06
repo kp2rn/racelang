@@ -97,7 +97,7 @@ internal sealed partial class Parser
             or InterfaceKeyword
             or TypeKeyword:
             case var kind when IsModifier(kind) && (IsModifier(Peek(1)) || StartsDeclaration(Peek(1))):
-                return GreenFactory.DeclarationStatement(ParseMember());
+                return GreenFactory.DeclarationStatement(ParseMember(local: true));
             default:
                 return ParseExpressionStatement();
         }
@@ -135,10 +135,8 @@ internal sealed partial class Parser
         var modifier = CurrentKind is MutKeyword or SharedKeyword or AtomicKeyword && Peek(1) != IsKeyword ? Eat() : null;
         var errors = diagnostics.Count;
         var binding = ParseDeclaredNames();
-        // The habit is the one error, whatever the name: `let base = 3`. A name Race refuses is not quoted.
+        // A name Race refuses is not quoted: `let base = 3`. The habit, first on the line, is the one error shown.
         var badName = diagnostics.Count > errors;
-        if (habit)
-            diagnostics.RemoveRange(errors, diagnostics.Count - errors);
         errors = diagnostics.Count;
         var type = ParseTypeAnnotationIfAny();
         var head =
@@ -159,14 +157,16 @@ internal sealed partial class Parser
         else
             isKeyword = Expect(IsKeyword);
         errors = diagnostics.Count;
-        var (value, newLine) = ParseValue();
+        var (value, newLine) = ParseValue(out var afterValue);
         if (typeFirst)
             Report(
                 DiagnosticCatalog.InvalidDeclaration,
                 habitSpan,
                 MessageId.TypeFirst,
-                ("head", head == "..." || InferredType(habitWord) ? head : $"{head}: {RaceType(habitWord)}"),
-                ("value", Quoted(value, errors))
+                (
+                    "declaration",
+                    $"{(head == "..." || InferredType(habitWord) ? head : $"{head}: {RaceType(habitWord)}")} is {Quoted(value, errors, until: afterValue)}"
+                )
             );
         else if (habit)
             Report(
@@ -175,7 +175,7 @@ internal sealed partial class Parser
                 MessageId.LetOrVar,
                 ("word", habitWord),
                 ("head", head),
-                ("value", Quoted(value, errors)),
+                ("value", Quoted(value, errors, until: afterValue)),
                 MessageArgument.Key("mut", modifier?.Kind == MutKeyword ? "yes" : "no")
             );
         else if (equals is { } span)
@@ -184,7 +184,7 @@ internal sealed partial class Parser
                 span,
                 MessageId.DeclareWithEquals,
                 ("head", head),
-                ("value", Quoted(value, errors))
+                ("value", Quoted(value, errors, until: afterValue))
             );
         return GreenFactory.VariableStatement(modifier, binding, type, isKeyword, value, newLine);
     }
@@ -444,8 +444,22 @@ internal sealed partial class Parser
     }
 
     // Grammar `value`: an expression and its line break, or a `match`, which ends with its arms.
-    (GreenNode Value, GreenToken? NewLine) ParseValue() =>
-        CurrentKind == MatchKeyword ? (ParseMatch(), null) : (ParseExpression(), ExpectNewLine());
+    (GreenNode Value, GreenToken? NewLine) ParseValue() => ParseValue(out _);
+
+    // A value, then the end of its line; a `match` value ends with its arms. `afterValue` counts the errors once the
+    // value is read, before the end of its line is checked: a help quotes a value that reads well, whatever follows.
+    (GreenNode Value, GreenToken? NewLine) ParseValue(out int afterValue)
+    {
+        if (CurrentKind == MatchKeyword)
+        {
+            var match = ParseMatch();
+            afterValue = diagnostics.Count;
+            return (match, null);
+        }
+        var value = ParseExpression();
+        afterValue = diagnostics.Count;
+        return (value, ExpectNewLine());
+    }
 
     GreenNode ParseMatch()
     {

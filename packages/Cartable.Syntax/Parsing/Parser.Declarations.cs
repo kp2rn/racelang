@@ -14,6 +14,13 @@ internal sealed partial class Parser
         {
             if (SkipStrayLayout(ref strayIndents, afterError))
                 continue;
+            // The `}` that closes a `namespace` of C#, reported with it.
+            if (CurrentKind == CloseBraceToken && namespaces > 0 && Peek(1) is NewLineToken or EndOfFileToken)
+            {
+                namespaces--;
+                SkipLine();
+                continue;
+            }
             var (start, errors) = (index, diagnostics.Count);
             declarations.Add(
                 CurrentKind switch
@@ -27,6 +34,7 @@ internal sealed partial class Parser
             if (index == start)
                 Skip();
         }
+        CloseStrayRun();
         return GreenFactory.CompilationUnit(List(declarations), Eat());
     }
 
@@ -136,7 +144,7 @@ internal sealed partial class Parser
 
     // Items and members share one rule: P2 checks which declarations are valid where, but for what the top of a file
     // cannot hold (ReportMemberAtTop). Spec 4.2: a declaration without a visibility is private.
-    GreenNode ParseMember(bool topLevel = false)
+    GreenNode ParseMember(bool topLevel = false, bool local = false)
     {
         var first = index;
         var modifiers = new List<GreenElement>();
@@ -166,10 +174,15 @@ internal sealed partial class Parser
             && IsInit
             && (Peek(1) == NewLineToken || staticHeader)
             && modifiers.Any(modifier => modifier.Kind == StaticKeyword);
-        var init = staticInit || !field && IsInit && Peek(1) == OpenParenToken && (list is not null || HasBlockAfterLine());
+        var init =
+            staticInit
+            || !field
+                && IsInit
+                && Peek(1) == OpenParenToken
+                && (list is not null || HasBlockAfterLine() || BracesFollow(index + 1));
         var declaration = field || extend || init || StartsDeclaration(CurrentKind);
         if (declaration)
-            strayCodeReported = false;
+            CloseStrayRun();
         if (topLevel && !field && declaration)
             ReportMemberAtTop(modifiers, first, init);
 
@@ -187,7 +200,15 @@ internal sealed partial class Parser
                 var isKeyword = ExpectIs(out var reported);
                 var errors = diagnostics.Count;
                 var value = ParseExpression();
-                FillDeclaration(reported, $"{Words(list)}const {name.Text}{(type is null ? "" : Text(type))}", value, errors);
+                // In a function, `const parts = line.split(",")` of JavaScript is a variable: a constant of Race is known
+                // before the program runs, and its name is in capitals.
+                var variable = local && name.Text.Any(char.IsLower);
+                FillDeclaration(
+                    reported,
+                    $"{(variable ? "" : $"{Words(list)}const ")}{name.Text}{(type is null ? "" : Text(type))}",
+                    value,
+                    errors
+                );
                 return GreenFactory.ConstDeclaration(list, keyword, name, type, isKeyword, value, ExpectNewLine());
             }
             case TypeKeyword:
@@ -236,16 +257,23 @@ internal sealed partial class Parser
             }
             case PassKeyword:
                 return GreenFactory.PassMember(list, Eat(), ExpectNewLine());
-            // Spec 2.2: a variant starts with an uppercase letter.
-            case IdentifierToken when char.IsUpper(Current.Text[0]) && !AtOtherConstructor():
+            // Spec 2.2: a variant starts with an uppercase letter, alone on its line or before its fields; at the top of a
+            // file, such a line is code.
+            case IdentifierToken
+                when char.IsUpper(Current.Text[0])
+                    && !topLevel
+                    && !AtOtherConstructor()
+                    && Peek(1) is OpenParenToken or NewLineToken or EndOfFileToken or CommaToken:
                 return GreenFactory.EnumVariant(
                     list,
                     Eat(),
                     CurrentKind == OpenParenToken ? ParseParameterList() : null,
                     ExpectNewLine()
                 );
+            case IdentifierToken when Current.Text == "namespace" && Peek(1) == IdentifierToken:
+                return ParseNamespace(list);
             default:
-                ReportMisplacedLine(hasModifiers: list is not null);
+                ReportMisplacedLine(list, topLevel);
                 var incomplete = GreenFactory.IncompleteMember(list, SkipRestOfLine());
                 SkipBlockOrBraces();
                 return incomplete;
@@ -253,6 +281,49 @@ internal sealed partial class Parser
     }
 
     bool IsInit => Current is { Kind: IdentifierToken, Text: "init" };
+
+    // A `{` right after the bracket that opens at `open` closes: a block in braces on the line.
+    bool BracesFollow(int open) => ClosingBracket(open) is { } close && TokenAt(close + 1).Kind == OpenBraceToken;
+
+    // `namespace Shop` of C#, with its braces or a `;`: reported once. What it holds is read as the declarations of the
+    // file, which the layout leaves unjoined, and the `}` that closes it is skipped (ParseCompilationUnit).
+    GreenNode ParseNamespace(GreenNode? list)
+    {
+        var (span, from) = (CurrentSpan, index + 1);
+        var end = DottedNameEnd(from) ?? from;
+        Report(
+            DiagnosticCatalog.InvalidDeclaration,
+            span,
+            MessageId.Namespace,
+            ("name", end > from ? Source(from, end) : "...")
+        );
+        if (TokenAt(end).Kind == OpenBraceToken)
+            namespaces++;
+        return GreenFactory.IncompleteMember(list, SkipRestOfLine());
+    }
+
+    // Ends a run of statements outside any function: its one error counts them and marks the last.
+    void CloseStrayRun()
+    {
+        if (inStrayRun && strayError >= 0)
+            diagnostics[strayError] = diagnostics[strayError] with
+            {
+                Arguments = [strayWhere, MessageArgument.Number("count", strayCount)],
+                Related = strayCount > 1 ? strayLast : null,
+            };
+        inStrayRun = false;
+    }
+
+    // The value after `=` or `is` on this line, quoted from the source when it reads as Race, a final `;` left out.
+    string ValueOnLine(int from)
+    {
+        var end = from;
+        while (TokenAt(end).Kind is not (NewLineToken or EndOfFileToken or IndentToken or DedentToken))
+            end++;
+        if (end > from && TokenAt(end - 1) is { Kind: BadToken, Text: ";" })
+            end--;
+        return end > from ? QuotedExpression(Source(from, end)) : "...";
+    }
 
     // Spec 4: the top of a file holds constants, type aliases, functions, types and extensions. An `init` belongs in a
     // type, and so do the words that only a member takes; `static`, `abstract`, `sealed` and `partial` also start a
@@ -380,12 +451,32 @@ internal sealed partial class Parser
 
     // A line that is not a declaration, at the top of a file or in a type: explain the habit it most likely comes from.
     // After a modifier, it was meant as a declaration, not as code.
-    void ReportMisplacedLine(bool hasModifiers)
+    void ReportMisplacedLine(GreenNode? list, bool topLevel)
     {
+        var hasModifiers = list is not null;
         var where = MessageArgument.Key("where", inType ? "type" : "file");
         var word = Current is { Kind: IdentifierToken, Text: var text } ? text : "";
+        // The modifiers as a help writes them: `static` belongs to a member only.
+        var words = topLevel ? Words(list).Replace("static ", "", StringComparison.Ordinal) : Words(list);
         if (word is "import" or "from" or "using")
             ReportImport();
+        // `constructor(title)` of JavaScript.
+        else if (word == "constructor" && Peek(1) == OpenParenToken)
+            Report(DiagnosticCatalog.InvalidMember, CurrentSpan, MessageId.WriteInit);
+        // `PASS_MARK = 10` of Python at the top of a file: a constant without `const`.
+        else if (
+            topLevel
+            && word.Length > 0
+            && word.All(letter => char.IsUpper(letter) || char.IsAsciiDigit(letter) || letter == '_')
+            && Peek(1) is EqualsToken or IsKeyword
+        )
+            Report(
+                DiagnosticCatalog.InvalidDeclaration,
+                CurrentSpan,
+                MessageId.FileVariable,
+                ("head", word),
+                ("value", ValueOnLine(index + 2))
+            );
         // `main()` at the end of a JavaScript file, `if __name__ == "__main__":` of Python.
         else if (word == "main" && Peek(1) == OpenParenToken && Peek(2) == CloseParenToken)
             Report(
@@ -416,20 +507,47 @@ internal sealed partial class Parser
         // `var size: int is 3` of Kotlin and Swift, `let` of Swift, in a type.
         else if (inType && word is "var" or "let" or "val" && AtName(1) && Peek(2) == ColonToken)
             Report(DiagnosticCatalog.InvalidDeclaration, CurrentSpan, MessageId.FieldWord, ("word", word));
-        // `void main()`, `int Add(int a, int b)` of C, C# and Java: the result type before the name.
-        else if (
-            (CurrentKind == IdentifierToken || SyntaxFacts.IsPredefinedType(CurrentKind))
-            && Peek(1) == IdentifierToken
-            && Peek(2) == OpenParenToken
-        )
+        // `void main()`, `int Add(int a, int b)` of C, C# and Java: the result type before the name. `Main` at the top
+        // of a file is the entry point, `fn main()`.
+        else if (TypeLike(index) && Peek(1) == IdentifierToken && Peek(2) == OpenParenToken)
+        {
+            var name = TokenAt(index + 1).Text;
+            var entry = topLevel && name == "Main";
+            var parameters = entry || Peek(3) == CloseParenToken ? "()" : "(...)";
+            var result = word == "void" ? "" : ": " + RaceType(Current.Text);
             Report(
                 DiagnosticCatalog.InvalidFunction,
                 CurrentSpan,
                 MessageId.TypedFunction,
-                ("name", TokenAt(index + 1).Text),
-                ("type", RaceType(Current.Text)),
-                MessageArgument.Key("result", Current.Text == "void" ? "none" : "some")
+                ("declaration", $"{words}fn {(entry ? "main" : name)}{parameters}{result}")
             );
+        }
+        // `public string Name;` and `int count = 0` of C# and Java: a field or a variable, the type first.
+        else if (
+            TypeLike(index)
+            && Peek(1) == IdentifierToken
+            && Peek(2) is NewLineToken or EndOfFileToken or EqualsToken or BadToken
+        )
+        {
+            var name = TokenAt(index + 1).Text;
+            var type = InferredType(word) ? "" : ": " + RaceType(Current.Text);
+            var value = Peek(2) == EqualsToken ? ValueOnLine(index + 3) : null;
+            if (topLevel)
+                Report(
+                    DiagnosticCatalog.InvalidDeclaration,
+                    CurrentSpan,
+                    MessageId.FileVariable,
+                    ("head", name + type),
+                    ("value", value ?? "...")
+                );
+            else
+                Report(
+                    DiagnosticCatalog.InvalidDeclaration,
+                    CurrentSpan,
+                    MessageId.TypeFirst,
+                    ("declaration", $"{words}{name}{type}{(value is null ? "" : " is " + value)}")
+                );
+        }
         else if (AtOtherConstructor())
             Report(DiagnosticCatalog.InvalidMember, CurrentSpan, MessageId.WriteInit);
         // `public override speak(): text` of C#, Java and Kotlin: a method without `fn`.
@@ -451,13 +569,22 @@ internal sealed partial class Parser
                         or TryKeyword
                         or YieldKeyword
                         or BaseKeyword
-                || CurrentKind == IdentifierToken && char.IsLower(Current.Text[0])
+                || CurrentKind == IdentifierToken
+                    && (
+                        char.IsLower(word[0])
+                        || Peek(1) is DotToken or OpenParenToken or OpenBracketToken or EqualsToken or PlusEqualsToken
+                    )
             )
         )
         {
-            if (!strayCodeReported)
-                Report(DiagnosticCatalog.CodeOutsideFunction, CurrentSpan, MessageId.CodeOutsideFunction, where);
-            strayCodeReported = true;
+            // One error for the run, at its first line; CloseStrayRun counts the lines and marks the last.
+            if (!inStrayRun)
+            {
+                (inStrayRun, strayCount, strayWhere) = (true, 0, where);
+                strayError = ReportFirst(DiagnosticCatalog.CodeOutsideFunction, CurrentSpan, MessageId.CodeOutsideFunction);
+            }
+            strayCount++;
+            strayLast = CurrentSpan;
         }
         else
             Report(
@@ -636,9 +763,9 @@ internal sealed partial class Parser
         else
             isKeyword = ExpectIs(out reported);
         var errors = diagnostics.Count;
-        var (value, newLine) = ParseValue();
-        FillDeclaration(reported, head, value, errors);
-        FillDeclaration(variable, name.Text + Text(type), value, errors);
+        var (value, newLine) = ParseValue(out var afterValue);
+        FillDeclaration(reported, head, value, errors, afterValue);
+        FillDeclaration(variable, name.Text + Text(type), value, errors, afterValue);
         return FinishField(modifiers, name, type, GreenFactory.DefaultValueClause(isKeyword, value), newLine);
     }
 
@@ -814,6 +941,18 @@ internal sealed partial class Parser
         // A Python habit: `self` first among the parameters of a method, which Race gives without a declaration.
         if (CurrentKind == SelfKeyword)
             Report(DiagnosticCatalog.InvalidFunction, CurrentSpan, MessageId.SelfParameter);
+        // `string name` of C, C# and Java: the type before the name, reported once and skipped.
+        else if (TypeLike(index) && Peek(1) == IdentifierToken && Peek(2) is CommaToken or CloseParenToken or EqualsToken)
+        {
+            Report(
+                DiagnosticCatalog.InvalidFunction,
+                CurrentSpan,
+                MessageId.ParameterTypeFirst,
+                ("name", TokenAt(index + 1).Text),
+                ("type", RaceType(Current.Text))
+            );
+            Skip();
+        }
         var (name, type) = (ExpectName(), ParseTypeAnnotationIfAny());
         return GreenFactory.Parameter(name, type, ParseDefaultValue(name.Text + (type is null ? "" : Text(type))));
     }

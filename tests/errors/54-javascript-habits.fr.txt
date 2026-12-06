@@ -5,12 +5,13 @@ erreur[invalid-loop] : Race écrit une boucle sous la forme `for name in values`
   |     ^^^
   = aide : écrivez `for name in names`
 
-erreur[invalid-text] : Race écrit un texte entre guillemets doubles, pas entre accents graves
+erreur[invalid-text] : Race écrit les textes entre guillemets doubles, pas entre accents graves
  --> 54-javascript-habits.race:7:11  3003
   |
 7 |     print(`hello ${names[0]}`)
   |           ^
-  = note : tout texte est interpolé : `{name}` insère une valeur
+  = aide : écrivez `"hello {names[0]}"`
+  = note : tout texte est interpolé : `{name}` insère une valeur, sans `$`
 
 erreur[invalid-operator] : Race écrit `else`, pas `??`
  --> 54-javascript-habits.race:8:28  3018

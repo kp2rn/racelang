@@ -27,6 +27,7 @@ internal static class Layout
         var diagnostics = ImmutableArray.CreateBuilder<Diagnostic>();
         var indents = new Stack<int>([0]);
         var brackets = new List<OpenBracket>();
+        var lineFirst = 0; // the first token of the current line
         // Where the brackets of each kind, `(`, `[` and `{`, are open in `brackets`: the match of a closer at once.
         Stack<int>[] opened = [new(), new(), new()];
         var blocks = new Stack<LambdaBlock>();
@@ -61,6 +62,7 @@ internal static class Layout
             if (i == 0 || StartsLine(tokens[i - 1], token))
             {
                 line++;
+                lineFirst = i;
                 CloseBrokenText();
 
                 var indentation = Indentation(token);
@@ -172,7 +174,9 @@ internal static class Layout
             output.Add(token);
             lineOpen = true;
             previousEnd = start + token.Text.Length;
-            if (token.Kind is OpenParenToken or OpenBracketToken or OpenBraceToken)
+            // The `{` that ends a `namespace` line of C# opens no bracket: the lines it holds stay lines, which the parser
+            // reads as the declarations of the file.
+            if (token.Kind is OpenParenToken or OpenBracketToken or OpenBraceToken && !OpensNamespace(i))
                 Push(new OpenBracket(token, start, line, physicalIndentation));
             else if (IsCloser(token.Kind) && brackets is [.., var open] && Closer(open.Token.Kind) == token.Kind)
                 Pop();
@@ -184,6 +188,11 @@ internal static class Layout
         return (output.ToImmutable(), diagnostics.ToImmutable());
 
         void Add(SyntaxKind kind) => output.Add(new GreenToken(kind, "", [], []));
+
+        bool OpensNamespace(int i) =>
+            tokens[i].Kind == OpenBraceToken
+            && tokens[lineFirst] is { Kind: IdentifierToken, Text: "namespace" }
+            && (tokens[i + 1].Kind == EndOfFileToken || StartsLine(tokens[i], tokens[i + 1]));
 
         void Push(OpenBracket open)
         {

@@ -39,7 +39,8 @@ public sealed class SyntaxTree
     {
         var (lexed, lexerDiagnostics) = Lexer.Lex(text);
         var (tokens, layoutDiagnostics) = Layout.Apply(lexed);
-        var (root, parserDiagnostics) = Parser.Parse(tokens);
+        int[] earlierErrors = [.. lexerDiagnostics.Concat(layoutDiagnostics).Select(d => d.Span.Start).Order()];
+        var (root, parserDiagnostics) = Parser.Parse(tokens, earlierErrors);
         // One error per line, the first one: what a later phase or a later column of the line finds follows from it,
         // such as an expression missing where a bad character stands, or a `;` after `int x = 5`. The line of a second
         // place is taken too: a bracket closed there explains what the parser finds on it. A second mistake of a line

@@ -10,7 +10,7 @@ error[invalid-function]: Race declares a function with `fn`
   |
 9 | void reset()
   | ^^^^
-  = help: write `fn reset(...)`
+  = help: write `fn reset()`
   = note: its parameters are written `name: Type`, and its result type after `:`
 
 error[invalid-declaration]: Race writes the type after the name

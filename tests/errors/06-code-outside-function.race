@@ -1,5 +1,5 @@
 // expect: code-outside-function
-// A script habit: statements at the top of the file. The first one is reported for the whole run of lines.
+// A script habit: statements at the top of the file. One error, on the first, counts the run and marks its last line.
 print("Starting")
 limit is 10
 print(limit)

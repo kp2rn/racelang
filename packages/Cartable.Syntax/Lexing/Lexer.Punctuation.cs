@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using static Cartable.Syntax.SyntaxKind;
 
 namespace Cartable.Syntax;
@@ -6,6 +7,23 @@ namespace Cartable.Syntax;
 // Operators and punctuation (spec 2.6), and the characters that start no token.
 internal sealed partial class Lexer
 {
+    // The text between backticks as Race writes it, between double quotes and with `{x}` for `${x}`: when it ends on
+    // its line within a short window and its holes hold names only, so that the help is Race that means the same.
+    string? Backticked(int open)
+    {
+        var close = text.IndexOf('`', open + 1, Math.Min(80, text.Length - open - 1));
+        if (close < 0)
+            return null;
+        var content = text.AsSpan(open + 1, close - open - 1);
+        return content.IndexOfAny('\n', '\r') < 0 && SimpleTemplate().IsMatch(content)
+            ? "\"" + content.ToString().Replace("${", "{", StringComparison.Ordinal) + "\""
+            : null;
+    }
+
+    // Letters, spaces and signs of a template, and holes that hold a name, `${count}`, `${todo.title}`, `${xs[0]}`.
+    [GeneratedRegex(@"^(?:[^`{}$""\\]|\$\{[A-Za-z_][A-Za-z0-9_.]*(?:\[[A-Za-z0-9_.]+\])*\})*$")]
+    private static partial Regex SimpleTemplate();
+
     SyntaxKind LexPunctuation()
     {
         var (kind, length) = (Peek(), Peek(1), Peek(2)) switch
@@ -76,7 +94,17 @@ internal sealed partial class Lexer
         else if (kind == BadToken && text[position] == '$' && Peek(1) == '"')
             Report(DiagnosticCatalog.InvalidText, position, 1, MessageId.TextPrefix, ("prefix", "$"));
         else if (kind == BadToken && text[position] == '`')
-            Report(DiagnosticCatalog.InvalidText, position, 1, MessageId.BacktickText);
+        {
+            var written = Backticked(position);
+            Report(
+                DiagnosticCatalog.InvalidText,
+                position,
+                1,
+                MessageId.BacktickText,
+                MessageArgument.Key("shown", written is null ? "no" : "yes"),
+                ("text", written ?? "")
+            );
+        }
         // A carriage return alone is already reported, as everywhere else (CheckCarriageReturns).
         else if (kind == BadToken && text[position] != '\r')
         {

@@ -10,7 +10,7 @@ erreur[invalid-function] : Race déclare une fonction avec `fn`
   |
 9 | void reset()
   | ^^^^
-  = aide : écrivez `fn reset(...)`
+  = aide : écrivez `fn reset()`
   = note : ses paramètres s'écrivent `name: Type`, et le type de son résultat après `:`
 
 erreur[invalid-declaration] : Race écrit le type après le nom
