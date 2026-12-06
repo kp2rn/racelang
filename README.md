@@ -21,9 +21,10 @@ Type checking, ownership analysis, Rust generation, `cartable run`, Python inter
 and there is no release. The [golden examples](examples/) show Race programs beside the Rust the compiler should
 generate for them; that Rust is written by hand.
 
-The [specification](docs/spec/race-v0.md) is frozen until five outside users have given feedback, apart from two
-removals that the roadmap plans first. The first version will implement a core of the language; the features that the
-specification lists as deferred wait for that feedback.
+The [specification](docs/spec/race-v0.md) is frozen until five outside users have given feedback, apart from its
+section 17, the Rust it asks for, which is corrected before an emitter is written: the
+[measures](#what-has-been-measured) found it too slow on two programs. The first version will implement a core of the
+language; the features that the specification lists as deferred wait for that feedback.
 
 ## The bet
 
@@ -44,15 +45,34 @@ documents. He decides the design and what is merged, and answers for it.
 
 ## What has been measured
 
-Nothing about Race itself, since no Race program runs. A first check of the pandas demo
-([example 28](examples/28-pandas-best-trade/)), made on one laptop with scripts outside this repository, found that:
+No Race program runs yet: the Race spec column is the Rust that the specification asks the compiler to emit for each
+Race program, written by hand from its rules. [benchmarks/programs](benchmarks/programs/) holds the pandas demo and four
+programs of [pyperformance](https://github.com/python/pyperformance) that the project did not write, each as the
+original Python, the best version that stays in Python, Rust written by hand, a port to Race and its Rust.
+`just bench` builds them in the dev container, checks that every version prints the same result, and measures the
+work, the whole program, the build and the memory.
 
-- the hand-written Rust loop ran about 200 times faster than the same loop in CPython;
-- the whole program would gain less than 2 times, because starting Python and importing pandas take most of its time;
-- Numba matched the Rust loop with one added line, and one line of NumPy beat both.
+The best of ten runs of the work, as times of the Rust written by hand (lower is better); the last column is the same
+Rust without the overflow checks that rule 28 of the specification adds:
 
-That demo does not make the case for Race. The next step measures five programs with scripts kept in this repository,
-and publishes the table here, losing rows included.
+| Workload          | CPython 3.15t | Best Python     | Race spec | Race spec without rule 28 |
+|-------------------|---------------|-----------------|-----------|---------------------------|
+| pandas-best-trade | 224x          | Numba, 1.3x     | 1x        | 1x                        |
+| richards          | 84x           | PyPy 3.12, 2.4x | 0.86x     | 0.87x                     |
+| raytrace          | 278x          | PyPy 3.12, 9.7x | 4.3x      | 4.3x                      |
+| go                | 18x           | PyPy 3.12, 6.2x | 1x        | 1x                        |
+| nbody             | 124x          | Numba, 1.7x     | 4.3x      | 4.3x                      |
+
+- Something that stays in Python comes within three times of Rust on three programs: Numba on the two numeric loops,
+  PyPy on richards. On raytrace and go, PyPy stays 6 to 10 times slower.
+- The Rust of the specification loses on two programs, and two rules cause it: `**` becomes `powf` (nbody), and an
+  interface becomes `Box<dyn>` (raytrace). Without them, both come to 1.5 times the Rust written by hand.
+- The pandas demo runs its loop as fast as Rust, but its whole program takes 403 ms, against 4.96 ms for the Rust
+  written by hand: starting Python and importing pandas take it.
+
+Measured in the dev container, on a laptop (AMD Ryzen 5 5500H, 8 logical cores, 6.7 GiB of memory for the container)
+on which another engineer was building at the same time: the table is the first of three runs, and the two others gave
+the same counts. `just bench` prints the machine, every version, the medians and the cost of each rule.
 
 ## Try it
 
