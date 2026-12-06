@@ -10,6 +10,12 @@ it would fit.
 | Lexing and parsing are bound by their allocations (the lexer copies the text of each number, for one): allocate less if they must be faster | any time |
 | A glob of `.editorconfig` that is more than a name or an end of name becomes a regular expression at run time, which brings the regex engines of .NET into `cartable`: about 0.6 MB of its 5.7 MB. A matcher of globs of its own would not | any time |
 | A glob of `.editorconfig` matches the path as typed, in its case, as in the C core of EditorConfig: on Windows and macOS, `cartable fmt --check SRC` reads the folder `src` but not a section `[src/a.race]` for its files. Match folders in the case of the system | any time |
+| The search of `cartable fmt` skips in silence a folder that the user may not open (`IgnoreInaccessible`), where naming a file inside it gives an error: say which folders it could not read | any time |
+| A link named `.editorconfig` that points to itself gives `file-access`, where a link that leads nowhere is no file: decide whether it is none too | any time |
+| On Unix, a FIFO named `.editorconfig` or `*.race` makes `cartable fmt` wait for ever on its read: read only regular files | any time |
+| The test of names of `.editorconfig` in another case assumes that every macOS volume ignores case, as APFS does by default: ask the volume | any time |
+| Two odd cases of lists side by side: example 11 at a width of 80 breaks the pattern where `Cancelled(` would read better, and at 50, `x is [first, second, third] + [fourth, fifth, sixth] + [seventh, eighth, ninth]` breaks the middle list | any time |
+| The values of a diagnostic are texts, so its words cannot agree with a number: a limit of 1 reads "au-delà des 1 que permet `cartable_max_nesting`" in French, and a width of 1000 shows no separator of thousands. Give a message its numbers as numbers | any time |
 | `cartable` prints a path as it is, control characters such as ESC included: show them as a diagnostic shows its source line | any time |
 | The excerpt of a long line in a diagnostic is measured in UTF-16 code units, not in columns on screen, and may start or end inside a grapheme (a letter and its accent, an emoji sequence) | any time |
 | `nesting-too-deep` names the depth limit even when a small stack ended the nesting sooner, as on a thread smaller than the main one | any time |
