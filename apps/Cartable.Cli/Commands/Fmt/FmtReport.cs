@@ -4,7 +4,6 @@ using Cartable.Cli.Localization;
 using Cartable.Cli.Output;
 using Cartable.Cli.Settings;
 using Cartable.Syntax;
-using Spectre.Console;
 
 namespace Cartable.Cli.Commands.Fmt;
 
@@ -47,10 +46,9 @@ internal static class FmtReport
                         ("path", file.Path, Theme.Path)
                     );
                 break;
-            // shortcut: shown without a name and a code until the catalog of diagnostics has entries for them.
             case FileOutcome.BadSettings:
                 foreach (var problem in file.Settings ?? [])
-                    terminal.Error.WriteParts([.. Settings(problem)]);
+                    WriteProblem(terminal, problem);
                 break;
             case FileOutcome.Failed or FileOutcome.InternalError when file.Failure is (var code, var reason):
                 terminal.Error.WriteError(
@@ -71,6 +69,27 @@ internal static class FmtReport
                 }
                 break;
         }
+    }
+
+    // A problem of an .editorconfig at its line, as an error in a source; one that could not be read, on one line.
+    static void WriteProblem(Terminal terminal, SettingsProblem problem)
+    {
+        var path = SourceFiles.Display(problem.Path);
+        if (problem.Diagnostic is { } diagnostic)
+            DiagnosticView.Write(
+                terminal.Error,
+                DiagnosticFormatter.Layout(diagnostic, problem.Text, path, CultureInfo.CurrentUICulture)
+            );
+        else if (problem.Failure is (var code, var reason))
+            terminal.Error.WriteError(
+                code,
+                Theme.Template(
+                    UiText.SettingsCannotRead,
+                    Theme.Strong,
+                    ("path", path, Theme.Path),
+                    ("reason", Ui.Text(reason), Theme.Strong)
+                )
+            );
     }
 
     // `✓ Formatted 2 files, 31 already formatted (0.18s)`, or `✗ 1 file with errors left unchanged, ...`.
@@ -123,7 +142,9 @@ internal static class FmtReport
         // Once a run, the way to the explanation of the first error that teaches a rule: `unexpected-token` names none.
         if (
             files
-                .SelectMany(file => file.Diagnostics)
+                .SelectMany(file =>
+                    file.Diagnostics.Concat((file.Settings ?? []).Select(problem => problem.Diagnostic).OfType<Diagnostic>())
+                )
                 .FirstOrDefault(diagnostic => diagnostic.Descriptor != DiagnosticCatalog.UnexpectedToken) is
             { } first
         )
@@ -132,47 +153,6 @@ internal static class FmtReport
                 Theme.Muted,
                 ("command", $"cartable explain {first.Slug}", Theme.Command)
             );
-    }
-
-    // `.editorconfig:3: ...`, with the number of the line as a text: a number would get the separators of thousands of
-    // the language.
-    static List<(string Text, Style Style)> Settings(SettingsProblem problem)
-    {
-        var path = SourceFiles.Display(problem.Path);
-        var line = problem.Line.ToString(CultureInfo.InvariantCulture);
-        return problem.Kind switch
-        {
-            SettingsProblemKind.Unreadable => Theme.Template(
-                UiText.SettingsCannotRead,
-                Theme.Strong,
-                ("path", path, Theme.Path),
-                ("reason", Ui.Text(problem.Reason ?? UiText.FmtIoError), Theme.Strong)
-            ),
-            SettingsProblemKind.InvalidLine => Theme.Template(
-                UiText.SettingsInvalidLine,
-                Theme.Strong,
-                ("path", path, Theme.Path),
-                ("line", line, Theme.Path)
-            ),
-            SettingsProblemKind.TooLarge or SettingsProblemKind.UnknownKey => Theme.Template(
-                problem.Kind == SettingsProblemKind.TooLarge ? UiText.SettingsTooLarge : UiText.SettingsUnknownKey,
-                Theme.Strong,
-                ("path", path, Theme.Path),
-                ("line", line, Theme.Path),
-                ("name", problem.Key, Theme.Command),
-                ("value", problem.Value, Theme.Command)
-            ),
-            _ => Theme.Template(
-                UiText.SettingsValue,
-                Theme.Strong,
-                ("path", path, Theme.Path),
-                ("line", line, Theme.Path),
-                // The key chooses the branch of the template that explains it, and shows as a name.
-                ("key", new MessageKey(problem.Key), Theme.Command),
-                ("name", problem.Key, Theme.Command),
-                ("value", problem.Value, Theme.Command)
-            ),
-        };
     }
 
     // `  formatted      path`: the labels of the language padded to the widest on screen, so that the paths line up.

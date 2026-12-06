@@ -2,16 +2,89 @@ $ cartable fmt <folder>
 exit 1
 --- stdout
 erreur : 2 fichiers laissés tels quels par leur .editorconfig (<time>)
+Lancez cartable explain invalid-editorconfig pour savoir pourquoi.
 --- stderr
-<folder>/broken/.editorconfig:1 : cette ligne n'est ni une `[section]`, ni une paire `key = value`, ni un commentaire, on ne sait donc pas ce qu'elle règle.
-<folder>/.editorconfig:2 : `indent_style = tab` ne peut s'appliquer : Race indente avec des espaces, jamais avec des tabulations. Écrivez `indent_style = space` dans une section `[*.race]` à la fin du fichier.
-<folder>/.editorconfig:3 : `indent_size = 40` ne peut s'appliquer : un niveau d'indentation prend de 1 à 16 espaces. Écrivez `indent_size = 4`, ou les espaces que vous voulez, dans une section `[*.race]` à la fin du fichier.
-<folder>/.editorconfig:4 : `max_line_length = wide` ne peut s'appliquer : écrivez un nombre de colonnes, comme `max_line_length = 128`, ou `off`.
-<folder>/.editorconfig:5 : `end_of_line = crlf` ne peut s'appliquer : les lignes d'un fichier Race finissent par LF. Écrivez `end_of_line = lf` dans une section `[*.race]` à la fin du fichier.
-<folder>/.editorconfig:6 : `charset = latin1` ne peut s'appliquer : un fichier Race est du texte UTF-8. Écrivez `charset = utf-8` dans une section `[*.race]` à la fin du fichier.
-<folder>/.editorconfig:7 : `insert_final_newline = false` ne peut s'appliquer : un fichier Race finit par un saut de ligne. Écrivez `insert_final_newline = true` dans une section `[*.race]` à la fin du fichier.
-<folder>/.editorconfig:8 : `trim_trailing_whitespace = false` ne peut s'appliquer : un fichier Race n'a pas d'espace en fin de ligne. Écrivez `trim_trailing_whitespace = true` dans une section `[*.race]` à la fin du fichier.
-<folder>/.editorconfig:9 : `cartable_max_parameters = many` ne peut s'appliquer : écrivez un nombre entier, 1 ou plus, ou `off`.
-<folder>/.editorconfig:10 : `cartable_max_nesting = 99999999999` est un nombre trop grand : écrivez `off` pour n'avoir aucune limite.
-<folder>/.editorconfig:11 : Cartable n'a pas de clé `cartable_max_depth` ; il lit `cartable_max_parameters` et `cartable_max_nesting`.
+erreur[invalid-editorconfig] : cette ligne n'est ni une `[section]`, ni une paire `key = value`, ni un commentaire
+ --> <folder>/broken/.editorconfig:1:1  2003
+  |
+1 | [*.race
+  | ^^^^^^^
+  = aide : fermez une section par `]`, donnez sa valeur à une clé avec `=`, ou commencez un commentaire par `#`
+
+erreur[invalid-editorconfig] : un fichier Race prend `indent_style = space`, pas `tab`
+ --> <folder>/.editorconfig:2:16  2003
+  |
+2 | indent_style = tab
+  |                ^^^
+  = aide : écrivez `indent_style = space` dans une section `[*.race]` à la fin du fichier
+  = note : un éditeur qui suit `indent_style = tab` déferait ce qu'écrit `cartable fmt`
+
+erreur[invalid-editorconfig] : un niveau d'indentation prend de 1 à 16 espaces, pas `40`
+ --> <folder>/.editorconfig:3:15  2003
+  |
+3 | indent_size = 40
+  |               ^^
+  = aide : écrivez `indent_size = 4`, ou un autre nombre de 1 à 16
+
+erreur[invalid-editorconfig] : `max_line_length = wide` n'est pas une limite
+ --> <folder>/.editorconfig:4:19  2003
+  |
+4 | max_line_length = wide
+  |                   ^^^^
+  = aide : écrivez un nombre entier à partir de 1, ou `off` pour n'avoir aucune limite
+
+erreur[invalid-editorconfig] : un fichier Race prend `end_of_line = lf`, pas `crlf`
+ --> <folder>/.editorconfig:5:15  2003
+  |
+5 | end_of_line = crlf
+  |               ^^^^
+  = aide : écrivez `end_of_line = lf` dans une section `[*.race]` à la fin du fichier
+  = note : un éditeur qui suit `end_of_line = crlf` déferait ce qu'écrit `cartable fmt`
+
+erreur[invalid-editorconfig] : un fichier Race prend `charset = utf-8`, pas `latin1`
+ --> <folder>/.editorconfig:6:11  2003
+  |
+6 | charset = latin1
+  |           ^^^^^^
+  = aide : écrivez `charset = utf-8` dans une section `[*.race]` à la fin du fichier
+  = note : un éditeur qui suit `charset = latin1` déferait ce qu'écrit `cartable fmt`
+
+erreur[invalid-editorconfig] : un fichier Race prend `insert_final_newline = true`, pas `false`
+ --> <folder>/.editorconfig:7:24  2003
+  |
+7 | insert_final_newline = false
+  |                        ^^^^^
+  = aide : écrivez `insert_final_newline = true` dans une section `[*.race]` à la fin du fichier
+  = note : un éditeur qui suit `insert_final_newline = false` déferait ce qu'écrit `cartable fmt`
+
+erreur[invalid-editorconfig] : un fichier Race prend `trim_trailing_whitespace = true`, pas `false`
+ --> <folder>/.editorconfig:8:28  2003
+  |
+8 | trim_trailing_whitespace = false
+  |                            ^^^^^
+  = aide : écrivez `trim_trailing_whitespace = true` dans une section `[*.race]` à la fin du fichier
+  = note : un éditeur qui suit `trim_trailing_whitespace = false` déferait ce qu'écrit `cartable fmt`
+
+erreur[invalid-editorconfig] : `cartable_max_parameters = many` n'est pas une limite
+ --> <folder>/.editorconfig:9:27  2003
+  |
+9 | cartable_max_parameters = many
+  |                           ^^^^
+  = aide : écrivez un nombre entier à partir de 1, ou `off` pour n'avoir aucune limite
+
+erreur[invalid-editorconfig] : `cartable_max_nesting = 99999999999` est un nombre trop grand
+  --> <folder>/.editorconfig:10:24  2003
+   |
+10 | cartable_max_nesting = 99999999999
+   |                        ^^^^^^^^^^^
+   = aide : écrivez `cartable_max_nesting = off` pour n'avoir aucune limite
+
+erreur[invalid-editorconfig] : Cartable n'a pas de clé `cartable_max_depth`
+  --> <folder>/.editorconfig:11:1  2003
+   |
+11 | cartable_max_depth = 3
+   | ^^^^^^^^^^^^^^^^^^
+   = aide : écrivez `cartable_max_parameters` ou `cartable_max_nesting`
+   = note : une clé mal écrite ne réglerait rien : toute clé qui commence par `cartable_` est donc vérifiée
+
 

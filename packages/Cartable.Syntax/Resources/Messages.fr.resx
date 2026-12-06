@@ -1082,6 +1082,62 @@
     <value>{where, select, interface {ajoutez un bloc `get`} other {ajoutez un bloc `get`, ou écrivez `private set` pour un champ}}</value>
     <comment>invalid-member, what to write</comment>
   </data>
+  <data name="EditorConfigLine" xml:space="preserve">
+    <value>cette ligne n'est ni une `[section]`, ni une paire `key = value`, ni un commentaire</value>
+    <comment>invalid-editorconfig, what is wrong: no hole; [section] and key = value are code</comment>
+  </data>
+  <data name="EditorConfigLine_help" xml:space="preserve">
+    <value>fermez une section par `]`, donnez sa valeur à une clé avec `=`, ou commencez un commentaire par `#`</value>
+    <comment>invalid-editorconfig, what to write</comment>
+  </data>
+  <data name="EditorConfigFixed" xml:space="preserve">
+    <value>un fichier Race prend `{key} = {expected}`, pas `{value}`</value>
+    <comment>invalid-editorconfig, what is wrong: key, a key of EditorConfig such as end_of_line; expected, the one value a Race file takes, such as lf; value, the value as written</comment>
+  </data>
+  <data name="EditorConfigFixed_help" xml:space="preserve">
+    <value>écrivez `{key} = {expected}` dans une section `[*.race]` à la fin du fichier</value>
+    <comment>invalid-editorconfig, what to write</comment>
+  </data>
+  <data name="EditorConfigFixed_note" xml:space="preserve">
+    <value>un éditeur qui suit `{key} = {value}` déferait ce qu'écrit `cartable fmt`</value>
+    <comment>invalid-editorconfig, why</comment>
+  </data>
+  <data name="EditorConfigIndentSize" xml:space="preserve">
+    <value>un niveau d'indentation prend de 1 à {most} espaces, pas `{value}`</value>
+    <comment>invalid-editorconfig, what is wrong: most, the most spaces of a level; value, the value of indent_size as written</comment>
+  </data>
+  <data name="EditorConfigIndentSize_help" xml:space="preserve">
+    <value>écrivez `indent_size = 4`, ou un autre nombre de 1 à {most}</value>
+    <comment>invalid-editorconfig, what to write</comment>
+  </data>
+  <data name="EditorConfigLimit" xml:space="preserve">
+    <value>`{key} = {value}` n'est pas une limite</value>
+    <comment>invalid-editorconfig, what is wrong: key, max_line_length or a key of Cartable such as cartable_max_parameters; value, the value as written</comment>
+  </data>
+  <data name="EditorConfigLimit_help" xml:space="preserve">
+    <value>écrivez un nombre entier à partir de 1, ou `off` pour n'avoir aucune limite</value>
+    <comment>invalid-editorconfig, what to write</comment>
+  </data>
+  <data name="EditorConfigTooLarge" xml:space="preserve">
+    <value>`{key} = {value}` est un nombre trop grand</value>
+    <comment>invalid-editorconfig, what is wrong: key, a key of a limit; value, its digits as written</comment>
+  </data>
+  <data name="EditorConfigTooLarge_help" xml:space="preserve">
+    <value>écrivez `{key} = off` pour n'avoir aucune limite</value>
+    <comment>invalid-editorconfig, what to write</comment>
+  </data>
+  <data name="EditorConfigUnknownKey" xml:space="preserve">
+    <value>Cartable n'a pas de clé `{key}`</value>
+    <comment>invalid-editorconfig, what is wrong: key, a key with the prefix cartable_, lowercased</comment>
+  </data>
+  <data name="EditorConfigUnknownKey_help" xml:space="preserve">
+    <value>écrivez `cartable_max_parameters` ou `cartable_max_nesting`</value>
+    <comment>invalid-editorconfig, what to write</comment>
+  </data>
+  <data name="EditorConfigUnknownKey_note" xml:space="preserve">
+    <value>une clé mal écrite ne réglerait rien : toute clé qui commence par `cartable_` est donc vérifiée</value>
+    <comment>invalid-editorconfig, why</comment>
+  </data>
   <data name="PhraseEndOfLine" xml:space="preserve">
     <value>la fin de la ligne</value>
     <comment>phrase</comment>

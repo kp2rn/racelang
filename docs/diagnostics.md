@@ -10,7 +10,7 @@ category without entries keeps its digit for the work that will fill it.
 | Category | Name | Entries |
 |---|---|---|
 | `1` | The command line | 2 |
-| `2` | Files and projects | 2 |
+| `2` | Files and projects | 3 |
 | `3` | Syntax | 25 |
 | `4` | RaceDoc | 0 |
 | `5` | Names, scopes, modules and visibility | 0 |
@@ -80,6 +80,19 @@ Code: `2002`. Severity: error.
 
 Every Race source is UTF-8 text. This file has bytes that are not UTF-8, so cartable leaves it alone rather than replace
 them. Save the file as UTF-8 in your editor.
+
+### `invalid-editorconfig`
+
+Code: `2003`. Severity: error.
+
+`cartable fmt` reads the `.editorconfig` files of each `.race` file, as editors do, and a Race file has one form:
+indented with spaces, its lines ended by `lf`, `utf-8` text, with a line break at its end and no spaces at the end of a
+line. So `indent_style`, `end_of_line`, `charset`, `insert_final_newline` and `trim_trailing_whitespace` may only be
+`space`, `lf`, `utf-8`, `true` and `true`: another value would have the editor and `cartable fmt` undo each other.
+`indent_size` takes 1 to 16 spaces; `max_line_length`, `cartable_max_parameters` and `cartable_max_nesting` take a whole
+number from 1 or `off`, and no other key starts with `cartable_`. Every line is a `[section]`, a `key = value` pair or a
+comment. While an `.editorconfig` breaks these rules, the `.race` files it governs are left unchanged. A project whose
+other files differ gives Race a `[*.race]` section at the end of the file.
 
 ## 3 Syntax
 
@@ -210,8 +223,8 @@ Code: `3007`. Severity: error.
 
 Race reads blocks from indentation, in spaces only. A line that ends a block goes back to the indentation of a block
 around it, never between two levels, and a line that starts with `.`, `|>`, `||>` or `|*>` continues the line above,
-indented deeper than it. As soon as the file can be read, `cartable fmt` corrects the indentation, to 4 spaces per
-level.
+indented deeper than it. As soon as the file can be read, `cartable fmt` corrects the indentation, to 4 spaces per level
+or the `indent_size` of its `.editorconfig`.
 
 Wrong:
 

@@ -36,14 +36,14 @@ internal sealed class EditorConfig
         if (problems.Count > 0)
             return (FormatOptions.Default, problems);
         // Each key takes its last value: the files from the farthest, the sections of each in order.
-        var values = new Dictionary<string, (string Value, string File, int Line)>();
+        var values = new Dictionary<string, (string Value, EditorConfigFile File, TextSpan KeySpan, TextSpan ValueSpan)>();
         for (var i = chain.Count - 1; i >= 0; i--)
         {
             var relative = Path.GetRelativePath(chain[i].Directory, full).Replace(Path.DirectorySeparatorChar, '/');
             foreach (var (glob, pairs) in chain[i].Sections)
                 if (glob.IsMatch(relative))
-                    foreach (var (key, value, line) in pairs)
-                        values[key] = (value, chain[i].Path, line);
+                    foreach (var (key, value, keySpan, valueSpan) in pairs)
+                        values[key] = (value, chain[i], keySpan, valueSpan);
         }
         return Resolve(values);
     }
@@ -70,11 +70,11 @@ internal sealed class EditorConfig
         }
         catch (DecoderFallbackException)
         {
-            return EditorConfigFile.Unreadable(path, UiText.SettingsNotUtf8);
+            return EditorConfigFile.Unreadable(path, DiagnosticCatalog.FileNotUtf8, UiText.SettingsNotUtf8);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            return EditorConfigFile.Unreadable(path, TextFiles.Reason(exception));
+            return EditorConfigFile.Unreadable(path, DiagnosticCatalog.FileAccess, TextFiles.Reason(exception));
         }
     }
 
@@ -101,50 +101,63 @@ internal sealed class EditorConfig
     // not know is a problem whatever its value: a typo must not set nothing in silence. Every other key is for other
     // tools.
     static (FormatOptions Options, List<SettingsProblem> Problems) Resolve(
-        Dictionary<string, (string Value, string File, int Line)> values
+        Dictionary<string, (string Value, EditorConfigFile File, TextSpan KeySpan, TextSpan ValueSpan)> values
     )
     {
         var options = FormatOptions.Default;
         var problems = new List<SettingsProblem>();
-        foreach (var (key, (written, file, line)) in values)
+        foreach (var (key, (written, file, keySpan, valueSpan)) in values)
         {
-            var value = written.ToLowerInvariant();
-            var problem =
-                key.StartsWith("cartable_", StringComparison.Ordinal) && key is not (MaxParameters or MaxNesting)
-                    ? SettingsProblemKind.UnknownKey
-                : value == "unset" ? null
-                : Apply(ref options, key, value);
-            if (problem is { } kind)
-                problems.Add(new(file, line, kind, key, written));
+            if (key.StartsWith("cartable_", StringComparison.Ordinal) && key is not (MaxParameters or MaxNesting))
+                problems.Add(file.Problem(MessageId.EditorConfigUnknownKey, keySpan, ("key", key)));
+            else if (
+                !written.Equals("unset", StringComparison.OrdinalIgnoreCase)
+                && Apply(ref options, key, written) is var (message, arguments)
+            )
+                problems.Add(file.Problem(message, valueSpan, arguments));
         }
         return (
             options,
-            [.. problems.OrderBy(problem => problem.Path, StringComparer.Ordinal).ThenBy(problem => problem.Line)]
+            [
+                .. problems
+                    .OrderBy(problem => problem.Path, StringComparer.Ordinal)
+                    .ThenBy(problem => problem.Diagnostic!.Span.Start),
+            ]
         );
     }
 
     const string MaxParameters = "cartable_max_parameters";
     const string MaxNesting = "cartable_max_nesting";
 
-    // What is wrong with the value of a key, if anything: a key of Fixed must have the value of a Race file, and a size
-    // or a limit is taken, a limit being a number or `off`. A number of digits too large for a limit is told so.
-    static SettingsProblemKind? Apply(ref FormatOptions options, string key, string value)
+    // What is wrong with the value of a key, if anything, with the arguments of its message: a key of Fixed must have
+    // the value of a Race file, and a size or a limit is taken, a limit being a number or `off`. A number of digits too
+    // large for a limit is told so.
+    static (MessageId Message, MessageArgument[] Arguments)? Apply(ref FormatOptions options, string key, string written)
     {
+        var value = written.ToLowerInvariant();
         var number = Whole(value);
         switch (key)
         {
             case var _ when Fixed.TryGetValue(key, out var only):
-                return value == only ? null : SettingsProblemKind.Value;
+                return value == only
+                    ? null
+                    : (MessageId.EditorConfigFixed, [("key", key), ("value", written), ("expected", only)]);
             case "indent_size":
                 if (number is not { } size || size > FormatOptions.MaxIndentSize)
-                    return SettingsProblemKind.Value;
+                    return (
+                        MessageId.EditorConfigIndentSize,
+                        [("value", written), ("most", FormatOptions.MaxIndentSize.ToString(CultureInfo.InvariantCulture))]
+                    );
                 options = options with { IndentSize = size };
                 return null;
             case "max_line_length" or MaxParameters or MaxNesting:
                 if (number is null && value != "off")
-                    return value.Length > 0 && value.All(char.IsAsciiDigit) && value.Any(digit => digit != '0')
-                        ? SettingsProblemKind.TooLarge
-                        : SettingsProblemKind.Value;
+                    return (
+                        value.Length > 0 && value.All(char.IsAsciiDigit) && value.Any(digit => digit != '0')
+                            ? MessageId.EditorConfigTooLarge
+                            : MessageId.EditorConfigLimit,
+                        [("key", key), ("value", written)]
+                    );
                 options = key switch
                 {
                     "max_line_length" => options with { MaxLineLength = number },

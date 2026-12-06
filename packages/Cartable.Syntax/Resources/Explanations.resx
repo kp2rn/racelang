@@ -86,6 +86,10 @@
     <value>Every Race source is UTF-8 text. This file has bytes that are not UTF-8, so cartable leaves it alone rather than replace them. Save the file as UTF-8 in your editor.</value>
     <comment>the explanation of file-not-utf8: the rule, why, and how to write what was meant</comment>
   </data>
+  <data name="invalid-editorconfig" xml:space="preserve">
+    <value>`cartable fmt` reads the `.editorconfig` files of each `.race` file, as editors do, and a Race file has one form: indented with spaces, its lines ended by `lf`, `utf-8` text, with a line break at its end and no spaces at the end of a line. So `indent_style`, `end_of_line`, `charset`, `insert_final_newline` and `trim_trailing_whitespace` may only be `space`, `lf`, `utf-8`, `true` and `true`: another value would have the editor and `cartable fmt` undo each other. `indent_size` takes 1 to 16 spaces; `max_line_length`, `cartable_max_parameters` and `cartable_max_nesting` take a whole number from 1 or `off`, and no other key starts with `cartable_`. Every line is a `[section]`, a `key = value` pair or a comment. While an `.editorconfig` breaks these rules, the `.race` files it governs are left unchanged. A project whose other files differ gives Race a `[*.race]` section at the end of the file.</value>
+    <comment>the explanation of invalid-editorconfig: the rule, why, and how to write what was meant</comment>
+  </data>
   <data name="invalid-name" xml:space="preserve">
     <value>A name uses only ASCII letters, digits and `_`, and starts with a letter or `_`: everyone can type it, two different names never look alike, and the Rust or Python code that receives it accepts it as it is; any letter is fine in text and comments. A word of the language is not a name: a keyword such as `class` or `self`, a built-in type such as `int` or `text`, or a word reserved for later versions of Race, `async`, `await`, `spawn` and `unsafe`, so that a program written today still works with them. `python`, `init`, `get`, `set`, `extend`, `some`, `ok`, `err` and `range` are keywords only in their own place, such as `python` right after `use`, and names everywhere else.</value>
     <comment>the explanation of invalid-name: the rule, why, and how to write what was meant</comment>
@@ -111,7 +115,7 @@
     <comment>the explanation of text-direction: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-indentation" xml:space="preserve">
-    <value>Race reads blocks from indentation, in spaces only. A line that ends a block goes back to the indentation of a block around it, never between two levels, and a line that starts with `.`, `|&gt;`, `||&gt;` or `|*&gt;` continues the line above, indented deeper than it. As soon as the file can be read, `cartable fmt` corrects the indentation, to 4 spaces per level.</value>
+    <value>Race reads blocks from indentation, in spaces only. A line that ends a block goes back to the indentation of a block around it, never between two levels, and a line that starts with `.`, `|&gt;`, `||&gt;` or `|*&gt;` continues the line above, indented deeper than it. As soon as the file can be read, `cartable fmt` corrects the indentation, to 4 spaces per level or the `indent_size` of its `.editorconfig`.</value>
     <comment>the explanation of invalid-indentation: the rule, why, and how to write what was meant</comment>
   </data>
   <data name="invalid-block" xml:space="preserve">

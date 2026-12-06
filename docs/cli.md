@@ -41,9 +41,10 @@ A Race file is indented with spaces, ends its lines with LF, is UTF-8, and ends 
 the end of a line. `indent_style`, `end_of_line`, `charset`, `insert_final_newline` and `trim_trailing_whitespace`
 may only say so: `space`, `lf`, `utf-8`, `true` and `true`, as another value would have the editor and `cartable fmt`
 undo each other. For such a value, or one that a key of the table does not take, `cartable fmt` leaves the `.race`
-files that it governs unchanged, says where the value is and what to write, and fails; so it does for a key that
-starts with `cartable_` and that it does not read, a typo most likely, for a line of an `.editorconfig` that is no
-section, pair or comment, and for an `.editorconfig` that cannot be read. A project whose other files differ gives
+files that it governs unchanged, shows the error `invalid-editorconfig` at the value, with what to write, and fails;
+so it does for a key that starts with `cartable_` and that it does not read, a typo most likely, and for a line of an
+`.editorconfig` that is no section, pair or comment. An `.editorconfig` that cannot be read leaves its files unchanged
+too, with the `file-access` or `file-not-utf8` that a source would give. A project whose other files differ gives
 Race a section of its own at the end of the file, as a later section wins:
 
 ```ini

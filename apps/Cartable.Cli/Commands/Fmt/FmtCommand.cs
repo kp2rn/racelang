@@ -46,14 +46,18 @@ internal static class FmtCommand
     {
         var clock = Stopwatch.StartNew();
         var settings = new EditorConfig();
-        var shown = new HashSet<SettingsProblem>();
+        var shown = new HashSet<(string Path, int At)>();
         var files = new List<FormattedFile>();
         foreach (var path in SourceFiles.Find(paths, settings.Listed))
         {
             var file = Format(path, check, settings, format ?? Formatter.Format);
-            // A problem of an .editorconfig shows once, with the first file that it leaves unchanged.
+            // A problem of an .editorconfig shows once, with the first file that it leaves unchanged: a place of a file
+            // has one problem.
             if (file.Settings is { } problems)
-                file = file with { Settings = [.. problems.Where(shown.Add)] };
+                file = file with
+                {
+                    Settings = [.. problems.Where(problem => shown.Add((problem.Path, problem.Diagnostic?.Span.Start ?? -1)))],
+                };
             FmtReport.WriteFile(terminal, file);
             files.Add(file);
         }

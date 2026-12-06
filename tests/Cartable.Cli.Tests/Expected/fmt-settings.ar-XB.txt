@@ -2,16 +2,89 @@ $ cartable fmt <folder>
 exit 1
 --- stdout
 <FSI>error:<PDI> <FSI>2 files left unchanged by their .editorconfig<PDI> <FSI>(<time>)<PDI>
+Run <FSI>cartable explain invalid-editorconfig<PDI> to learn why.
 --- stderr
-<FSI><folder>/broken/.editorconfig<PDI>:<FSI>1<PDI>: this line is not a `[section]`, a `key = value` pair or a comment, so what it sets is unknown.
-<FSI><folder>/.editorconfig<PDI>:<FSI>2<PDI>: `indent_style = <FSI>tab<PDI>` cannot apply: Race indents with spaces, never with tabs. Write `indent_style = space` in a `[*.race]` section at the end of the file.
-<FSI><folder>/.editorconfig<PDI>:<FSI>3<PDI>: `indent_size = <FSI>40<PDI>` cannot apply: a level of indentation takes 1 to 16 spaces. Write `indent_size = 4`, or the spaces you want, in a `[*.race]` section at the end of the file.
-<FSI><folder>/.editorconfig<PDI>:<FSI>4<PDI>: `max_line_length = <FSI>wide<PDI>` cannot apply: write a number of columns, such as `max_line_length = 128`, or `off`.
-<FSI><folder>/.editorconfig<PDI>:<FSI>5<PDI>: `end_of_line = <FSI>crlf<PDI>` cannot apply: the lines of a Race file end with LF. Write `end_of_line = lf` in a `[*.race]` section at the end of the file.
-<FSI><folder>/.editorconfig<PDI>:<FSI>6<PDI>: `charset = <FSI>latin1<PDI>` cannot apply: a Race file is UTF-8 text. Write `charset = utf-8` in a `[*.race]` section at the end of the file.
-<FSI><folder>/.editorconfig<PDI>:<FSI>7<PDI>: `insert_final_newline = <FSI>false<PDI>` cannot apply: a Race file ends with a line break. Write `insert_final_newline = true` in a `[*.race]` section at the end of the file.
-<FSI><folder>/.editorconfig<PDI>:<FSI>8<PDI>: `trim_trailing_whitespace = <FSI>false<PDI>` cannot apply: a Race file has no space at the end of a line. Write `trim_trailing_whitespace = true` in a `[*.race]` section at the end of the file.
-<FSI><folder>/.editorconfig<PDI>:<FSI>9<PDI>: `<FSI>cartable_max_parameters<PDI> = <FSI>many<PDI>` cannot apply: write a whole number, 1 or more, or `off`.
-<FSI><folder>/.editorconfig<PDI>:<FSI>10<PDI>: `<FSI>cartable_max_nesting<PDI> = <FSI>99999999999<PDI>` is too large a number: write `off` for no limit.
-<FSI><folder>/.editorconfig<PDI>:<FSI>11<PDI>: Cartable has no key `<FSI>cartable_max_depth<PDI>`; it reads `cartable_max_parameters` and `cartable_max_nesting`.
+<FSI>error[<FSI>invalid-editorconfig<PDI>]<PDI>: <FSI>this line is not a `[section]`, a `key = value` pair or a comment<PDI>
+ --> <folder>/broken/.editorconfig:1:1  2003
+  |
+1 | [*.race
+  | ^^^^^^^
+  = help: <FSI>close a section with `]`, give a key its value with `=`, or start a comment with `#`<PDI>
+
+<FSI>error[<FSI>invalid-editorconfig<PDI>]<PDI>: <FSI>a Race file takes `<FSI>indent_style<PDI> = <FSI>space<PDI>`, not `<FSI>tab<PDI>`<PDI>
+ --> <folder>/.editorconfig:2:16  2003
+  |
+2 | indent_style = tab
+  |                ^^^
+  = help: <FSI>write `<FSI>indent_style<PDI> = <FSI>space<PDI>` in a `[*.race]` section at the end of the file<PDI>
+  = note: <FSI>an editor that follows `<FSI>indent_style<PDI> = <FSI>tab<PDI>` would undo what `cartable fmt` writes<PDI>
+
+<FSI>error[<FSI>invalid-editorconfig<PDI>]<PDI>: <FSI>a level of indentation takes 1 to <FSI>16<PDI> spaces, not `<FSI>40<PDI>`<PDI>
+ --> <folder>/.editorconfig:3:15  2003
+  |
+3 | indent_size = 40
+  |               ^^
+  = help: <FSI>write `indent_size = 4`, or another number from 1 to <FSI>16<PDI><PDI>
+
+<FSI>error[<FSI>invalid-editorconfig<PDI>]<PDI>: <FSI>`<FSI>max_line_length<PDI> = <FSI>wide<PDI>` is not a limit<PDI>
+ --> <folder>/.editorconfig:4:19  2003
+  |
+4 | max_line_length = wide
+  |                   ^^^^
+  = help: <FSI>write a whole number from 1, or `off` for no limit<PDI>
+
+<FSI>error[<FSI>invalid-editorconfig<PDI>]<PDI>: <FSI>a Race file takes `<FSI>end_of_line<PDI> = <FSI>lf<PDI>`, not `<FSI>crlf<PDI>`<PDI>
+ --> <folder>/.editorconfig:5:15  2003
+  |
+5 | end_of_line = crlf
+  |               ^^^^
+  = help: <FSI>write `<FSI>end_of_line<PDI> = <FSI>lf<PDI>` in a `[*.race]` section at the end of the file<PDI>
+  = note: <FSI>an editor that follows `<FSI>end_of_line<PDI> = <FSI>crlf<PDI>` would undo what `cartable fmt` writes<PDI>
+
+<FSI>error[<FSI>invalid-editorconfig<PDI>]<PDI>: <FSI>a Race file takes `<FSI>charset<PDI> = <FSI>utf-8<PDI>`, not `<FSI>latin1<PDI>`<PDI>
+ --> <folder>/.editorconfig:6:11  2003
+  |
+6 | charset = latin1
+  |           ^^^^^^
+  = help: <FSI>write `<FSI>charset<PDI> = <FSI>utf-8<PDI>` in a `[*.race]` section at the end of the file<PDI>
+  = note: <FSI>an editor that follows `<FSI>charset<PDI> = <FSI>latin1<PDI>` would undo what `cartable fmt` writes<PDI>
+
+<FSI>error[<FSI>invalid-editorconfig<PDI>]<PDI>: <FSI>a Race file takes `<FSI>insert_final_newline<PDI> = <FSI>true<PDI>`, not `<FSI>false<PDI>`<PDI>
+ --> <folder>/.editorconfig:7:24  2003
+  |
+7 | insert_final_newline = false
+  |                        ^^^^^
+  = help: <FSI>write `<FSI>insert_final_newline<PDI> = <FSI>true<PDI>` in a `[*.race]` section at the end of the file<PDI>
+  = note: <FSI>an editor that follows `<FSI>insert_final_newline<PDI> = <FSI>false<PDI>` would undo what `cartable fmt` writes<PDI>
+
+<FSI>error[<FSI>invalid-editorconfig<PDI>]<PDI>: <FSI>a Race file takes `<FSI>trim_trailing_whitespace<PDI> = <FSI>true<PDI>`, not `<FSI>false<PDI>`<PDI>
+ --> <folder>/.editorconfig:8:28  2003
+  |
+8 | trim_trailing_whitespace = false
+  |                            ^^^^^
+  = help: <FSI>write `<FSI>trim_trailing_whitespace<PDI> = <FSI>true<PDI>` in a `[*.race]` section at the end of the file<PDI>
+  = note: <FSI>an editor that follows `<FSI>trim_trailing_whitespace<PDI> = <FSI>false<PDI>` would undo what `cartable fmt` writes<PDI>
+
+<FSI>error[<FSI>invalid-editorconfig<PDI>]<PDI>: <FSI>`<FSI>cartable_max_parameters<PDI> = <FSI>many<PDI>` is not a limit<PDI>
+ --> <folder>/.editorconfig:9:27  2003
+  |
+9 | cartable_max_parameters = many
+  |                           ^^^^
+  = help: <FSI>write a whole number from 1, or `off` for no limit<PDI>
+
+<FSI>error[<FSI>invalid-editorconfig<PDI>]<PDI>: <FSI>`<FSI>cartable_max_nesting<PDI> = <FSI>99999999999<PDI>` is too large a number<PDI>
+  --> <folder>/.editorconfig:10:24  2003
+   |
+10 | cartable_max_nesting = 99999999999
+   |                        ^^^^^^^^^^^
+   = help: <FSI>write `<FSI>cartable_max_nesting<PDI> = off` for no limit<PDI>
+
+<FSI>error[<FSI>invalid-editorconfig<PDI>]<PDI>: <FSI>Cartable has no key `<FSI>cartable_max_depth<PDI>`<PDI>
+  --> <folder>/.editorconfig:11:1  2003
+   |
+11 | cartable_max_depth = 3
+   | ^^^^^^^^^^^^^^^^^^
+   = help: <FSI>write `cartable_max_parameters` or `cartable_max_nesting`<PDI>
+   = note: <FSI>a misspelt key would set nothing, so every key that starts with `cartable_` is checked<PDI>
+
 

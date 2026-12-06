@@ -364,6 +364,24 @@ public enum MessageId
     /// <summary><c>invalid-member</c></summary>
     SetWithoutGet,
 
+    /// <summary><c>invalid-editorconfig</c>: a line that is no section, no pair and no comment.</summary>
+    EditorConfigLine,
+
+    /// <summary><c>invalid-editorconfig</c>: a value of a key that has one value for a Race file, such as <c>end_of_line</c>.</summary>
+    EditorConfigFixed,
+
+    /// <summary><c>invalid-editorconfig</c>: an <c>indent_size</c> that is not a number of spaces Cartable writes.</summary>
+    EditorConfigIndentSize,
+
+    /// <summary><c>invalid-editorconfig</c>: a limit that is neither a whole number from 1 nor <c>off</c>.</summary>
+    EditorConfigLimit,
+
+    /// <summary><c>invalid-editorconfig</c>: a limit with too many digits for a number.</summary>
+    EditorConfigTooLarge,
+
+    /// <summary><c>invalid-editorconfig</c>: a key with the prefix <c>cartable_</c> that Cartable does not read.</summary>
+    EditorConfigUnknownKey,
+
     /// <summary>A phrase inserted in other messages: “the end of the line”.</summary>
     PhraseEndOfLine,
 
