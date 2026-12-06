@@ -1,0 +1,51 @@
+//! generators of pyperformance (../pyperformance/bm_generators), ported line by line: a binary
+//! tree that recursive generators walk. Race has no `yield from`: a `for` that yields each value of
+//! a subtree takes its place. `tree` takes the two bounds of its range, since Race does not slice a
+//! range, and bench_generators leaves out its check of a tree of ten values: main counts and adds
+//! the values of a walk instead. Under the MIT license of ../pyperformance/COPYING, as pyperformance
+//! distributes it.
+
+use std.env
+use std.time
+
+private class Tree implements Iterable<int>
+    public left: Tree?
+    public value: int
+    public right: Tree?
+
+    public fn iter(): Iterator<int>
+        if left is some subtree
+            for item in subtree
+                yield item
+        yield value
+        if right is some subtree
+            for item in subtree
+                yield item
+
+private fn tree(start: int, stop: int): Tree?
+    n is stop - start
+    if n == 0
+        return none
+    i is n / 2
+    return Tree(left: tree(start, start + i), value: start + i, right: tree(start + i + 1, stop))
+
+private fn bench_generators(loops: int): float
+    root is tree(0, 100000)
+    start is time.now()
+    for _ in range(loops)
+        if root is some iterable
+            for _ in iterable
+                pass
+    return start.elapsed().seconds
+
+private fn main()
+    runs is int.parse(env.args()[0]) else 1
+    for _ in range(runs)
+        eprint("loop {bench_generators(1)}")
+    mut count is 0
+    mut total is 0
+    if tree(0, 100000) is some root
+        for value in root
+            count += 1
+            total += value
+    print("{count} values, sum {total}")

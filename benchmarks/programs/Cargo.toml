@@ -1,0 +1,11 @@
+# The Rust versions of the benchmarks that eng/bench.py runs: for each workload, `hand`, idiomatic Rust written by
+# hand, and `spec`, the Rust that section 17 of the specification asks the compiler to emit for its main.race. The
+# settings are those of the workspace of examples/, which sets none: `cargo build --release`. The profile `race` adds
+# what rule 28 asks of `race build`, and only that: the spec crates are built with it.
+[workspace]
+resolver = "3"
+members = ["*/hand", "*/spec"]
+
+[profile.race]
+inherits = "release"
+overflow-checks = true

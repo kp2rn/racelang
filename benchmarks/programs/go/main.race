@@ -1,0 +1,502 @@
+//! go of pyperformance (../pyperformance/bm_go), ported line by line: a Go player that searches with
+//! UCT and random playouts. Race keeps an object in one place, where the Python links squares, nodes
+//! and boards to each other: a square is its position on its board, a node its position in the
+//! list of its tree, and the methods that change a square are methods of the board. The globals
+//! TIMESTAMP and MOVES are a `Clock`, and the generator of the module random is written here, as
+//! CPython's, so that every version makes the same choices. What the program never runs is left
+//! out: `__repr__`, `check` and the commented code. Under the MIT license of ../pyperformance/COPYING,
+//! as pyperformance distributes it.
+
+use std.env
+use std.time
+
+private const SIZE is 9
+private const GAMES is 200
+private const KOMI is 7.5
+private const EMPTY is 0
+private const WHITE is 1
+private const BLACK is 2
+private const PASS is -1
+private const MAXMOVES is SIZE * SIZE * 3
+private const NO_NODE is -1             // a child that does not exist: Race has no list of optional values
+private const CALLS is 4
+// The Mersenne Twister of CPython (Modules/_randommodule.c), on 32-bit words kept in an int.
+private const N is 624
+private const M is 397
+private const MATRIX_A is 0x9908B0DF
+private const UPPER_MASK is 0x80000000
+private const LOWER_MASK is 0x7FFFFFFF
+private const MASK_32 is 0xFFFFFFFF
+
+/// The functions of the module random that the program calls, on the generator of CPython.
+private class Random
+    private mt: int[] is [0] * N
+    private index: int is N
+
+    /// random.seed(n), for a seed below 2 ** 32: init_by_array with the key [n].
+    public fn seed(n: int)
+        mt[0] = 19650218
+        for i in range(1, N)
+            mt[i] = (1812433253 * (mt[i - 1] ^ (mt[i - 1] >> 30)) + i) & MASK_32
+        index = N
+        mut i is 1
+        for _ in range(N)
+            mt[i] = ((mt[i] ^ ((mt[i - 1] ^ (mt[i - 1] >> 30)) * 1664525)) + n) & MASK_32
+            i += 1
+            if i >= N
+                mt[0] = mt[N - 1]
+                i = 1
+        for _ in range(N - 1)
+            mt[i] = ((mt[i] ^ ((mt[i - 1] ^ (mt[i - 1] >> 30)) * 1566083941)) - i) & MASK_32
+            i += 1
+            if i >= N
+                mt[0] = mt[N - 1]
+                i = 1
+        mt[0] = 0x80000000
+
+    public fn genrand_uint32(): int
+        if index >= N
+            for kk in range(N - M)
+                y is (mt[kk] & UPPER_MASK) | (mt[kk + 1] & LOWER_MASK)
+                mt[kk] = mt[kk + M] ^ (y >> 1) ^ (MATRIX_A if y & 1 == 1 else 0)
+            for kk in range(N - M, N - 1)
+                y is (mt[kk] & UPPER_MASK) | (mt[kk + 1] & LOWER_MASK)
+                mt[kk] = mt[kk + M - N] ^ (y >> 1) ^ (MATRIX_A if y & 1 == 1 else 0)
+            y is (mt[N - 1] & UPPER_MASK) | (mt[0] & LOWER_MASK)
+            mt[N - 1] = mt[M - 1] ^ (y >> 1) ^ (MATRIX_A if y & 1 == 1 else 0)
+            index = 0
+        mut y is mt[index]
+        index += 1
+        y ^= y >> 11
+        y ^= (y << 7) & 0x9D2C5680
+        y ^= (y << 15) & 0xEFC60000
+        y ^= y >> 18
+        return y
+
+    /// random.random()
+    public fn random(): float
+        a is genrand_uint32() >> 5
+        b is genrand_uint32() >> 6
+        return (a as float * 67108864.0 + b as float) * (1.0 / 9007199254740992.0)
+
+    /// random.getrandbits(k), for k up to 64.
+    public fn getrandbits(k: int): int
+        if k <= 32
+            return genrand_uint32() >> (32 - k)
+        low is genrand_uint32()
+        high is genrand_uint32() >> (64 - k)
+        return low | (high << 32)
+
+    /// random.randrange(n): as many bits as n has, until the number is below n.
+    public fn randrange(n: int): int
+        mut k is 0
+        while n >> k > 0
+            k += 1
+        mut r is getrandbits(k)
+        while r >= n
+            r = getrandbits(k)
+        return r
+
+/// The globals TIMESTAMP and MOVES, which every board shares.
+private class Clock
+    public timestamp: int is 0
+    public moves: int is 0
+
+private fn to_pos(x: int, y: int): int
+    return y * SIZE + x
+
+private struct Square
+    public pos: int
+    public timestamp: int
+    public removestamp: int
+    public zobrist_strings: int[3]
+    public neighbours: int[] is []
+    public color: int is EMPTY
+    public reference: int is 0
+    public ledges: int is 0
+    public used: bool is false
+    public temp_ledges: int is 0
+
+    public init(pos: int, random: Random, clock: Clock)
+        self.pos = pos
+        self.timestamp = clock.timestamp
+        self.removestamp = clock.timestamp
+        self.zobrist_strings = [
+            random.randrange(9223372036854775807),
+            random.randrange(9223372036854775807),
+            random.randrange(9223372036854775807),
+        ]
+
+    public fn set_neighbours()
+        (x, y) is (pos % SIZE, pos / SIZE)
+        neighbours = []
+        for (dx, dy) in [(-1, 0), (1, 0), (0, -1), (0, 1)]
+            (newx, newy) is (x + dx, y + dy)
+            if 0 <= newx < SIZE and 0 <= newy < SIZE
+                neighbours.push(to_pos(newx, newy))
+
+private class EmptySet
+    public empties: int[] is []
+    public empty_pos: int[] is []
+
+    public init()
+        self.empties = []
+        self.empty_pos = []
+        for pos in range(SIZE * SIZE)
+            empties.push(pos)
+            empty_pos.push(pos)
+
+    public fn add(pos: int)
+        empty_pos[pos] = empties.length
+        empties.push(pos)
+
+    public fn remove(pos: int)
+        set(empty_pos[pos], empties[empties.length - 1])
+        empties.pop()
+
+    public fn set(i: int, pos: int)
+        empties[i] = pos
+        empty_pos[pos] = i
+
+private class ZobristHash
+    public hash_set: Set<int>
+    public hash: int
+
+    public init(squares: Square[])
+        self.hash_set = Set()
+        self.hash = 0
+        for square in squares
+            hash ^= square.zobrist_strings[EMPTY]
+        hash_set.insert(hash)
+
+    public fn update(square: Square, color: int)
+        hash ^= square.zobrist_strings[square.color]
+        hash ^= square.zobrist_strings[color]
+
+    public fn add()
+        hash_set.insert(hash)
+
+    public fn dupe(): bool
+        return hash in hash_set
+
+private class Board
+    public squares: Square[]
+    public emptyset: EmptySet is EmptySet()
+    public zobrist: ZobristHash is ZobristHash([])
+    public color: int is BLACK
+    public finished: bool is false
+    public lastmove: int is -2
+    public history: int[] is []
+    public white_dead: int is 0
+    public black_dead: int is 0
+
+    public init(random: Random, clock: Clock)
+        mut all_squares: Square[] is []
+        for pos in range(SIZE * SIZE)
+            all_squares.push(Square(pos, random, clock))
+        for square in all_squares
+            square.set_neighbours()
+        self.squares = all_squares
+        reset()
+
+    public fn reset()
+        for square in squares
+            square.color = EMPTY
+            square.used = false
+        emptyset = EmptySet()
+        zobrist = ZobristHash(squares)
+        color = BLACK
+        finished = false
+        lastmove = -2
+        history = []
+        white_dead = 0
+        black_dead = 0
+
+    public fn move(pos: int, clock: Clock)
+        if pos != PASS
+            move_square(pos, color, clock)
+            emptyset.remove(squares[pos].pos)
+        else if lastmove == PASS
+            finished = true
+        if color == BLACK
+            color = WHITE
+        else
+            color = BLACK
+        lastmove = pos
+        history.push(pos)
+
+    public fn random_move(random: Random, clock: Clock): int
+        return random_choice(random, clock)
+
+    public fn useful_fast(square: int): bool
+        if not squares[square].used
+            for neighbour in squares[square].neighbours
+                if squares[neighbour].color == EMPTY
+                    return true
+        return false
+
+    public fn useful(pos: int, clock: Clock): bool
+        clock.timestamp += 1
+        square is pos
+        if useful_fast(square)
+            return true
+        old_hash is zobrist.hash
+        zobrist.update(squares[square], color)
+        mut empties is 0
+        mut opps is 0
+        mut weak_opps is 0
+        mut neighs is 0
+        mut weak_neighs is 0
+        for i in range(squares[square].neighbours.length)
+            neighbour is squares[square].neighbours[i]
+            neighcolor is squares[neighbour].color
+            if neighcolor == EMPTY
+                empties += 1
+                continue
+            neighbour_ref is find(neighbour)
+            if squares[neighbour_ref].timestamp != clock.timestamp
+                if neighcolor == color
+                    neighs += 1
+                else
+                    opps += 1
+                squares[neighbour_ref].timestamp = clock.timestamp
+                squares[neighbour_ref].temp_ledges = squares[neighbour_ref].ledges
+            squares[neighbour_ref].temp_ledges -= 1
+            if squares[neighbour_ref].temp_ledges == 0
+                if neighcolor == color
+                    weak_neighs += 1
+                else
+                    weak_opps += 1
+                    remove_square(neighbour_ref, neighbour_ref, false, clock)
+        dupe is zobrist.dupe()
+        zobrist.hash = old_hash
+        strong_neighs is neighs - weak_neighs
+        strong_opps is opps - weak_opps
+        return not dupe and (empties != 0 or weak_opps != 0 or (strong_neighs != 0 and (strong_opps != 0 or weak_neighs != 0)))
+
+    public fn useful_moves(clock: Clock): int[]
+        mut moves: int[] is []
+        for i in range(emptyset.empties.length)
+            pos is emptyset.empties[i]
+            if useful(pos, clock)
+                moves.push(pos)
+        return moves
+
+    public fn replay(history: int[], clock: Clock)
+        for pos in history
+            move(pos, clock)
+
+    public fn score(color: int): float
+        mut count is KOMI + black_dead as float if color == WHITE else white_dead as float
+        for square in squares
+            squarecolor is square.color
+            if squarecolor == color
+                count += 1.0
+            else if squarecolor == EMPTY
+                mut surround is 0
+                for neighbour in square.neighbours
+                    if squares[neighbour].color == color
+                        surround += 1
+                if surround == square.neighbours.length
+                    count += 1.0
+        return count
+
+    /// Square.move
+    public fn move_square(square: int, color: int, clock: Clock)
+        clock.timestamp += 1
+        clock.moves += 1
+        zobrist.update(squares[square], color)
+        squares[square].color = color
+        squares[square].reference = square
+        squares[square].ledges = 0
+        squares[square].used = true
+        for i in range(squares[square].neighbours.length)
+            neighbour is squares[square].neighbours[i]
+            neighcolor is squares[neighbour].color
+            if neighcolor == EMPTY
+                squares[square].ledges += 1
+            else
+                neighbour_ref is find(neighbour, true)
+                if neighcolor == color
+                    if squares[neighbour_ref].reference != square
+                        squares[square].ledges += squares[neighbour_ref].ledges
+                        squares[neighbour_ref].reference = square
+                    squares[square].ledges -= 1
+                else
+                    squares[neighbour_ref].ledges -= 1
+                    if squares[neighbour_ref].ledges == 0
+                        remove_square(neighbour, neighbour_ref, true, clock)
+        zobrist.add()
+
+    /// Square.remove
+    public fn remove_square(square: int, reference: int, update: bool, clock: Clock)
+        zobrist.update(squares[square], EMPTY)
+        squares[square].removestamp = clock.timestamp
+        if update
+            squares[square].color = EMPTY
+            emptyset.add(squares[square].pos)
+        for i in range(squares[square].neighbours.length)
+            neighbour is squares[square].neighbours[i]
+            if squares[neighbour].color != EMPTY and squares[neighbour].removestamp != clock.timestamp
+                neighbour_ref is find(neighbour, update)
+                if neighbour_ref == reference
+                    remove_square(neighbour, reference, update, clock)
+                else if update
+                    squares[neighbour_ref].ledges += 1
+
+    /// Square.find
+    public fn find(square: int, update: bool is false): int
+        mut reference is squares[square].reference
+        if reference != square
+            reference = find(reference, update)
+            if update
+                squares[square].reference = reference
+        return reference
+
+    /// EmptySet.random_choice, which asks the board whether a move is useful.
+    public fn random_choice(random: Random, clock: Clock): int
+        mut choices is emptyset.empties.length
+        while choices != 0
+            i is (random.random() * choices as float) as int
+            pos is emptyset.empties[i]
+            if useful(pos, clock)
+                return pos
+            choices -= 1
+            emptyset.set(i, emptyset.empties[choices])
+            emptyset.set(choices, pos)
+        return PASS
+
+private struct UCTNode
+    public bestchild: int? is none
+    public pos: int is -1
+    public wins: int is 0
+    public losses: int is 0
+    public pos_child: int[] is [NO_NODE] * (SIZE * SIZE)
+    public parent: int? is none
+    public unexplored: int[] is []
+
+/// The nodes of a search, which the Python links to each other: the first one is the root.
+private class Tree
+    public nodes: UCTNode[] is [UCTNode()]
+
+    /// UCTNode.play: uct tree search
+    public fn play(start: int, board: Board, random: Random, clock: Clock)
+        color is board.color
+        mut node is start
+        mut path is [node]
+        while true
+            pos is select(node, random)
+            if pos == PASS
+                break
+            board.move(pos, clock)
+            mut child is nodes[node].pos_child[pos]
+            if child == NO_NODE
+                nodes.push(UCTNode())
+                child = nodes.length - 1
+                nodes[node].pos_child[pos] = child
+                nodes[child].unexplored = board.useful_moves(clock)
+                nodes[child].pos = pos
+                nodes[child].parent = node
+                path.push(child)
+                break
+            path.push(child)
+            node = child
+        random_playout(board, random, clock)
+        update_path(board, color, path)
+
+    /// UCTNode.select: unexplored children first, then according to uct value
+    public fn select(node: int, random: Random): int
+        if not nodes[node].unexplored.is_empty
+            i is random.randrange(nodes[node].unexplored.length)
+            pos is nodes[node].unexplored[i]
+            nodes[node].unexplored[i] = nodes[node].unexplored[nodes[node].unexplored.length - 1]
+            nodes[node].unexplored.pop()
+            return pos
+        else if nodes[node].bestchild is some bestchild
+            return nodes[bestchild].pos
+        else
+            return PASS
+
+    /// UCTNode.random_playout: random play until both players pass
+    public fn random_playout(board: Board, random: Random, clock: Clock)
+        for _ in range(MAXMOVES)
+            if board.finished
+                break
+            board.move(board.random_move(random, clock), clock)
+
+    /// UCTNode.update_path: update win/loss count along path
+    public fn update_path(board: Board, color: int, path: int[])
+        wins is board.score(BLACK) >= board.score(WHITE)
+        mut turn is color
+        for node in path
+            if turn == BLACK
+                turn = WHITE
+            else
+                turn = BLACK
+            if wins == (turn == BLACK)
+                nodes[node].wins += 1
+            else
+                nodes[node].losses += 1
+            if nodes[node].parent is some parent
+                nodes[parent].bestchild = best_child(parent)
+
+    /// UCTNode.score
+    public fn score(node: int): float
+        winrate is nodes[node].wins as float / (nodes[node].wins + nodes[node].losses) as float
+        parent is nodes[node].parent else panic("a scored node has a parent")
+        parentvisits is nodes[parent].wins + nodes[parent].losses
+        if parentvisits == 0
+            return winrate
+        nodevisits is nodes[node].wins + nodes[node].losses
+        return winrate + ((parentvisits as float).ln() / (5 * nodevisits) as float).sqrt()
+
+    /// UCTNode.best_child
+    public fn best_child(node: int): int?
+        mut maxscore is -1.0
+        mut maxchild: int? is none
+        for child in nodes[node].pos_child
+            if child != NO_NODE and score(child) > maxscore
+                maxchild = child
+                maxscore = score(child)
+        return maxchild
+
+    /// UCTNode.best_visited
+    public fn best_visited(node: int): int?
+        mut maxvisits is -1
+        mut maxchild: int? is none
+        for child in nodes[node].pos_child
+            if child != NO_NODE and (nodes[child].wins + nodes[child].losses) > maxvisits
+                (maxvisits, maxchild) = (nodes[child].wins + nodes[child].losses, child)
+        return maxchild
+
+private fn computer_move(board: Board, random: Random, clock: Clock): int
+    pos is board.random_move(random, clock)
+    if pos == PASS
+        return PASS
+    tree is Tree()
+    tree.nodes[0].unexplored = board.useful_moves(clock)
+    nboard is Board(random, clock)
+    for _ in range(GAMES)
+        node is 0
+        nboard.reset()
+        nboard.replay(board.history, clock)
+        tree.play(node, nboard, random, clock)
+    best is tree.best_visited(0) else panic("the root has children")
+    return tree.nodes[best].pos
+
+private fn versus_cpu(random: Random, clock: Clock): int
+    random.seed(1)
+    board is Board(random, clock)
+    return computer_move(board, random, clock)
+
+private fn main()
+    runs is int.parse(env.args()[0]) else 1
+    random is Random()
+    clock is Clock()
+    mut best is PASS
+    for _ in range(runs)
+        start is time.now()
+        for _ in range(CALLS)
+            best = versus_cpu(random, clock)
+        eprint("loop {start.elapsed().seconds}")
+    print("best move {best}, moves {clock.moves}, next random {random.random()}")

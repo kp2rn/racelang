@@ -1,0 +1,21 @@
+//! The pandas demo, examples/28-pandas-best-trade/main.race, timed as every version is: pandas
+//! reads the CSV, the double loop runs as native code.
+
+use python pandas as pd
+use std.env
+use std.time
+
+private fn main() ! PyError
+    runs is int.parse(env.args()[0]) else 1
+    prices: float[] is try pd.read_csv("trades.csv")["price"].to_list()
+
+    mut best is 0.0
+    for _ in range(runs)
+        start is time.now()
+        best = 0.0
+        for i in range(prices.length)
+            for j in range(i + 1, prices.length)
+                best = max(best, prices[j] - prices[i])
+        eprint("loop {start.elapsed().seconds}")
+
+    print("Best trade: {best}")

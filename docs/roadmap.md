@@ -4,7 +4,7 @@ No Race program runs yet. The plan goes in four steps, each with a stop criterio
 cleans up the repository. Steps 2 to 4 answer three questions: is the speed-up real, can the compiler manage memory
 alone, and do people outside the project use Race. Steps 3 and 4 end when their length runs out; no date is set.
 
-## Step 2. The number: 2 to 3 days
+## Step 2. The number: done
 
 No work on the compiler.
 
@@ -21,6 +21,13 @@ Done when the README holds the table, reproducible by one command, losing rows i
 Python developers who want speed have no reason to switch: change the first audience, or stop. If the Rust that the
 specification asks for is over 1.5 times slower than idiomatic Rust on two workloads, fix its section 17 before
 writing an emitter.
+
+Done: the [README](../README.md#what-has-been-measured) holds the tables, and `just bench` measures them again. Both
+tests compare with the same baseline, the fastest Rust by hand that was found for the same algorithm. Against it, the
+best version that stays in Python is within three times on three programs of five, not four; the Rust that the
+specification asks for is over 1.5 times slower on two, so section 17 is corrected before an emitter is written. With
+raytrace written by hand behind `Box<dyn>`, the first count would reach four: the README gives the counts under each
+baseline.
 
 ## Step 3. The slice: 4 to 8 weeks
 

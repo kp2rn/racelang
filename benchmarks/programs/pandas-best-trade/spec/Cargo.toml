@@ -1,0 +1,8 @@
+[package]
+name = "pandas-best-trade-spec"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["auto-initialize"] }
+race-std = { path = "../../../../packages/race-std", features = ["python"] }

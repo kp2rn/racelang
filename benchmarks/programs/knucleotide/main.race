@@ -1,0 +1,62 @@
+//! k-nucleotide of the Computer Language Benchmarks Game (../benchmarksgame/knucleotide.python3),
+//! ported line by line: it counts each piece of the sequence in a map whose keys are texts. The
+//! program reads knucleotide-input.txt, where the Python reads its standard input, and its two
+//! loops over the lines are one; `starts_with` tests the start of a line, where the Python slices
+//! it, since a slice past the end of a text stops a Race program; `main` of the Python is
+//! `knucleotide`, run as many times as asked; and gen_freq returns its count only, where the
+//! Python also returns the map it received, which Race would copy. Under the revised BSD license
+//! of ../benchmarksgame/LICENSE.
+
+use std.env
+use std.fs
+use std.time
+
+private fn gen_freq(seq: text, frame: int, frequences: Map<text, int>): int
+    ns is seq.length + 1 - frame
+    frequences.clear()
+    for ii in range(ns)
+        nucleo is seq[ii:ii + frame]
+        if nucleo in frequences
+            frequences[nucleo] += 1
+        else
+            frequences[nucleo] = 1
+    return ns
+
+private fn sort_seq(seq: text, length: int, frequences: Map<text, int>)
+    n is gen_freq(seq, length, frequences)
+
+    l is frequences.items |> sorted_by(lambda seq_freq => (seq_freq[1], seq_freq[0])) |> reversed()
+
+    print(l |> map(lambda st_fr => "{st_fr[0]} {100.0 * (st_fr[1] as float) / (n as float):.3}") |> join("\n"))
+    print()
+
+private fn find_seq(seq: text, s: text, frequences: Map<text, int>)
+    gen_freq(seq, s.length, frequences)
+    print("{frequences.get(s) else 0}\t{s}")
+
+private fn knucleotide() ! Error
+    mut frequences: Map<text, int> is {}
+    content is try fs.read_text("knucleotide-input.txt")
+    mut reading is false
+    mut seq: text[] is []
+    for line in content.lines()
+        if not reading
+            reading = line.starts_with(">TH")
+        else if line.starts_with(">") or line.starts_with(";")
+            break
+        else
+            seq.push(line)
+    sequence is (seq |> join("")).to_uppercase()
+
+    for nl in [1, 2]
+        sort_seq(sequence, nl, frequences)
+
+    for se in "GGT GGTA GGTATT GGTATTTTAATT GGTATTTTAATTTATAGT".split_whitespace()
+        find_seq(sequence, se, frequences)
+
+private fn main() ! Error
+    runs is int.parse(env.args()[0]) else 1
+    for _ in range(runs)
+        start is time.now()
+        try knucleotide()
+        eprint("loop {start.elapsed().seconds}")

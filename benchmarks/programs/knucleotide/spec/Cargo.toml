@@ -1,0 +1,7 @@
+[package]
+name = "knucleotide-spec"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+race-std = { path = "../../../../packages/race-std" }
