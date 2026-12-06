@@ -13,3 +13,4 @@ Commandes = "Commandes"
 branche = "branche"
 nd = "nd"
 opps = "opps" # the opponents of bm_go of pyperformance, which benchmarks/programs copies and ports
+frequences = "frequences" # the map of k-nucleotide of the Benchmarks Game, which benchmarks/programs copies and ports
