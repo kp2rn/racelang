@@ -328,6 +328,16 @@ public sealed class LexerTests
     public void A_Python_format_gets_its_Race_spelling() =>
         Assert.Contains("write `.2`", Said(Lex("\"{x:.2f}\"").Diagnostics.Single()));
 
+    // The help of a token in error writes Race that means the same: braces of a text doubled, never a hole, and no `_`
+    // left at the end of digits.
+    [Theory]
+    [InlineData("'{}'", "write `\"{{}}\"` for text")]
+    [InlineData("'{x}'", "write `\"{{x}}\"` for text")]
+    [InlineData("10_u8", "write `10 as u8`")]
+    [InlineData("1_.", "write `1.0`")]
+    public void The_help_of_a_token_writes_the_same_in_Race(string source, string help) =>
+        Assert.Contains(help, Said(Lex(source).Diagnostics.Single()));
+
     [Fact]
     public void Unterminated_text_ends_with_its_line()
     {

@@ -431,6 +431,7 @@ public sealed class ParserTests
     [InlineData("use std::collections::HashMap\n", "invalid-import", "write `use std.collections.HashMap`")]
     [InlineData("private fn f()\n    int count = 0\n", "invalid-declaration", "write `count: int is 0`")]
     [InlineData("private fn f()\n    string s = \"a\"\n", "invalid-declaration", "write `s: text is \"a\"`")]
+    [InlineData("private fn f()\n    auto y = 3\n", "invalid-declaration", "write `y is 3`")]
     [InlineData(
         "private fn f(n: int)\n    for (int i = 0; i < n; i++)\n        print(i)\n",
         "invalid-loop",
@@ -517,6 +518,8 @@ public sealed class ParserTests
     [InlineData("private fn f()\n    x: int = foo(\n", "write `x: int is ...`")]
     [InlineData("private fn f()\n    x: int = int(\"4\")\n", "write `x: int is ...`")]
     [InlineData("private fn f()\n    let base = 3\n", "write `... is 3`")]
+    // A comment inside the value would swallow the rest of a help pasted on one line.
+    [InlineData("private fn f()\n    x: int = (a + // the first part\n        b)\n", "write `x: int is ...`")]
     public void An_equals_sign_in_a_declaration_gets_a_help_Race_accepts(string source, string help)
     {
         var diagnostic = Parse(source).Diagnostics[0];

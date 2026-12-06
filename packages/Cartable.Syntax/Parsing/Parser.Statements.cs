@@ -142,7 +142,7 @@ internal sealed partial class Parser
         errors = diagnostics.Count;
         var type = ParseTypeAnnotationIfAny();
         var head =
-            badName || diagnostics.Count > errors || type is not null && LacksToken(type)
+            badName || diagnostics.Count > errors || type is not null && Unquotable(type)
                 ? "..."
                 : (modifier is null ? "" : modifier.Text + " ") + Text(binding) + (type is null ? "" : Text(type));
 
@@ -165,7 +165,7 @@ internal sealed partial class Parser
                 DiagnosticCatalog.InvalidDeclaration,
                 habitSpan,
                 MessageId.TypeFirst,
-                ("head", head == "..." ? "..." : $"{head}: {RaceType(habitWord)}"),
+                ("head", head == "..." || InferredType(habitWord) ? head : $"{head}: {RaceType(habitWord)}"),
                 ("value", Quoted(value, errors))
             );
         else if (habit)

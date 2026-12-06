@@ -34,8 +34,14 @@ internal sealed partial class Lexer
                 length == 0 ? MessageId.EmptyChar : MessageId.LongChar,
                 ("char", text[start..position]),
                 ("count", length.ToString(CultureInfo.InvariantCulture)),
-                // The same content as text: `'ab'` is `"ab"`.
-                ("text", $"\"{text[(start + 1)..(position - 1)].Replace("\"", "\\\"", StringComparison.Ordinal)}\"")
+                // The same content as text: `'ab'` is `"ab"`, and a brace of the text is doubled, `'{}'` is `"{{}}"`.
+                (
+                    "text",
+                    $"\"{text[(start + 1)..(position - 1)]
+                        .Replace("\"", "\\\"", StringComparison.Ordinal)
+                        .Replace("{", "{{", StringComparison.Ordinal)
+                        .Replace("}", "}}", StringComparison.Ordinal)}\""
+                )
             );
         return CharLiteralToken;
     }

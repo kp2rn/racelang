@@ -67,7 +67,8 @@ internal sealed partial class Lexer
                 start,
                 position - start,
                 MessageId.FloatWithoutFraction,
-                ("number", text[start..position])
+                ("number", text[start..position]),
+                ("fixed", text[start..(position - 1)].TrimEnd('_') + ".0")
             );
             return FloatLiteralToken;
         }
@@ -92,7 +93,7 @@ internal sealed partial class Lexer
                 number.Length,
                 MessageId.NumberSuffix,
                 ("number", number),
-                ("fixed", isType ? $"{digits} as {suffix}" : digits)
+                ("fixed", isType ? $"{digits.TrimEnd('_')} as {suffix}" : digits.TrimEnd('_'))
             );
         }
         else if (!DecimalNumber().IsMatch(number))
