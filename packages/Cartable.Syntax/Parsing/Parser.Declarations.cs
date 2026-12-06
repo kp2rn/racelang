@@ -1032,25 +1032,31 @@ internal sealed partial class Parser
         // leave for later rounds.
         else if (ForeignParameter(index) is { } first)
         {
-            var (parameters, last) = (new List<string>(), first.Name);
-            for (var at = index; ForeignParameter(at) is { } parameter; at = parameter.Name + 2)
+            // The first of a run reports the run, whose other parameters are read once each: a long run costs no more.
+            if (index > foreignParametersEnd)
             {
-                var written = TokenAt(parameter.Name).Text;
-                parameters.Add(
-                    InferredType(TokenAt(parameter.Type).Text)
-                        ? written
-                        : $"{written}: {ForeignType(parameter.Type, parameter.Name)}"
+                var (parameters, last) = (new List<string>(), first.Name);
+                for (var at = index; ForeignParameter(at) is { } parameter; at = parameter.Name + 2)
+                {
+                    var written = TokenAt(parameter.Name).Text;
+                    parameters.Add(
+                        InferredType(TokenAt(parameter.Type).Text)
+                            ? written
+                            : $"{written}: {ForeignType(parameter.Type, parameter.Name)}"
+                    );
+                    last = parameter.Name;
+                    if (TokenAt(parameter.Name + 1).Kind != CommaToken)
+                        break;
+                }
+                foreignParametersEnd = last;
+                var help = string.Join(", ", parameters);
+                Report(
+                    DiagnosticCatalog.InvalidFunction,
+                    new TextSpan(CurrentSpan.Start, SpanOf(last).End - CurrentSpan.Start),
+                    MessageId.ParameterTypeFirst,
+                    ("parameters", help.Length <= 60 ? help : parameters[0] + ", ...")
                 );
-                last = parameter.Name;
-                if (TokenAt(parameter.Name + 1).Kind != CommaToken)
-                    break;
             }
-            Report(
-                DiagnosticCatalog.InvalidFunction,
-                new TextSpan(CurrentSpan.Start, SpanOf(last).End - CurrentSpan.Start),
-                MessageId.ParameterTypeFirst,
-                ("parameters", string.Join(", ", parameters))
-            );
             while (index < first.Name)
                 Skip();
         }

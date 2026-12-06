@@ -1556,6 +1556,16 @@ public sealed class ParserTests
         Assert.Contains("(FunctionDeclaration", Show(tree.Root.Green));
     }
 
+    // A run of parameters written type first is reported and read once: thousands cost no more than one each, and the
+    // help stays short.
+    [Fact]
+    public void A_long_run_of_parameters_written_type_first_is_one_error()
+    {
+        var parameters = string.Join(", ", Enumerable.Range(0, 20_000).Select(i => $"int a{i}"));
+        var diagnostic = Assert.Single(Parse($"fn f({parameters})\n    pass\n").Diagnostics);
+        Assert.Contains("write `a0: int, ...`", Said(diagnostic));
+    }
+
     // Each closer and each opening `"""` costs the same however many came before on its line: these took seconds per
     // thousand when each scanned the brackets left open, or its whole line.
     [Fact]
