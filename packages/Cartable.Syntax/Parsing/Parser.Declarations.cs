@@ -297,9 +297,17 @@ internal sealed partial class Parser
             MessageId.Namespace,
             ("name", end > from ? Source(from, end) : "...")
         );
-        if (TokenAt(end).Kind == OpenBraceToken)
+        var braceOnLine = TokenAt(end).Kind == OpenBraceToken;
+        if (braceOnLine)
             namespaces++;
-        return GreenFactory.IncompleteMember(list, SkipRestOfLine());
+        var member = GreenFactory.IncompleteMember(list, SkipRestOfLine());
+        // The `{` alone on the next line, as C# writes it, which the layout leaves on its line (OpensNamespace).
+        if (!braceOnLine && CurrentKind == OpenBraceToken && Peek(1) is NewLineToken or EndOfFileToken)
+        {
+            namespaces++;
+            SkipLine();
+        }
+        return member;
     }
 
     // Ends a run of statements outside any function: its one error counts them and marks the last.

@@ -481,9 +481,29 @@ public sealed class ParserTests
     }
 
     // Race that looks like a habit stays Race: each habit keys on what Race never accepts, so a call of a function
-    // named `foreach` or `new`, a tuple after `for`, a range, `==` and a text in a hole are read as they are.
+    // named `foreach` or `new`, a tuple after `for`, a range, `==`, a text in a hole, and a name that is a word of
+    // another language are read as they are. A statement is read in a function, a member in a type, a declaration as
+    // the file.
     [Theory]
     [InlineData("for (index, line) in pairs\n    print(index)")]
+    [InlineData("namespace is {\n    \"a\": 1,\n}\nnamespace.merge({\n    \"b\": 2,\n})")]
+    [InlineData("constructor is \"c\"\nfunction is 1\ndef is 2\nprint(constructor, function + def)")]
+    [InlineData("let is 3\nvar is 4\nusing is 5\nimport is 6\nprint(let + var, using + import)")]
+    [InlineData("final is 7\nnew is 8\nauto is 9\ndynamic is 10\nprint(final + new + auto + dynamic)")]
+    [InlineData("print(def(1), let[0], var.x, import.y, new + 1)")]
+    [InlineData("string is \"s\"\nstr is \"t\"\nnumber is 1\nMain is 1\nPASS_MARK is 10\nprint(string, str, number)")]
+    [InlineData("for (let, var) in [(1, 2)]\n    print(let)")]
+    [InlineData("for (string) in [(\"a\")]\n    print(string)")]
+    [InlineData("for (of, x) in [(1, 2)]\n    print(of)")]
+    [InlineData("namespace: Map<text, int> is {\n    \"app\": 1,\n    \"web\": 2,\n}", "type")]
+    [InlineData("constructor: text is \"c\"\nfunction: int is 1\ndef: int is 2\nlet: int is 3\nvar: int is 4", "type")]
+    [InlineData("using: int is 5\nimport: text is \"i\"\nfinal: int is 6\nnew: int is 7\nMain: int is 0", "type")]
+    [InlineData("public fn get(namespace: text, Value: int, string: text, long: int): int\n    return Value + long", "type")]
+    [InlineData("fn new(): int\n    return 1\n\nfn import(using: int, final: int, def: text): int\n    return using", "type")]
+    [InlineData("private enum Color\n    Red\n    Green(level: int)\n    Blue", "file")]
+    [InlineData("private fn foreach(x: bool)\n    pass\n\nprivate fn constructor(function: int): int\n    return 1", "file")]
+    [InlineData("private fn def(let: int, var: int): int\n    return let + var", "file")]
+    [InlineData("private const namespace is 1\nprivate const final is 2", "file")]
     [InlineData("for (index) in pairs\n    print(index)")]
     [InlineData("for i in range(0, 10)\n    print(i)")]
     [InlineData("foreach([1, 2], print)")]
@@ -500,10 +520,16 @@ public sealed class ParserTests
     [InlineData("p is Point(1, 2)")]
     [InlineData("x is a < b")]
     [InlineData("xs is [1, 2][0:1]")]
-    public void Race_that_looks_like_a_habit_stays_Race(string statement) =>
+    public void Race_that_looks_like_a_habit_stays_Race(string source, string place = "function") =>
         Assert.Empty(
             Parse(
-                $"private fn f(pairs: (int, text)[], a: int, b: int, c: int, d: int, n: int)\n    {statement.Replace("\n", "\n    ")}\n"
+                place switch
+                {
+                    "file" => source + "\n",
+                    "type" => $"private class C\n    {source.Replace("\n", "\n    ")}\n",
+                    _ =>
+                        $"private fn f(pairs: (int, text)[], a: int, b: int, c: int, d: int, n: int)\n    {source.Replace("\n", "\n    ")}\n",
+                }
             ).Diagnostics
         );
 
@@ -1502,11 +1528,14 @@ public sealed class ParserTests
         Assert.Contains("move them into `fn main()`", Said(diagnostic));
     }
 
-    // What a `namespace` holds is read as the declarations of the file: a mistake in it is still reported.
-    [Fact]
-    public void A_namespace_is_read_through()
+    // What a `namespace` holds is read as the declarations of the file, its `{` on its line or alone under it: a mistake
+    // in it is still reported.
+    [Theory]
+    [InlineData("namespace Shop {\n    fn main()\n        print(1 2)\n}\n")]
+    [InlineData("namespace Shop.Data\n{\n    fn main()\n        print(1 2)\n}\n")]
+    public void A_namespace_is_read_through(string source)
     {
-        var tree = Parse("namespace Shop {\n    fn main()\n        print(1 2)\n}\n");
+        var tree = Parse(source);
         Assert.Equal(["invalid-declaration", "missing-comma"], tree.Diagnostics.Select(d => d.Slug));
         Assert.Contains("(FunctionDeclaration", Show(tree.Root.Green));
     }

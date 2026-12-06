@@ -1,0 +1,43 @@
+// Valid: Race close to the habit checks added after the first review.
+private class Config
+    namespace: Map<text, int> is {
+        "app": 1,
+        "web": 2,
+    }
+    constructor: text is "c"
+    Main: int is 0
+
+    public fn get(namespace: text, Value: int, string: text, long: int): int
+        return Value + long
+
+private enum Color
+    Red
+    Green(level: int)
+    Blue
+
+private fn foreach(x: bool)
+    pass
+
+private fn main()
+    namespace is {
+        "a": 1,
+    }
+    mut spaces is namespace
+    spaces = {
+        "b": 2,
+    }
+    print(namespace)
+    foreach(namespace == spaces)
+    foreach(1 in [1, 2])
+    for (k, v) in spaces
+        print(k)
+    for (of, x) in [(1, 2)]
+        print(of)
+    constructor is "x"
+    print(constructor)
+    PASS_MARK is 10
+    print(PASS_MARK)
+    Main is 1
+    print(Main)
+    string is "s"
+    print(string)

@@ -189,10 +189,29 @@ internal static class Layout
 
         void Add(SyntaxKind kind) => output.Add(new GreenToken(kind, "", [], []));
 
+        // A `{` that ends a line of exactly `namespace`, a dotted name and `{`, or stands alone on the line under
+        // `namespace` and its name, with no bracket open: `namespace is {` and `namespace: Map<text, int> is {` open a map.
         bool OpensNamespace(int i) =>
             tokens[i].Kind == OpenBraceToken
-            && tokens[lineFirst] is { Kind: IdentifierToken, Text: "namespace" }
-            && (tokens[i + 1].Kind == EndOfFileToken || StartsLine(tokens[i], tokens[i + 1]));
+            && brackets.Count == 0
+            && (tokens[i + 1].Kind == EndOfFileToken || StartsLine(tokens[i], tokens[i + 1]))
+            && NamespaceBefore(i) is { } keyword
+            && (keyword == lineFirst || i == lineFirst);
+
+        // The `namespace` that starts its line and is followed by a dotted name up to `end`, excluded, if any.
+        int? NamespaceBefore(int end)
+        {
+            var at = end - 1;
+            while (at >= 2 && tokens[at].Kind == IdentifierToken && tokens[at - 1].Kind == DotToken)
+                at -= 2;
+            return
+                at >= 1
+                && tokens[at].Kind == IdentifierToken
+                && tokens[at - 1] is { Kind: IdentifierToken, Text: "namespace" }
+                && (at == 1 || StartsLine(tokens[at - 2], tokens[at - 1]))
+                ? at - 1
+                : null;
+        }
 
         void Push(OpenBracket open)
         {
