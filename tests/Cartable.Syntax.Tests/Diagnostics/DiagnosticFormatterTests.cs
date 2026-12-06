@@ -192,17 +192,18 @@ public sealed class DiagnosticFormatterTests
         Assert.Equal(2, DiagnosticFormatter.Layout(diagnostics, source, "main.race", English).Length);
     }
 
-    // A limit lays out the first messages only, and counts them all: a repeat folds into the first, and counts once.
+    // A limit lays out the first messages only, and counts the diagnostics of the others: a repeat folds into its first
+    // message, and each of its places counts, as the summary counts them.
     [Fact]
-    public void A_limit_lays_out_the_first_messages_and_counts_them_all()
+    public void A_limit_lays_out_the_first_messages_and_counts_the_diagnostics_of_the_others()
     {
-        const string source = "private fn main()\n    a is 1;\n    b is 1 2\n    c is 1;\n    d is 1 3\n";
+        const string source = "private fn main()\n    a is 1 2\n    b is 1;\n    c is 1;\n    d is 1 3\n";
         var diagnostics = SyntaxTree.Parse(source).Diagnostics;
-        var (shown, count) = DiagnosticFormatter.Layout(diagnostics, source, "main.race", English, 2);
-        Assert.Equal((2, 3), (shown.Length, count));
+        var (shown, hidden) = DiagnosticFormatter.Layout(diagnostics, source, "main.race", English, 1);
+        Assert.Equal((1, 3), (shown.Length, hidden));
         static string Text(ImmutableArray<DiagnosticLine> lines) => string.Join("\n", lines);
         Assert.Equal(
-            DiagnosticFormatter.Layout(diagnostics, source, "main.race", English)[..2].Select(Text),
+            DiagnosticFormatter.Layout(diagnostics, source, "main.race", English)[..1].Select(Text),
             shown.Select(Text)
         );
     }

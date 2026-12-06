@@ -117,16 +117,18 @@ public static class DiagnosticFormatter
 
     /// <summary>
     /// The first messages of a text laid out as <see cref="Layout(IEnumerable{Diagnostic}, string, string, CultureInfo?)"/>
-    /// lays out all, and how many there are: a file with thousands of errors costs the grouping of each, and the layout of
-    /// the messages shown only.
+    /// lays out all, and how many diagnostics the others hold: a file with thousands of errors costs the grouping of each,
+    /// and the layout of the messages shown only.
     /// </summary>
     /// <param name="diagnostics">The diagnostics of <paramref name="text"/>, in the order of their places.</param>
     /// <param name="text">The source the diagnostics were found in.</param>
     /// <param name="path">The path to show, as the user typed it.</param>
     /// <param name="culture">The language of the messages; the current UI language when null.</param>
     /// <param name="limit">The most messages to lay out.</param>
-    /// <returns>The layout of the first messages, and the count of all the messages.</returns>
-    public static (ImmutableArray<ImmutableArray<DiagnosticLine>> Shown, int Count) Layout(
+    /// <returns>
+    /// The layout of the first messages, and the diagnostics of the messages not shown, each place of a repeat counted.
+    /// </returns>
+    public static (ImmutableArray<ImmutableArray<DiagnosticLine>> Shown, int Hidden) Layout(
         IEnumerable<Diagnostic> diagnostics,
         string text,
         string path,
@@ -176,7 +178,7 @@ public static class DiagnosticFormatter
                         )
                     ),
             ],
-            order.Count
+            order.Skip(limit).Sum(group => group.Count)
         );
     }
 

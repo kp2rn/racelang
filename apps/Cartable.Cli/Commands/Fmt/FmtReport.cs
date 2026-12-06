@@ -62,11 +62,11 @@ internal static class FmtReport
     // many are left. Only the messages shown are laid out.
     static void WriteDiagnostics(Terminal terminal, IEnumerable<Diagnostic> diagnostics, string text, string path, UiText more)
     {
-        var (layouts, count) = DiagnosticFormatter.Layout(diagnostics, text, path, CultureInfo.CurrentUICulture, Shown);
+        var (layouts, hidden) = DiagnosticFormatter.Layout(diagnostics, text, path, CultureInfo.CurrentUICulture, Shown);
         foreach (var lines in layouts)
             DiagnosticView.Write(terminal.Error, lines);
-        if (count > Shown)
-            terminal.Error.WriteTemplate(more, Theme.Muted, ("count", count - Shown, Theme.Muted), ("path", path, Theme.Path));
+        if (hidden > 0)
+            terminal.Error.WriteTemplate(more, Theme.Muted, ("count", hidden, Theme.Muted), ("path", path, Theme.Path));
     }
 
     // A problem of an .editorconfig at its line, as an error in a source; one that could not be read, on one line.
