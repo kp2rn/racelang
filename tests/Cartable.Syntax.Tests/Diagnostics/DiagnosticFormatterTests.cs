@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using Cartable.Tests;
 using Xunit;
@@ -189,6 +190,21 @@ public sealed class DiagnosticFormatterTests
         var diagnostics = SyntaxTree.Parse(source).Diagnostics;
         Assert.Equal(2, diagnostics.Length);
         Assert.Equal(2, DiagnosticFormatter.Layout(diagnostics, source, "main.race", English).Length);
+    }
+
+    // A limit lays out the first messages only, and counts them all: a repeat folds into the first, and counts once.
+    [Fact]
+    public void A_limit_lays_out_the_first_messages_and_counts_them_all()
+    {
+        const string source = "private fn main()\n    a is 1;\n    b is 1 2\n    c is 1;\n    d is 1 3\n";
+        var diagnostics = SyntaxTree.Parse(source).Diagnostics;
+        var (shown, count) = DiagnosticFormatter.Layout(diagnostics, source, "main.race", English, 2);
+        Assert.Equal((2, 3), (shown.Length, count));
+        static string Text(ImmutableArray<DiagnosticLine> lines) => string.Join("\n", lines);
+        Assert.Equal(
+            DiagnosticFormatter.Layout(diagnostics, source, "main.race", English)[..2].Select(Text),
+            shown.Select(Text)
+        );
     }
 
     // The marks count columns on screen, not UTF-16 code units: a character two columns wide takes two.
