@@ -139,9 +139,19 @@ internal sealed partial class Parser
             "string" or "String" => "text",
             "double" or "Double" => "float",
             "boolean" or "Boolean" => "bool",
+            "Integer" => "int",
             "long" or "Long" => "i64",
+            "short" => "i16",
+            "byte" => "u8",
+            "sbyte" => "i8",
+            "ushort" => "u16",
+            "uint" => "u32",
+            "ulong" => "u64",
             _ => word,
         };
+
+    // A word of C, C# or Java that stands for a type the compiler infers: Race writes nothing in its place.
+    static bool InferredType(string word) => word is "auto" or "var" or "dynamic";
 
     // The modifiers of a declaration as they start a help, `public static `, or nothing.
     static string Words(GreenNode? modifiers) => modifiers is null ? "" : Text(modifiers) + " ";
@@ -305,7 +315,7 @@ internal sealed partial class Parser
     // since `errors` and lacks no token, else `...`. A value is shown when short (Shown); the operands of a conversion
     // or a chain whole, on one line.
     string Quoted(GreenNode node, int errors, bool whole = false) =>
-        diagnostics.Count != errors || LacksToken(node) ? "..."
+        diagnostics.Count != errors || Unquotable(node) ? "..."
         : whole ? Text(node)
         : Shown(node);
 
@@ -319,25 +329,32 @@ internal sealed partial class Parser
             ? code
             : "...";
 
-    // A token the parser or the layout created empty in place of a missing one, such as a `)` left open. A long chain
-    // of operators nests deep, so the walk keeps its own stack.
-    static bool LacksToken(GreenNode node)
+    // A node that a help cannot quote: it lacks a token the parser or the layout created empty, such as a `)` left
+    // open, or holds a comment between two tokens, which, pasted on one line, would swallow the rest. A long chain of
+    // operators nests deep, so the walk keeps its own stack; it meets the tokens in their order.
+    static bool Unquotable(GreenNode node)
     {
         var pending = new Stack<GreenElement>([node]);
+        GreenToken? previous = null;
         while (pending.TryPop(out var element))
         {
             if (element is GreenToken token)
             {
                 if (token.Text.Length == 0 && token.Kind is not (NewLineToken or IndentToken or DedentToken))
                     return true;
+                if (previous is not null && (previous.TrailingTrivia.Any(IsComment) || token.LeadingTrivia.Any(IsComment)))
+                    return true;
+                previous = token;
             }
             else if (element is GreenNode inner)
-                for (var i = 0; i < inner.SlotCount; i++)
+                for (var i = inner.SlotCount - 1; i >= 0; i--)
                     if (inner.GetSlot(i) is { } slot)
                         pending.Push(slot);
         }
         return false;
     }
+
+    static bool IsComment(GreenTrivia trivia) => trivia.Kind is CommentTrivia or DocCommentTrivia or ModuleDocCommentTrivia;
 
     // A name. A keyword in its place is reported, then read as the name, so that it is one error.
     GreenToken ExpectName()

@@ -36,10 +36,10 @@
   </data>
   <data name="FloatWithoutFraction" xml:space="preserve">
     <value>`{number}` has no digit after its point</value>
-    <comment>invalid-number, what is wrong: number, as written</comment>
+    <comment>invalid-number, what is wrong: number, as written; fixed, the number with a digit after its point</comment>
   </data>
   <data name="FloatWithoutFraction_help" xml:space="preserve">
-    <value>write `{number}0`</value>
+    <value>write `{fixed}`</value>
     <comment>invalid-number, what to write</comment>
   </data>
   <data name="NumberSuffix" xml:space="preserve">
