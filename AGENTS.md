@@ -40,7 +40,7 @@ just format           # format C#, the expected Rust, race-std and the scripts o
 just update-expected  # rewrite the expected outputs (tests/errors, snapshots), then review them with git diff
 just smoke artifacts/win-x64/cartable.exe   # check a published binary, after just publish win-x64
 just cartable fmt --check examples
-just bench            # measure the workloads of benchmarks/ in every version, in the dev container (minutes)
+just bench            # measure the workloads of benchmarks/ in every version, in the dev container (about 20 min)
 ```
 
 ## Rules
@@ -112,7 +112,8 @@ languages have every key, with the same holes, and that each template is valid.
 - Every text file is LF (`.gitattributes`); the golden tests compare bytes. On Windows, write files with LF, and from
   Python pass `newline="\n"`.
 - Versions are pinned in one file each: `global.json`, `rust-toolchain.toml`, `.python-version`,
-  `.config/dotnet-tools.json`, `eng/pyproject.toml`. Never copy a version elsewhere.
+  `.config/dotnet-tools.json`, `eng/pyproject.toml`, and for the benchmark, `benchmarks/programs/pyproject.toml`.
+  Never copy a version elsewhere.
 - Without rustup, `rust-toolchain.toml` is ignored: a machine with another Rust checks the examples with it. CI and
   the dev container use the pinned one.
 - A Native AOT publish needs the C++ tools of the platform: Visual Studio's on Windows (from Git Bash, the Visual

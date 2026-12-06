@@ -22,10 +22,12 @@ Python developers who want speed have no reason to switch: change the first audi
 specification asks for is over 1.5 times slower than idiomatic Rust on two workloads, fix its section 17 before
 writing an emitter.
 
-Done: the [README](../README.md#what-has-been-measured) holds the table, and `just bench` measures it again. The best
-version that stays in Python is within three times of the Rust written by hand on three programs of five, not four;
-the Rust that the specification asks for is over 1.5 times slower on two, so section 17 is corrected before an emitter
-is written.
+Done: the [README](../README.md#what-has-been-measured) holds the tables, and `just bench` measures them again. Both
+tests compare with the same baseline, the fastest Rust by hand that was found for the same algorithm. Against it, the
+best version that stays in Python is within three times on three programs of five, not four; the Rust that the
+specification asks for is over 1.5 times slower on two, so section 17 is corrected before an emitter is written. With
+raytrace written by hand behind `Box<dyn>`, the first count would reach four: the README gives the counts under each
+baseline.
 
 ## Step 3. The slice: 4 to 8 weeks
 
