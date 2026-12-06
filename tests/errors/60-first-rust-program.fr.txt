@@ -1,0 +1,57 @@
+erreur[invalid-import] : Race sépare les parties d'un import par `.`, pas par `::`
+ --> 60-first-rust-program.race:4:8  3022
+  |
+4 | use std::collections::HashMap;
+  |        ^^
+  = aide : écrivez `use std.collections.HashMap`
+
+erreur[unexpected-character] : Race n'a pas d'attributs comme `#[...]`
+ --> 60-first-rust-program.race:6:1  3005
+  |
+6 | #[derive(Debug, Clone)]
+  | ^
+  = aide : supprimez-le
+
+erreur[invalid-declaration] : Race rend une déclaration publique avec `public`, pas avec `pub`
+ --> 60-first-rust-program.race:7:1  3014
+  |
+7 | pub struct Reading {
+  | ^^^
+  = aide : écrivez `public` à la place de `pub`
+
+erreur[invalid-declaration] : Race ajoute des méthodes à un type avec `extend`, pas avec `impl`
+  --> 60-first-rust-program.race:12:1  3014
+   |
+12 | impl Reading {
+   | ^^^^
+   = aide : écrivez `extend Reading`
+
+erreur[unexpected-token] : il faut `)` ici, pas `&`
+  --> 60-first-rust-program.race:18:15  3011
+   |
+18 | fn parse(line: &str) -> Option<Reading> {
+   |               ^
+
+erreur[unexpected-character] : Race n'a pas de `;`
+  --> 60-first-rust-program.race:19:53  3005
+   |
+19 |     let parts: Vec<&str> = line.split(';').collect();
+   |                                                     ^
+   = aide : supprimez le `;` après chaque instruction du fichier
+   = note : une instruction se termine en fin de ligne
+   = note : la même erreur sur 9 autres lignes : 20, 25, 26, 29, 32, 34, 35, 37, 43
+
+erreur[invalid-block] : Race délimite les blocs par l'indentation, pas par des accolades
+  --> 60-first-rust-program.race:24:11  3008
+   |
+24 | fn main() {
+   |           ^
+   = aide : supprimez les accolades de tous les blocs du fichier, et indentez les lignes de chaque bloc sous son en-tête
+
+erreur[invalid-operator] : Race écrit un intervalle sous la forme `range(start, stop)`
+  --> 60-first-rust-program.race:42:15  3018
+   |
+42 |     for i in 0..3 {
+   |               ^^
+   = aide : écrivez `range(0, 3)`
+   = note : `range(start, stop)` va de `start` inclus à `stop` exclu

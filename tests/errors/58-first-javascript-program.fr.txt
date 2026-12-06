@@ -1,0 +1,117 @@
+erreur[invalid-import] : Race importe avec `use`
+ --> 58-first-javascript-program.race:4:1  3022
+  |
+4 | import { readFileSync } from "fs";
+  | ^^^^^^
+  = note : la bibliothèque standard se trouve dans `std`, comme dans `use std.fs`, et un paquet Python s'importe avec `use python`
+
+erreur[invalid-declaration] : Race déclare un nom avec `is`, pas avec `=`
+ --> 58-first-javascript-program.race:6:17  3014
+  |
+6 | const MAX_ITEMS = 10;
+  |                 ^
+  = aide : écrivez `const MAX_ITEMS is 10`
+  = note : `=` change la valeur d'un nom déclaré avec `mut`
+
+erreur[invalid-block] : Race délimite les blocs par l'indentation, pas par des accolades
+ --> 58-first-javascript-program.race:8:12  3008
+  |
+8 | class Todo {
+  |            ^
+  = aide : supprimez les accolades de tous les blocs du fichier, et indentez les lignes de chaque bloc sous son en-tête
+
+erreur[unexpected-character] : Race n'a pas de `;`
+  --> 58-first-javascript-program.race:10:27  3005
+   |
+10 |         this.title = title;
+   |                           ^
+   = aide : supprimez le `;` après chaque instruction du fichier
+   = note : une instruction se termine en fin de ligne
+   = note : la même erreur sur 7 autres lignes : 11, 16, 24, 29, 35, 37, 40
+
+erreur[invalid-function] : Race déclare une fonction avec `fn`, pas avec `function`
+  --> 58-first-javascript-program.race:15:1  3015
+   |
+15 | function parseLine(line) {
+   | ^^^^^^^^
+   = aide : écrivez `fn parseLine(...)`, avec un type pour chaque paramètre
+
+erreur[invalid-operator] : Race écrit `==`, pas `===`
+  --> 58-first-javascript-program.race:17:40  3018
+   |
+17 |     return new Todo(parts[0], parts[1] === "yes");
+   |                                        ^^^
+
+erreur[invalid-declaration] : Race déclare un nom sans `let`
+  --> 58-first-javascript-program.race:21:5  3014
+   |
+21 |     let todos = [];
+   |     ^^^
+   = aide : écrivez `todos is []`, ou `mut todos is []` pour un nom dont la valeur change
+
+erreur[invalid-declaration] : Race déclare un nom avec `is`, pas avec `=`
+  --> 58-first-javascript-program.race:22:17  3014
+   |
+22 |     const lines = ["Buy milk,yes", "Write code,no"];
+   |                 ^
+   = aide : écrivez `lines is ["Buy milk,yes", "Write code,no"]`
+   = note : `=` change la valeur d'un nom déclaré avec `mut`
+
+erreur[invalid-loop] : Race écrit une boucle sous la forme `for name in values`
+  --> 58-first-javascript-program.race:23:5  3025
+   |
+23 |     for (const line of lines) {
+   |     ^^^
+   = aide : écrivez `for line in lines`
+
+erreur[invalid-declaration] : Race déclare un nom sans `let`
+  --> 58-first-javascript-program.race:26:5  3014
+   |
+26 |     let doneCount = 0;
+   |     ^^^
+   = aide : écrivez `doneCount is 0`, ou `mut doneCount is 0` pour un nom dont la valeur change
+
+erreur[invalid-loop] : Race compte avec `range`
+  --> 58-first-javascript-program.race:27:5  3025
+   |
+27 |     for (let i = 0; i < todos.length; i++) {
+   |     ^^^
+   = aide : écrivez `for i in range(0, todos.length)`
+   = note : `range(start, stop)` va de `start` inclus à `stop` exclu
+
+erreur[invalid-declaration] : Race déclare un nom avec `is`, pas avec `=`
+  --> 58-first-javascript-program.race:32:17  3014
+   |
+32 |     const names = todos.map(t => t.title);
+   |                 ^
+   = aide : écrivez `names is ...`
+   = note : `=` change la valeur d'un nom déclaré avec `mut`
+
+erreur[invalid-text] : Race écrit les textes entre guillemets doubles, pas entre accents graves
+  --> 58-first-javascript-program.race:33:17  3003
+   |
+33 |     console.log(`Done: ${doneCount} of ${todos.length}`);
+   |                 ^
+   = aide : écrivez `"Done: {doneCount} of {todos.length}"`
+   = note : tout texte est interpolé : `{name}` insère une valeur, sans `$`
+
+erreur[invalid-operator] : Race écrit `or`, pas `||`
+  --> 58-first-javascript-program.race:34:24  3018
+   |
+34 |     if (doneCount == 0 || todos.length > MAX_ITEMS) {
+   |                        ^^
+
+erreur[invalid-declaration] : Race déclare un nom avec `is`, pas avec `=`
+  --> 58-first-javascript-program.race:39:16  3014
+   |
+39 |     const last = todos[todos.length - 1] ?? null;
+   |                ^
+   = aide : écrivez `last is ...`
+   = note : `=` change la valeur d'un nom déclaré avec `mut`
+
+erreur[code-outside-function] : Race appelle `main()` de lui-même au démarrage du programme
+  --> 58-first-javascript-program.race:42:1  3013
+   |
+42 | main();
+   | ^^^^
+   = aide : supprimez cette ligne

@@ -1,0 +1,42 @@
+// expect: invalid-import:OtherImport invalid-declaration:DeclareWithEquals invalid-block:BracesBlock unexpected-character:NoSemicolon unexpected-character:NoSemicolon invalid-function:PythonDef unexpected-character:NoSemicolon invalid-operator:UseWordOperator invalid-declaration:LetOrVar invalid-declaration:DeclareWithEquals invalid-loop:LoopForm unexpected-character:NoSemicolon invalid-declaration:LetOrVar invalid-loop:CountingLoop unexpected-character:NoSemicolon invalid-declaration:DeclareWithEquals invalid-text:BacktickText invalid-operator:UseWordOperator unexpected-character:NoSemicolon unexpected-character:NoSemicolon invalid-declaration:DeclareWithEquals unexpected-character:NoSemicolon code-outside-function:EntryCall
+// The first program of someone who writes JavaScript, as it stood before its first round of fixes.
+// Todo list: my first Race program
+import { readFileSync } from "fs";
+
+const MAX_ITEMS = 10;
+
+class Todo {
+    constructor(title, done) {
+        this.title = title;
+        this.done = done;
+    }
+}
+
+function parseLine(line) {
+    const parts = line.split(",");
+    return new Todo(parts[0], parts[1] === "yes");
+}
+
+fn main()
+    let todos = [];
+    const lines = ["Buy milk,yes", "Write code,no"];
+    for (const line of lines) {
+        todos.push(parseLine(line));
+    }
+    let doneCount = 0;
+    for (let i = 0; i < todos.length; i++) {
+        if (todos[i].done) {
+            doneCount += 1;
+        }
+    }
+    const names = todos.map(t => t.title);
+    console.log(`Done: ${doneCount} of ${todos.length}`);
+    if (doneCount == 0 || todos.length > MAX_ITEMS) {
+        console.log("Nothing done yet");
+    } else {
+        console.log(names.join(", "));
+    }
+    const last = todos[todos.length - 1] ?? null;
+    console.log(last.title);
+
+main();
