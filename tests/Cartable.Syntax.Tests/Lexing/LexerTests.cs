@@ -338,6 +338,15 @@ public sealed class LexerTests
     public void The_help_of_a_token_writes_the_same_in_Race(string source, string help) =>
         Assert.Contains(help, Said(Lex(source).Diagnostics.Single()));
 
+    // A docstring becomes the comment of its place: `//!` at the top of the file, `///` above a type or a function.
+    [Theory]
+    [InlineData("\"\"\"The shop.\"\"\"\n", "write `//! The shop.` at the top of the file")]
+    [InlineData("\n\n  \"\"\"The shop.\"\"\"\n", "write `//! The shop.` at the top of the file")]
+    [InlineData("public class Shop:\n\n    \"\"\"A shop.\"\"\"\n", "write `/// A shop.` above the type")]
+    [InlineData("def total(xs):\n    \"\"\"The total.\"\"\"\n", "write `/// The total.` above the function")]
+    public void A_docstring_becomes_the_comment_of_its_place(string source, string help) =>
+        Assert.Contains(help, Said(Lex(source).Diagnostics[0]));
+
     [Fact]
     public void Unterminated_text_ends_with_its_line()
     {
