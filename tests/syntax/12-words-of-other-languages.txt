@@ -1,0 +1,418 @@
+CompilationUnit
+  TypeDeclaration
+    PrivateKeyword private
+    ClassKeyword class
+    IdentifierToken Config
+    MemberBlock
+      NewLineToken
+      IndentToken
+      FieldDeclaration
+        IdentifierToken namespace
+        TypeAnnotation
+          ColonToken :
+          NamedType
+            Path
+              IdentifierToken Map
+            TypeArgumentList
+              LessThanToken <
+              PredefinedType
+                TextKeyword text
+              CommaToken ,
+              PredefinedType
+                IntKeyword int
+              GreaterThanToken >
+        DefaultValueClause
+          IsKeyword is
+          MapExpression
+            OpenBraceToken {
+            MapEntry
+              TextExpression
+                StringStartToken "
+                TextPart
+                  StringTextToken app
+                StringEndToken "
+              ColonToken :
+              LiteralExpression
+                IntLiteralToken 1
+            CommaToken ,
+            MapEntry
+              TextExpression
+                StringStartToken "
+                TextPart
+                  StringTextToken web
+                StringEndToken "
+              ColonToken :
+              LiteralExpression
+                IntLiteralToken 2
+            CommaToken ,
+            CloseBraceToken }
+        NewLineToken
+      FieldDeclaration
+        IdentifierToken constructor
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            TextKeyword text
+        DefaultValueClause
+          IsKeyword is
+          TextExpression
+            StringStartToken "
+            TextPart
+              StringTextToken c
+            StringEndToken "
+        NewLineToken
+      FieldDeclaration
+        IdentifierToken Main
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            IntKeyword int
+        DefaultValueClause
+          IsKeyword is
+          LiteralExpression
+            IntLiteralToken 0
+        NewLineToken
+      FunctionDeclaration
+        PublicKeyword public
+        FnKeyword fn
+        IdentifierToken get
+        ParameterList
+          OpenParenToken (
+          Parameter
+            IdentifierToken namespace
+            TypeAnnotation
+              ColonToken :
+              PredefinedType
+                TextKeyword text
+          CommaToken ,
+          Parameter
+            IdentifierToken Value
+            TypeAnnotation
+              ColonToken :
+              PredefinedType
+                IntKeyword int
+          CommaToken ,
+          Parameter
+            IdentifierToken string
+            TypeAnnotation
+              ColonToken :
+              PredefinedType
+                TextKeyword text
+          CommaToken ,
+          Parameter
+            IdentifierToken long
+            TypeAnnotation
+              ColonToken :
+              PredefinedType
+                IntKeyword int
+          CloseParenToken )
+        ReturnClause
+          ColonToken :
+          PredefinedType
+            IntKeyword int
+        Block
+          NewLineToken
+          IndentToken
+          ReturnStatement
+            ReturnKeyword return
+            BinaryExpression
+              NameExpression
+                IdentifierToken Value
+              PlusToken +
+              NameExpression
+                IdentifierToken long
+            NewLineToken
+          DedentToken
+      DedentToken
+  TypeDeclaration
+    PrivateKeyword private
+    EnumKeyword enum
+    IdentifierToken Color
+    MemberBlock
+      NewLineToken
+      IndentToken
+      EnumVariant
+        IdentifierToken Red
+        NewLineToken
+      EnumVariant
+        IdentifierToken Green
+        ParameterList
+          OpenParenToken (
+          Parameter
+            IdentifierToken level
+            TypeAnnotation
+              ColonToken :
+              PredefinedType
+                IntKeyword int
+          CloseParenToken )
+        NewLineToken
+      EnumVariant
+        IdentifierToken Blue
+        NewLineToken
+      DedentToken
+  FunctionDeclaration
+    PrivateKeyword private
+    FnKeyword fn
+    IdentifierToken foreach
+    ParameterList
+      OpenParenToken (
+      Parameter
+        IdentifierToken x
+        TypeAnnotation
+          ColonToken :
+          PredefinedType
+            BoolKeyword bool
+      CloseParenToken )
+    Block
+      NewLineToken
+      IndentToken
+      SimpleStatement
+        PassKeyword pass
+        NewLineToken
+      DedentToken
+  FunctionDeclaration
+    PrivateKeyword private
+    FnKeyword fn
+    IdentifierToken main
+    ParameterList
+      OpenParenToken (
+      CloseParenToken )
+    Block
+      NewLineToken
+      IndentToken
+      VariableStatement
+        NamePattern
+          IdentifierToken namespace
+        IsKeyword is
+        MapExpression
+          OpenBraceToken {
+          MapEntry
+            TextExpression
+              StringStartToken "
+              TextPart
+                StringTextToken a
+              StringEndToken "
+            ColonToken :
+            LiteralExpression
+              IntLiteralToken 1
+          CommaToken ,
+          CloseBraceToken }
+        NewLineToken
+      VariableStatement
+        MutKeyword mut
+        NamePattern
+          IdentifierToken spaces
+        IsKeyword is
+        NameExpression
+          IdentifierToken namespace
+        NewLineToken
+      AssignmentStatement
+        NameExpression
+          IdentifierToken spaces
+        EqualsToken =
+        MapExpression
+          OpenBraceToken {
+          MapEntry
+            TextExpression
+              StringStartToken "
+              TextPart
+                StringTextToken b
+              StringEndToken "
+            ColonToken :
+            LiteralExpression
+              IntLiteralToken 2
+          CommaToken ,
+          CloseBraceToken }
+        NewLineToken
+      ExpressionStatement
+        CallExpression
+          NameExpression
+            IdentifierToken print
+          ArgumentList
+            OpenParenToken (
+            Argument
+              NameExpression
+                IdentifierToken namespace
+            CloseParenToken )
+        NewLineToken
+      ExpressionStatement
+        CallExpression
+          NameExpression
+            IdentifierToken foreach
+          ArgumentList
+            OpenParenToken (
+            Argument
+              BinaryExpression
+                NameExpression
+                  IdentifierToken namespace
+                EqualsEqualsToken ==
+                NameExpression
+                  IdentifierToken spaces
+            CloseParenToken )
+        NewLineToken
+      ExpressionStatement
+        CallExpression
+          NameExpression
+            IdentifierToken foreach
+          ArgumentList
+            OpenParenToken (
+            Argument
+              BinaryExpression
+                LiteralExpression
+                  IntLiteralToken 1
+                InKeyword in
+                ListExpression
+                  OpenBracketToken [
+                  LiteralExpression
+                    IntLiteralToken 1
+                  CommaToken ,
+                  LiteralExpression
+                    IntLiteralToken 2
+                  CloseBracketToken ]
+            CloseParenToken )
+        NewLineToken
+      ForStatement
+        ForKeyword for
+        TuplePattern
+          OpenParenToken (
+          NamePattern
+            IdentifierToken k
+          CommaToken ,
+          NamePattern
+            IdentifierToken v
+          CloseParenToken )
+        InKeyword in
+        NameExpression
+          IdentifierToken spaces
+        Block
+          NewLineToken
+          IndentToken
+          ExpressionStatement
+            CallExpression
+              NameExpression
+                IdentifierToken print
+              ArgumentList
+                OpenParenToken (
+                Argument
+                  NameExpression
+                    IdentifierToken k
+                CloseParenToken )
+            NewLineToken
+          DedentToken
+      ForStatement
+        ForKeyword for
+        TuplePattern
+          OpenParenToken (
+          NamePattern
+            IdentifierToken of
+          CommaToken ,
+          NamePattern
+            IdentifierToken x
+          CloseParenToken )
+        InKeyword in
+        ListExpression
+          OpenBracketToken [
+          TupleExpression
+            OpenParenToken (
+            LiteralExpression
+              IntLiteralToken 1
+            CommaToken ,
+            LiteralExpression
+              IntLiteralToken 2
+            CloseParenToken )
+          CloseBracketToken ]
+        Block
+          NewLineToken
+          IndentToken
+          ExpressionStatement
+            CallExpression
+              NameExpression
+                IdentifierToken print
+              ArgumentList
+                OpenParenToken (
+                Argument
+                  NameExpression
+                    IdentifierToken of
+                CloseParenToken )
+            NewLineToken
+          DedentToken
+      VariableStatement
+        NamePattern
+          IdentifierToken constructor
+        IsKeyword is
+        TextExpression
+          StringStartToken "
+          TextPart
+            StringTextToken x
+          StringEndToken "
+        NewLineToken
+      ExpressionStatement
+        CallExpression
+          NameExpression
+            IdentifierToken print
+          ArgumentList
+            OpenParenToken (
+            Argument
+              NameExpression
+                IdentifierToken constructor
+            CloseParenToken )
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken PASS_MARK
+        IsKeyword is
+        LiteralExpression
+          IntLiteralToken 10
+        NewLineToken
+      ExpressionStatement
+        CallExpression
+          NameExpression
+            IdentifierToken print
+          ArgumentList
+            OpenParenToken (
+            Argument
+              NameExpression
+                IdentifierToken PASS_MARK
+            CloseParenToken )
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken Main
+        IsKeyword is
+        LiteralExpression
+          IntLiteralToken 1
+        NewLineToken
+      ExpressionStatement
+        CallExpression
+          NameExpression
+            IdentifierToken print
+          ArgumentList
+            OpenParenToken (
+            Argument
+              NameExpression
+                IdentifierToken Main
+            CloseParenToken )
+        NewLineToken
+      VariableStatement
+        NamePattern
+          IdentifierToken string
+        IsKeyword is
+        TextExpression
+          StringStartToken "
+          TextPart
+            StringTextToken s
+          StringEndToken "
+        NewLineToken
+      ExpressionStatement
+        CallExpression
+          NameExpression
+            IdentifierToken print
+          ArgumentList
+            OpenParenToken (
+            Argument
+              NameExpression
+                IdentifierToken string
+            CloseParenToken )
+        NewLineToken
+      DedentToken
+  EndOfFileToken
